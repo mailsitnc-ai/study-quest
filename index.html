@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="sq-version" content="1.0.7">
+<meta name="sq-version" content="1.0.8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Study Quest — Exam Prep RPG</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -571,6 +571,7 @@ body.fx-calm.fever #stg{animation:none;box-shadow:0 0 0 2px #ff7a2a}
 .gm-r{display:grid;grid-template-columns:1fr 1fr;gap:8px}.gm-form .gm-c{display:flex;align-items:center;gap:6px;font-size:13px;color:#e8ecff}.gm-form .gm-c input{width:auto}
 .gm-prev{background:#fff;border-radius:12px;min-height:260px;display:grid;place-items:center;color:#222}.gm-prev svg{width:100%;height:auto;display:block}
 .rte-ed img.rte-graph,.ans-html img.rte-graph{max-width:100%;height:auto;background:#fff;border-radius:8px;display:block;margin:8px 0;cursor:pointer}
+.rad{border-top:1.5px solid currentColor;padding:0 2px;margin-left:1px}.qtext sup,.qtext sub,.rv-q sup,.rv-q sub,.md sup,.md sub{font-size:.72em;line-height:0}
 .mdt-wrap{overflow-x:auto;font-weight:400}.rte-ed th,.ans-html th,.mdt th{background:#ffffff1c;font-weight:700}
 .rte-ed ul,.rte-ed ol,.ans-html ul,.ans-html ol{padding-left:24px}
 .ans-html{margin-top:4px;padding:8px 10px;border-radius:10px;background:#0006}
@@ -956,9 +957,9 @@ function gainBurst(){const[x,y]=centerOf($("#mo"));burst(x,y,"#ffc83d",40);SFX.c
 function drawQ(){
   const{c,q}=B.cur,qp=$("#qp");
   const tl={mcq:"Choose the answer",tf:"True or false?",type:"Type it from memory"}[q.t];
-  let h=`<div class="qhead"><span class="qtag">${esc(c.topic||B.cur.d.name)}</span><span class="qtype">${tl}</span><span class="qscore"><b class="ok">✓ ${B.right}</b><b class="no">✗ ${B.wrong}</b></span></div><div class="qtext">${esc(c.q)}</div>`;
-  if(q.t==="mcq")h+=`<div class="opts">${q.opts.map((o,i)=>`<button class="opt" data-i="${i}" onclick="pickOpt(${i})"><span class="key">${i+1}</span><span class="otx">${esc(o)}</span></button>`).join("")}</div>`;
-  else if(q.t==="tf")h+=`<div class="tfcard"><div class="mu">Is this the right answer?</div><div class="tfans">${esc(q.shown)}</div></div><div class="grid g2"><button class="opt yes" onclick="pickTF(true)"><span class="key">1</span><span class="otx">True</span></button><button class="opt no" onclick="pickTF(false)"><span class="key">2</span><span class="otx">False</span></button></div>`;
+  let h=`<div class="qhead"><span class="qtag">${esc(c.topic||B.cur.d.name)}</span><span class="qtype">${tl}</span><span class="qscore"><b class="ok">✓ ${B.right}</b><b class="no">✗ ${B.wrong}</b></span></div><div class="qtext">${mf(c.q)}</div>`;
+  if(q.t==="mcq")h+=`<div class="opts">${q.opts.map((o,i)=>`<button class="opt" data-i="${i}" onclick="pickOpt(${i})"><span class="key">${i+1}</span><span class="otx">${mf(o)}</span></button>`).join("")}</div>`;
+  else if(q.t==="tf")h+=`<div class="tfcard"><div class="mu">Is this the right answer?</div><div class="tfans">${mf(q.shown)}</div></div><div class="grid g2"><button class="opt yes" onclick="pickTF(true)"><span class="key">1</span><span class="otx">True</span></button><button class="opt no" onclick="pickTF(false)"><span class="key">2</span><span class="otx">False</span></button></div>`;
   else h+=`<div class="typebox"><input class="ty" id="ty" autocomplete="off" placeholder="Type your answer…"><button onclick="submitType()">Strike ⚔️ <span class="mu">↵</span></button></div>`;
   qp.innerHTML=h;
   document.onkeydown=e=>{if(!B||B.locked)return;if(q.t!=="type"&&(e.key==="q"||e.key==="Q")){castSkill();return}if(q.t==="mcq"&&/^[1-4]$/.test(e.key)&&q.opts[e.key-1]!=null)pickOpt(+e.key-1);else if(q.t==="tf"&&(e.key==="1"||e.key==="2"))pickTF(e.key==="1");else if(q.t==="type"&&e.key==="Enter")submitType()};
@@ -1122,9 +1123,9 @@ async function answer(ok,msg){
     await sleep(220);if(!B)return;mo.classList.remove("ll");pl.classList.remove("hit");$("#stg").classList.remove("shakeS");hud();
     lastMiss={c,d};B.missed=B.missed||[];if(!B.missed.some(m=>m.c===c))B.missed.push({d,c});
     $("#qp").innerHTML=`<div class="review"><div class="rv-head"><span class="rv-x">✗</span><div><b>${msg||"Not quite"}</b><div class="mu">${esc(c.topic||d.name)}</div></div></div>
-     <div class="rv-q">${esc(c.q)}</div>
-     ${B.pick?`<div class="rv-you"><span>You answered</span><b>${esc(B.pick)}</b></div>`:""}
-     <div class="rv-right"><span>Correct answer</span><b>${esc(c.a)}</b>${c.note?`<div class="rv-note">💡 ${esc(c.note)}</div>`:""}</div>
+     <div class="rv-q">${mf(c.q)}</div>
+     ${B.pick?`<div class="rv-you"><span>You answered</span><b>${mf(B.pick)}</b></div>`:""}
+     <div class="rv-right"><span>Correct answer</span><b>${mf(c.a)}</b>${c.note?`<div class="rv-note">💡 ${mf(c.note)}</div>`:""}</div>
      ${B.pick?`<button class="alt sm2" onclick="markRight()">✓ I was right — count it</button>`:""}
      ${aiReady()?`<div id="ex" class="mu"></div><button class="alt sm2" onclick="explain()">🧙 Explain it simply</button>`:""}
      <button class="rv-go" onclick="window._go()">Got it — next <span>↵</span></button></div>`;
@@ -2067,7 +2068,7 @@ Output ONLY a JSON array: [{"topic":"","q":"","a":"","wrong":["","",""],"note":"
 function chunkText(t,max=prov().chunk){const out=[];let cur="";for(const p of t.split(/\n{2,}|\n(?=#|\d+\.\s)/)){if(cur.length+p.length>max&&cur){out.push(cur);cur=""}cur+=p+"\n\n"}if(cur.trim())out.push(cur);return out.flatMap(c=>c.length>max*1.5?c.match(new RegExp("[\\s\\S]{1,"+max+"}","g")):[c])}
 function parseArr(t){const a=t.indexOf("["),b=t.lastIndexOf("]");if(a<0||b<a)return[];try{return JSON.parse(t.slice(a,b+1))}catch(e){return[]}}
 const parseArrStrict=t=>{const a=t.indexOf("["),b=t.lastIndexOf("]");if(a<0||b<a)return null;try{const j=JSON.parse(t.slice(a,b+1));return Array.isArray(j)?j:null}catch(e){return null}};
-const aiSys=()=>AI_SYS+`\nWrite at most ${prov().maxCards||14} cards for this chunk.`;
+const aiSys=()=>AI_SYS+`\nMATHS NOTATION: write every formula in plain text with Unicode (x², 10⁻⁴, √, ×, ÷, ≤, π, H₂O, fractions as a/b) — never LaTeX such as \\( \\), \\frac or ^{ }.`+`\nWrite at most ${prov().maxCards||14} cards for this chunk.`;
 
 /* ---------- the sieve: shown only what YOU will be shown ----------
    Rules and regexes catch the shapes somebody thought of. This catches the rest, and it catches them
@@ -2299,7 +2300,37 @@ let T={nb:"all",busy:false};
 const chats=()=>{try{return JSON.parse(localStorage.getItem(CHATK))||{}}catch(e){return{}}};
 const msgsOf=()=>chats()[T.nb]||[];
 const setMsgs=m=>{const c=chats();c[T.nb]=m.slice(-40);try{localStorage.setItem(CHATK,JSON.stringify(c))}catch(e){}};
-const mdBase=t=>esc(t).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/`([^`]+)`/g,"<code>$1</code>").replace(/^#{1,4}\s*(.+)$/gm,"<b style=\"font-size:17px\">$1</b>").replace(/^\s*[-*]\s+/gm,"• ").replace(/\n/g,"<br>");
+
+/* ---------- maths display: Sage often writes LaTeX (\(12x^{2}y\), \frac{a}{b}, x^2, H_2O) — turn all of it into properly typeset text ---------- */
+const TEXSYM={times:"×",div:"÷",cdot:"·",pm:"±",mp:"∓",leq:"≤",le:"≤",geq:"≥",ge:"≥",neq:"≠",ne:"≠",approx:"≈",sim:"∼",equiv:"≡",pi:"π",theta:"θ",alpha:"α",beta:"β",gamma:"γ",delta:"δ",Delta:"Δ",epsilon:"ε",lambda:"λ",mu:"μ",sigma:"σ",Sigma:"Σ",omega:"ω",Omega:"Ω",phi:"φ",rho:"ρ",tau:"τ",infty:"∞",degree:"°",circ:"°",rightarrow:"→",to:"→",leftarrow:"←",Rightarrow:"⇒",leftrightarrow:"↔",therefore:"∴",because:"∵",angle:"∠",perp:"⊥",parallel:"∥",propto:"∝",in:"∈",subset:"⊂",cup:"∪",cap:"∩",ldots:"…",dots:"…",cdots:"⋯",prime:"′",sin:"sin",cos:"cos",tan:"tan",log:"log",ln:"ln",lim:"lim",min:"min",max:"max"};
+function mathHTML(t){
+  t=String(t);if(!/[\\^_]|\$/.test(t))return t;
+  const bal=(s,i)=>{let d=0;for(let k=i;k<s.length;k++){if(s[k]==="{")d++;else if(s[k]==="}"){d--;if(!d)return k}}return-1};
+  const conv=s=>{
+    let out="",i=0;
+    while(i<s.length){
+      const r=s.slice(i);let m;
+      if((m=r.match(/^\\[dt]?frac\s*\{/))){const a0=i+m[0].length-1,a1=bal(s,a0);if(a1>0){const g=s.slice(a1+1).match(/^\s*\{/);if(g){const b0=a1+1+g[0].length-1,b1=bal(s,b0);if(b1>0){out+=`<span class="frac"><span class="fn">${conv(s.slice(a0+1,a1))}</span><span class="fd">${conv(s.slice(b0+1,b1))}</span></span>`;i=b1+1;continue}}}}
+      if((m=r.match(/^\\sqrt\s*(?:\[([^\]]*)\])?\s*\{/))){const a0=i+m[0].length-1,a1=bal(s,a0);if(a1>0){out+=(m[1]?`<sup>${m[1]}</sup>`:"")+`√<span class="rad">${conv(s.slice(a0+1,a1))}</span>`;i=a1+1;continue}}
+      if((m=r.match(/^\\(?:text|textbf|textit|mathrm|mathbf|mathit|operatorname|mbox|boldsymbol)\s*\{/))){const a0=i+m[0].length-1,a1=bal(s,a0);if(a1>0){out+=conv(s.slice(a0+1,a1));i=a1+1;continue}}
+      if(s[i]==="^"&&s[i+1]==="{"){const e=bal(s,i+1);if(e>0){out+=`<sup>${conv(s.slice(i+2,e))}</sup>`;i=e+1;continue}}
+      if(s[i]==="_"&&s[i+1]==="{"){const e=bal(s,i+1);if(e>0){out+=`<sub>${conv(s.slice(i+2,e))}</sub>`;i=e+1;continue}}
+      if((m=r.match(/^\\(left|right|big|Big|bigg|Bigg)\s*([()\[\]|.]?)/))){out+=m[2]==="."?"":m[2];i+=m[0].length;continue}
+      if((m=r.match(/^\\([A-Za-z]+)/))&&TEXSYM[m[1]]){out+=TEXSYM[m[1]];i+=m[0].length;continue}
+      if((m=r.match(/^\\([,;:! ])/))){out+=m[1]==="!"?"":" ";i+=2;continue}
+      if((m=r.match(/^\\([%&_#{}$])/))){out+=m[1];i+=2;continue}
+      if(r.startsWith("\\\\")){out+="<br>";i+=2;continue}
+      out+=s[i];i++}
+    return out
+  };
+  t=t.replace(/\\\(([\s\S]*?)\\\)/g,(m,x)=>conv(x)).replace(/\\\[([\s\S]*?)\\\]/g,(m,x)=>conv(x)).replace(/\$\$([\s\S]*?)\$\$/g,(m,x)=>conv(x)).replace(/\$([^$\n]{1,200}?)\$/g,(m,x)=>/[\\^_{}]/.test(x)?conv(x):m);
+  t=conv(t).replace(/\^\s*°/g,"°");
+  // plain-text forms: x^2, 10^-4, e^x, CO_2
+  t=t.replace(/\^([-+−]?(?:\d+|[A-Za-z](?![A-Za-z])))/g,"<sup>$1</sup>").replace(/([A-Za-z0-9)\]])_(\d+|[A-Za-z](?![A-Za-z]))/g,"$1<sub>$2</sub>");
+  return t
+}
+const mf=t=>mathHTML(esc(t));
+const mdBase=t=>mathHTML(esc(t)).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/`([^`]+)`/g,"<code>$1</code>").replace(/^#{1,4}\s*(.+)$/gm,"<b style=\"font-size:17px\">$1</b>").replace(/^\s*[-*]\s+/gm,"• ").replace(/\n/g,"<br>");
 /* tables that the model glues onto a sentence or leaves unterminated are repaired into proper |-rows on their own lines */
 const isRow=l=>(l.match(/\|/g)||[]).length>=2&&/^\s*\|/.test(l);
 const isSep=l=>/^\s*\|?\s*:?-{2,}[\s|:\-]*$/.test(l)&&l.includes("|");
@@ -2419,8 +2450,8 @@ const FW={
 };
 let NF={fw:"sci",crit:["A","B","C","D"],custom:""},spDate="";
 let LC={};   // spellbook form: notebook id -> Set of criterion ids it feeds
-let PAT=[];let SYL=[];   // spellbook form: optional syllabus files (text already read / OCR'd)
-const resetNF=()=>{NF={fw:"sci",crit:["A","B","C","D"],custom:""};spDate="";LC={};SYL=[];PAT=[]};
+let PAT=[];let SYL=[];let DSC=[];   // spellbook form: optional syllabus files (text already read / OCR'd)
+const resetNF=()=>{NF={fw:"sci",crit:["A","B","C","D"],custom:""};spDate="";LC={};SYL=[];PAT=[];DSC=[]};
 function lkInner(){
   const nbs=NBS().filter(x=>x.type!=="spellbook"),cr=chosenCriteria();
   for(const k of Object.keys(LC))LC[k]=new Set([...LC[k]].filter(c=>cr.some(x=>x.id===c)));
@@ -2730,14 +2761,15 @@ function readForm(kind){
   const links=kind==="spell"?Object.keys(LC):[],crit=chosenCriteria(),linkCrit={};
   for(const id of links){linkCrit[id]=[...LC[id]];if(crit.length&&!linkCrit[id].length){toast(`Pick which criteria “${(NBS().find(x=>x.id===id)||{}).name||"that notebook"}” feeds`);return null}}
   const patText=kind==="spell"?[...PAT.map(x=>x.text),($("#pat")?.value||"").trim()].filter(Boolean).join("\n\n").slice(0,24000):"",pattern=kind==="spell"?patOf([...PAT.map((x,i)=>({id:x.id||"p"+i,name:x.name,text:x.text,kind:x.kind||(isVideo(x)?"video":"file"),at:x.at||Date.now()})),{id:"typed",name:"Your format description",text:($("#pat")?.value||"").trim(),kind:"typed",at:Date.now()}]):null;
+  const dscText=kind==="spell"?[...DSC.map(x=>x.text),($("#dsc")?.value||"").trim()].filter(Boolean).join("\n\n").slice(0,20000):"",descriptors=dscText.length>20?{text:dscText,names:DSC.map(x=>x.name),at:Date.now()}:null;
   const sylText=kind==="spell"?[...SYL.map(x=>x.text),($("#syt")?.value||"").trim()].filter(Boolean).join("\n\n").slice(0,20000):"",syllabus=sylText.length>20?{text:sylText,names:SYL.map(x=>x.name),at:Date.now()}:null;
   if(!sources.length&&!links.length&&!syllabus){toast(kind==="spell"?"Link a notebook, add a syllabus or upload something":"Upload or paste some notes first");return null}
   let soi=NF.fw==="is"?String(($("#soi")||{}).value??NF.soi??"").trim():"";
   if(NF.fw==="is"&&!soi){soi=soiStaged();if(soi){NF.soi=soi;const e=$("#soi");if(e)e.value=soi;toast("🧭 Found your Statement of Inquiry in the notes — check it, then press Create again");return null}
     if(!confirm("No Statement of Inquiry (SOI) yet.\n\nFor I&S, Criterion B research questions are formulated from the SOI. You can add it later in this notebook's settings.\n\nOK = create without it    Cancel = add it now")){$("#soi")?.focus();return null}}
-  return{kind,syllabus,pattern,soi,grade:S.grade||3,name,emoji:nbEmoji,fw:NF.fw,criteria:crit,sources,links,linkCrit,date:kind==="spell"?($("#sd")?.value||""):"",useAI:aiReady(),review:false}
+  return{kind,syllabus,descriptors,pattern,soi,grade:S.grade||3,name,emoji:nbEmoji,fw:NF.fw,criteria:crit,sources,links,linkCrit,date:kind==="spell"?($("#sd")?.value||""):"",useAI:aiReady(),review:false}
 }
-const makeNB=(f,sources,unit)=>({id:(f.kind==="spell"?"sp":"nb")+Date.now(),type:f.kind==="spell"?"spellbook":"nb",name:f.name,emoji:f.emoji,fw:f.fw,criteria:f.criteria,unit:unit||{},date:f.date,links:f.links,linkCrit:f.linkCrit||{},sources,manual:[],removed:[],spells:{},syllabus:f.syllabus||null,pattern:f.pattern||null,grade:f.grade,soi:f.soi||""});
+const makeNB=(f,sources,unit)=>({id:(f.kind==="spell"?"sp":"nb")+Date.now(),type:f.kind==="spell"?"spellbook":"nb",name:f.name,emoji:f.emoji,fw:f.fw,criteria:f.criteria,unit:unit||{},date:f.date,links:f.links,linkCrit:f.linkCrit||{},sources,manual:[],removed:[],spells:{},syllabus:f.syllabus||null,descriptors:f.descriptors||null,pattern:f.pattern||null,grade:f.grade,soi:f.soi||""});
 window.SAGE_BUDGET=120000;
 /* Sage writes the cards first; if it is slow or fails, you start straight away and Sage keeps going in the background */
 async function sageFirst(id){
@@ -2901,7 +2933,26 @@ const GUIDE={
   D:["explain and demonstrate strategies that enhance interpersonal skills","develop goals and apply strategies to enhance performance","analyse and evaluate performance and set next steps"]}
 };
 const ROM=["i","ii","iii","iv","v","vi"];
-const critGuide=(nb,c)=>{const g=(GUIDE[nb.fw]||{})[c.id];return g?g.map((x,i)=>`  ${ROM[i]}. ${x}`).join("\n"):`  Work out the skills this descriptor demands and write questions that make the student DO them: ${c.desc||c.name}`};
+
+/* ---------- optional criterion descriptors / strands documents (spellbooks only) ---------- */
+async function dscAdd(files,id){
+  for(const f of files){try{toast("📐 Reading "+f.name+"…");const t=(await readFile(f)).replace(/[ \t]+/g," ").trim();if(t.length<20)throw new Error("no text found in "+f.name);
+    if(id){const all=NBS(),nb=all.find(d=>d.id===id),cur=nb.descriptors||{text:"",names:[]};nb.descriptors={text:(cur.text?cur.text+"\n\n":"")+t.slice(0,20000),names:[...(cur.names||[]),f.name],at:Date.now()};saveNBS(all)}
+    else DSC.push({name:f.name,text:t})}catch(e){toast("⚠️ "+e.message)}}
+  id?vSpell():dscUI()
+}
+function dscUI(){const l=$("#dscl");if(l)l.innerHTML=DSC.map((f,i)=>`<div class="glass" style="padding:8px;margin:6px 0"><div class="row"><span>📐 ${esc(f.name)} <span class="mu">${f.text.length.toLocaleString()} chars read</span></span><button class="alt" style="padding:2px 10px" onclick="DSC.splice(${i},1);dscUI()">✕</button></div></div>`).join("")}
+function dscBox(id){return`<label class="glass center" style="display:block;border:2px dashed #ffffff55;cursor:pointer;padding:10px" ondragover="event.preventDefault()" ondrop="event.preventDefault();dscAdd(event.dataTransfer.files,${id?`'${id}'`:"null"})"><b>📐 Upload descriptors</b> <span class="mu">photo · PDF · Word · .txt</span>
+  <input type="file" multiple hidden accept=".pdf,.docx,.txt,.md,image/*" onchange="dscAdd(this.files,${id?`'${id}'`:"null"});this.value=''"></label>`}
+let DST=0;function dscSave(id,v){clearTimeout(DST);DST=setTimeout(()=>{const all=NBS(),nb=all.find(d=>d.id===id);if(!nb)return;nb.descriptors=v.trim().length>20?{text:v,names:(nb.descriptors||{}).names||[],at:Date.now()}:null;saveNBS(all)},500)}
+/* the part of the student's descriptor document that is about this criterion ("Criterion B …" until the next criterion) */
+function descFor(nb,cid){
+  const t=nb&&nb.descriptors&&nb.descriptors.text;if(!t)return"";
+  const head=new RegExp("(?:^|\\n)[ \\t]*(?:criterion|criteria|crit\\.?|component|paper|strand)[ \\t]*"+String(cid).replace(/[^A-Za-z0-9]/g,"")+"\\b[^\\n]*","i"),m=t.match(head);
+  if(m){const rest=t.slice(m.index+m[0].length),nx=rest.search(/\n[ \t]*(?:criterion|criteria|crit\.?|component|paper)[ \t]*[A-Z0-9]{1,3}\b/i);return t.slice(m.index,m.index+m[0].length+(nx<0?rest.length:nx)).trim().slice(0,2000)}
+  return"## (whole document — use the part about Criterion "+cid+")\n"+t.slice(0,2500)
+}
+const critGuide0=(nb,c)=>{const g=(GUIDE[nb.fw]||{})[c.id];return g?g.map((x,i)=>`  ${ROM[i]}. ${x}`).join("\n"):`  Work out the skills this descriptor demands and write questions that make the student DO them: ${c.desc||c.name}`};
 
 /* ---- real-paper blueprints + MYP year profiles: papers should look like the real assessment, pitched at the student's year ---- */
 const GRADES={
@@ -2982,6 +3033,7 @@ Object.assign(EXAM,{
 const isExpCrit=(fw,id)=>/^(sci|dpsci)$/.test(fw)&&["B","C","PS"].includes(id);
 const ONE_EXP="\nONE EXPERIMENT THROUGHOUT (Sciences Criteria B and C): choose ONE specific experiment from the student's notes and describe it ONCE, in the context of the first part (apparatus, what is changed, what is measured, how). EVERY part of this criterion — and the whole paper if it also contains the other of B/C — uses THAT SAME experiment: same independent, dependent and controlled variables, same apparatus, same method. Criterion C data and graphs are the results of THAT experiment (give ONE data table, once, in the first part; later parts refer to it and never introduce different numbers or a new experiment). Put all parts under ONE numbered question (1a, 1b, 1c…). Never switch to another experiment, topic or organism.\nUNFAMILIAR QUANTITIES: end the background with a short \"Key terms and units\" list — one plain-language line for EVERY quantity that is changed or measured and every unit used in the data (format: term (unit): what it means in everyday words and how it is measured). Assume the student has never met the quantity or unit. Do NOT say which quantity is the independent or dependent variable when a part asks the student to identify them.";
 const examBlueprint=(nb,c)=>{const e=EXAM[nb.fw]||EXAM._;return`${e._}\n${e[c.id]||""}${isExpCrit(nb.fw,c.id)?ONE_EXP:""}${gradeOf(nb)<=3?"\nYEAR SCAFFOLDING (MYP 1-3): keep every part answerable in about 5 minutes or less. Give the student scaffolds (name the variables, supply a partly completed table or method, give the formula). Use small, friendly numbers (whole numbers or 1 decimal place, one- or two-step calculations). Tables have at most 6 rows. Never ask the student to design a whole investigation from scratch or use statistics beyond averages and simple graphs. If unsure, make it easier.":""}`};
+const critGuide=(nb,c)=>{const ds=descFor(nb,c.id);return ds?`  THE STUDENT'S OWN DESCRIPTORS for this criterion (authoritative — use exactly these strands and achievement-level wording, ahead of any generic ones):\n${ds.split("\n").map(l=>"  "+l).join("\n")}`:critGuide0(nb,c)};
 const BANDS="Achievement bands: 1-2 limited, 3-4 adequate, 5-6 substantial, 7-8 consistent and thorough — build the mark scheme so marks climb with the depth of each strand (limited statement -> developed explanation -> justified, evidence-backed judgment).";
 function critOf(nb,id){
   if(id==="ALL"){const a=activeCrit(nb);return a.length?{id:"ALL",name:"Full paper — all criteria",desc:"Every criterion in one paper: "+a.map(x=>x.id).join(", "),all:a}:null}
@@ -2996,7 +3048,7 @@ const paperSys=(nb,c,L,mins,marks,has)=>{
   const target=multi?`ALL of these criteria, in one paper ${nb.pattern&&nb.pattern.text?"laid out EXACTLY like the PAPER PATTERN below (its sections, their order and its marks split — not one equal section per criterion)":"with ONE SECTION PER CRITERION (in this order), marks split about equally between sections"}. Each question must follow the strands of the criterion it assesses:\n${c.all.map(x=>`Criterion ${x.id} (${x.name}): ${x.desc}\nStrands:\n${critGuide(nb,x)}`).join("\n\n")}`
    :`ONLY Criterion ${c.id} (${c.name}): ${c.desc}\nStrands (each question should target one or more, and the strands together should be covered):\n${critGuide(nb,c)}`;
   const gr=gradeOf(nb),bp=multi?[...new Set(c.all.map(x=>examBlueprint(nb,x)))].join("\n"):examBlueprint(nb,c);
-  const pat=patFormat(nb,multi?null:c.id),ban=patBan(nb),hasPat=!!(nb.pattern&&nb.pattern.text);
+  const isMath=/^(math|dpmath)$/.test(nb.fw),pat=patFormat(nb,multi?null:c.id),ban=patBan(nb),hasPat=!!(nb.pattern&&nb.pattern.text);
   return`You are a senior ${fwn} examiner writing ONE timed paper that mirrors a REAL ${fwn} assessment for a student in ${yearLbl(gr)}. It assesses ${target}
 STUDENT YEAR — pitch every question at this: ${GRADES[gr]}
 Difficulty tier within that year: ${L.n} — ${L.d} (relative to the ${yearLbl(gr)} standard, never beyond it).
@@ -3005,16 +3057,18 @@ TOP BAND (so hard work can earn a 7): for every criterion assessed, include at l
 Time allowed: ${mins} minutes. Total marks: exactly ${marks}.
 Rules:
 - ${SRCRULE[has.notes&&has.syl?"both":has.syl?"syl":"notes"]}
+${(has.topics||[]).length?`- ALLOWED TOPICS — these are the ONLY topics that may be tested (taken from the student's own notebooks). A part that tests anything outside this list is WRONG, even if it fits the criterion: ${has.topics.join("; ")}`:""}
 - Questions must read like a real exam: each stands on its own, using scenarios, data, source extracts, problems or short texts that YOU supply in "context" (plain-text tables). NEVER write phrases like "based on the notes", "according to your notes/the syllabus/the handout", "from the text provided" or ask what "the notes" say. Never test the unit planner, admin or references. Write NEW questions; do not copy sentences from the notes; at higher levels use unfamiliar contexts.
 - Use proper command terms (state, describe, explain, apply, analyse, evaluate, justify, design, interpret, discuss…) matched to the strand; weight marks toward higher-order strands at higher levels. ${BANDS}
+- MATHS & SCIENCE NOTATION: write every formula in plain text with Unicode symbols (x², 12x²y − 8xy², 10⁻⁴, √, ×, ÷, ≤, π, H₂O; fractions as a/b or (a+b)/c) — NEVER LaTeX (no \\( \\), \\frac, ^{ }, $…$), because the paper shows plain text.
 - Tables: put every table in "context" (never in "prompt") as a markdown table — header row, then a |---|---| line, then one row per line, each on its OWN line. Keep tables small (at most 6 data rows, 4-5 columns).
 - When several lettered parts share one source, put the full source in the "context" of the FIRST part only and leave later parts' "context" empty (they refer to it as Source A etc.).
 - Marks per question part are realistic (1-8, never more than the year allows); use several short lettered parts rather than a few huge tasks, with the extended response(s) last in each section. ${multi?"About 1 mark per 1.8 minutes in total. Each question's \"criterion\" field is its criterion letter.":"roughly 1 mark per 1.8 minutes, in 1–3 sections of numbered questions with lettered parts."} If a summative task is described below, mirror its style and format.
 - Every question needs: id (like "1a"), ${multi?'"criterion", ':""}prompt, marks (integer), optional context, markscheme (concise bullets saying how the marks are awarded, tied to the strand), model_answer (a full-marks answer).
-- BACKGROUND FIRST: the FIRST part of EVERY numbered question must have a "context" of 3-6 sentences of background (a source, scenario, observation or data) so the student never answers cold. This is essential for Criterion B (Sciences): give the background science, the observation or problem and what is already known BEFORE asking the student to state a research question, identify variables or write a hypothesis.
-- SOURCES & CITATIONS: every source in a "context" starts with a provenance label in square brackets ([Source A: Extract from …, 2023]) and ENDS with its own last line "Reference: <a full citation in APA style>". ${(has.refs||[]).length?"Where a source covers a topic found in one of the student's OWN references below, cite THAT real reference (never invent details beyond the student's notes):\n"+has.refs.slice(0,12).map(x=>"  • "+x).join("\n"):"For invented sources write a plausible citation and end it with “(adapted for exam use)”."}
+${isMath?"- CONTEXTS (Maths): give a short real-life situation, or the numbers, in \"context\" only when a part needs it. NEVER use source labels, citations, \"Reference:\" lines or invented company reports/authors. A part that builds on an earlier part must restate the information it needs (never write \"same as part (a)\").":`- BACKGROUND FIRST: the FIRST part of EVERY numbered question must have a "context" of 3-6 sentences of background (a source, scenario, observation or data) so the student never answers cold. This is essential for Criterion B (Sciences): give the background science, the observation or problem and what is already known BEFORE asking the student to state a research question, identify variables or write a hypothesis.`}
+${isMath?"- MATHS TOPICS: only the techniques and topic names that appear in the ALLOWED TOPICS and the notes — do not bring in new topics (e.g. variation, functions, trigonometry) unless they are listed; numbers stay small and friendly for the year.":`- SOURCES & CITATIONS: every source in a "context" starts with a provenance label in square brackets ([Source A: Extract from …, 2023]) and ENDS with its own last line "Reference: <a full citation in APA style>". ${(has.refs||[]).length?"Where a source covers a topic found in one of the student's OWN references below, cite THAT real reference (never invent details beyond the student's notes):\n"+has.refs.slice(0,12).map(x=>"  • "+x).join("\n"):"For invented sources write a plausible citation and end it with “(adapted for exam use)”."}`}
 - FIGURES: do NOT draw diagrams yourself (hand-drawn SVG comes out wrong). For a visual stimulus use "media" (below). The only thing you draw is "apparatus": ["item 1","item 2",…] (4-6 short names, in set-up order) on a Sciences Criterion B part — the app turns it into a labelled set-up diagram. A data graph is allowed: "chart" = {"type":"line"|"bar","title":"","xlabel":"with unit","ylabel":"with unit","labels":["x values"],"series":[{"name":"","values":[numbers]}]} (max 8 points). Attach figures/charts to the FIRST part of the question that uses them.
-- REAL IMAGES & VIDEOS (like an on-screen exam): EVERY paper includes at least 2 "media" items — one {"kind":"image","search":"…"} (a real diagram or photograph) and one {"kind":"video","search":"…"} (a short educational clip) — each on the FIRST part of a DIFFERENT numbered question. "search" = 2-4 plain words naming the topic (e.g. "plant cell diagram", "pollination bees", "population pyramid"); also add "caption": one sentence saying what it shows. Number them in order of appearance (Figure 1, Figure 2, Video 1) and refer to them by that name in the question ("Figure 1 shows…"). You cannot see the picture, so never depend on details only visible in it: put every fact, number or label the student needs in "context", and use the media as the stimulus that sets the scene.
+${isMath?"- IMAGES: add a \"media\" item only if a picture genuinely helps (a geometric figure, a graph); otherwise leave it out.":`- REAL IMAGES & VIDEOS (like an on-screen exam): EVERY paper includes at least 2 "media" items — one {"kind":"image","search":"…"} (a real diagram or photograph) and one {"kind":"video","search":"…"} (a short educational clip) — each on the FIRST part of a DIFFERENT numbered question. "search" = 2-4 plain words naming the topic (e.g. "plant cell diagram", "pollination bees", "population pyramid"); also add "caption": one sentence saying what it shows. Number them in order of appearance (Figure 1, Figure 2, Video 1) and refer to them by that name in the question ("Figure 1 shows…"). You cannot see the picture, so never depend on details only visible in it: put every fact, number or label the student needs in "context", and use the media as the stimulus that sets the scene.`}
 Output ONLY JSON: {"title":"","instructions":"","sections":[{"title":"","questions":[{"id":"1a",${multi?'"criterion":"A",':""}"prompt":"","context":"","apparatus":[],"media":null,"chart":null,"marks":0,"markscheme":"","model_answer":""}]}]}`};
 function splitTbl(prompt,ctx){
   const L=fixPipes(prompt).split("\n"),k=L.findIndex((l,i)=>isRow(l)&&i+1<L.length&&isSep(L[i+1]));
@@ -3065,6 +3119,26 @@ const normMedia=m=>{if(!m||typeof m!=="object")return null;const search=String(m
   return{kind:m.kind==="video"?"video":"image",search,caption:String(m.caption||"").slice(0,200),...(m.url||m.id?{url:String(m.url||""),id:String(m.id||""),thumb:String(m.thumb||""),title:String(m.title||""),credit:String(m.credit||""),page:String(m.page||"")}:{})}};
 
 
+
+/* the topics the student's own notebooks actually cover — the ONLY things a paper may test */
+function topicList(nb,crit){
+  const src=nb.type==="spellbook"?(crit?feeders(nb,crit):feeders(nb,null)):[],cnt=new Map();
+  for(const n of[...src,nb])for(const c of(n.cards||[])){const t=String(c.topic||"").replace(/^#+\s*/,"").trim();if(!t||!okTopic(t))continue;cnt.set(t,(cnt.get(t)||0)+1)}
+  return[...cnt.entries()].sort((a,b)=>b[1]-a[1]).slice(0,28).map(x=>x[0])
+}
+/* second pair of eyes: Sage checks every part against the notes and the year level, and rewrites any part that strays */
+async function scopeGuard(paper,nb,c,notes){
+  const qs=allQs(paper),topics=topicList(nb,c.all?null:c.id),gr=gradeOf(nb);if(!qs.length||!String(notes).trim())return paper;
+  busy("🔍 Checking every question against your notes and your year level…");
+  let r=null;
+  try{r=parseObj(await llm([{role:"user",content:JSON.stringify({allowed_topics:topics,notes:String(notes).slice(0,6000),questions:qs.map(q=>({id:q.label,prompt:q.prompt,context:String(q.context||q.ctxRef||"").slice(0,320),marks:q.marks}))})}],
+    {system:`You audit a ${((FW[nb.fw]||{}).n||"").replace(/^(MYP|IB DP)\\s*/,"")} paper for a ${yearLbl(gr)} student. Year level: ${GRADES[gr]}\nFor EVERY question decide: (1) is the topic/technique/idea actually covered by allowed_topics or the notes? (2) is it at or below ${yearLbl(gr)} difficulty and wording? (3) does the context contain invented reports, authors, citations or companies in a Maths paper, or a vague "same as part (a)"? Only questions that FAIL need fixing. For each failing question return a rewritten version that tests ONLY content from the notes, at the right level, keeping the same marks, command term and criterion skill. Output ONLY JSON: {"fixes":[{"id":"1a","prompt":"","context":"","markscheme":"","model_answer":""}]} — {"fixes":[]} if everything is fine.`,max:2600,nolocal:true}))}catch(e){r=null}
+  busy();if(!r||!Array.isArray(r.fixes))return paper;
+  let n=0;for(const f of r.fixes){const q=qs.find(x=>x.label===String(f.id));if(!q||!f.prompt||String(f.prompt).length<10)continue;
+    q.prompt=scrubQ(String(f.prompt));if(f.context!=null&&String(f.context).trim())q.context=String(f.context);if(f.markscheme)q.markscheme=String(f.markscheme);if(f.model_answer)q.model_answer=String(f.model_answer);n++}
+  if(n)aiLog(`Scope check: Sage rewrote ${n} question${n>1?"s":""} that strayed from your notes or year level`);
+  return paper
+}
 /* Sciences B and C: however the model wrote it, the whole criterion ends up on ONE experiment — one background, one data table, one numbered question */
 function unifyExperiment(paper,nb,c){
   if(!/^(sci|dpsci)$/.test(nb.fw))return;
@@ -3124,6 +3198,7 @@ async function ytFind(q){
   }catch(e){return null}
 }
 async function enrichPaper(paper,nb,c){
+  if(/^(math|dpmath)$/.test(nb.fw)){await paperMedia(paper,nb);return}
   const qs=allQs(paper),seen=new Set(),groups=[];
   for(const q of qs){const k=q.num||q.id;if(seen.has(k))continue;seen.add(k);groups.push({k,first:q,parts:qs.filter(x=>(x.num||x.id)===k)})}
   const pn=paperNotes(nb,c),notes=pn.noteText||(nb.syllabus&&nb.syllabus.text)||"",refs=refsOf(nb);
@@ -3187,7 +3262,7 @@ const mediaHTML=q=>{const m=q.media;if(!m)return"";
 const figHTML=q=>{const f=q.chart?chartSVG(q.chart):q.figure;return f?`<figure class="fig">${f}${q.fcap?`<figcaption>${esc(q.fcap)}</figcaption>`:""}</figure>`:""};
 const splitRef=c=>{const m=String(c||"").match(/(?:^|\n)\s*\**(?:Reference|Citation|Source citation)\**\s*:\s*([^\n]{12,420})\s*$/i);return m?{context:String(c).slice(0,m.index).trim(),ref:m[1].replace(/\*+/g,"").trim()}:{context:String(c||""),ref:""}};
 const scrubQ=t=>t.replace(/\s*[,(]?\s*\b(?:based on|according to|using|from|as (?:stated|described|discussed|covered) in|in)\s+(?:the|your|our)\s+(?:class\s+)?(?:notes|syllabus|handouts?|study notes)\b[^,.?;)]*[)]?/gi,"").replace(/\s{2,}/g," ").trim();
-function normPaper(p){let n=0;p.sections=(p.sections||[]).filter(s=>(s.questions||[]).length).map((s,si)=>({title:String(s.title||"Section "+(si+1)),questions:s.questions.map(q=>({label:String(q.id||"").slice(0,6),num:(String(q.id||"").match(/^\d+/)||[""])[0],id:critId(q.id,n++)+"x"+n,crit:String(q.criterion||q.crit||"").toUpperCase().slice(0,4),...(()=>{const t=splitTbl(scrubQ(String(q.prompt||"")),String(q.context||"")),r=splitRef(t.context);return{prompt:t.prompt,context:r.context,ref:r.ref}})(),figure:(Array.isArray(q.apparatus)&&q.apparatus.filter(Boolean).length>=3)?apparatusSVG(q.apparatus.filter(Boolean).map(String)):(q.ownFig?cleanSvg(q.figure):""),chart:normChart(q.chart),fcap:(Array.isArray(q.apparatus)&&q.apparatus.length>=3)?"Experimental set-up: "+q.apparatus.slice(0,6).join(", "):String(q.figure_caption||q.caption||"").slice(0,160),media:normMedia(q.media),marks:Math.max(1,parseInt(q.marks)||2),markscheme:String(q.markscheme||""),model_answer:String(q.model_answer||"")}))}));{const firstCtx={};for(const sec of p.sections)for(const q of sec.questions){if(q.context&&q.num)firstCtx[q.num]=q.context;else if(!q.context&&q.num&&firstCtx[q.num])q.ctxRef=firstCtx[q.num]}}
+function normPaper(p){let n=0;p.sections=(p.sections||[]).filter(s=>(s.questions||[]).length).map((s,si)=>({title:String(s.title||"Section "+(si+1)),questions:s.questions.map(q=>({label:String(q.id||"").slice(0,6),num:(String(q.id||"").match(/^\d+/)||[""])[0],id:critId(q.id,n++)+"x"+n,crit:String(q.criterion||q.crit||"").toUpperCase().slice(0,4),...(()=>{const t=splitTbl(scrubQ(String(q.prompt||"")),String(q.context||"")),r=splitRef(t.context);return{prompt:t.prompt,context:(r.context.length<90&&/^\s*(?:same as|see|refer to|as in|use)\b[^\n]{0,70}\b(?:part|question|above|earlier)\b[^\n]*$/i.test(r.context.trim()))?"":r.context,ref:r.ref}})(),figure:(Array.isArray(q.apparatus)&&q.apparatus.filter(Boolean).length>=3)?apparatusSVG(q.apparatus.filter(Boolean).map(String)):(q.ownFig?cleanSvg(q.figure):""),chart:normChart(q.chart),fcap:(Array.isArray(q.apparatus)&&q.apparatus.length>=3)?"Experimental set-up: "+q.apparatus.slice(0,6).join(", "):String(q.figure_caption||q.caption||"").slice(0,160),media:normMedia(q.media),marks:Math.max(1,parseInt(q.marks)||2),markscheme:String(q.markscheme||""),model_answer:String(q.model_answer||"")}))}));{const firstCtx={};for(const sec of p.sections)for(const q of sec.questions){if(q.context&&q.num)firstCtx[q.num]=q.context;else if(!q.context&&q.num&&firstCtx[q.num])q.ctxRef=firstCtx[q.num]}}
   p.title=String(p.title||"Paper");p.instructions=String(p.instructions||"");return p}
 const allQs=p=>p.sections.flatMap(s=>s.questions);
 async function beginPaper(){
@@ -3196,7 +3271,7 @@ async function beginPaper(){
   const budget=Math.min(prov().ctx,c.all?18000:12000),list=c.all||[c];   // notes are condensed to what a paper needs — keeps each paper cheap
   
   const notes=list.map(x=>({x,t:spread(srcText(nb,x.id),Math.floor(budget/list.length))})).filter(o=>o.t.trim());
-  const has={notes:notes.length>0,syl:!!(nb.syllabus&&nb.syllabus.text),refs:refsOf(nb)};
+  const has={notes:notes.length>0,syl:!!(nb.syllabus&&nb.syllabus.text),refs:refsOf(nb),topics:topicList(nb,c.all?null:c.id)};
   if(!has.notes&&!has.syl)return toast("Add some notes or a syllabus first — there's nothing to build the paper from");
   const noteBlock=!has.notes?"(none provided — use the syllabus)":c.all?notes.map(o=>`### Notes for Criterion ${o.x.id}\n${o.t}`).join("\n\n"):notes[0].t;
   if(nb.pattern&&nb.pattern.text&&(!nb.pattern.profile||(!nb.pattern.topicsV&&aiReady()))){busy("📄 Sage is studying your paper pattern…");try{const pr=await patProfile(nb.id),fresh=NBS().find(d=>d.id===nb.id);if(pr&&fresh&&fresh.pattern){nb.pattern.profile=fresh.pattern.profile;nb.pattern.topics=fresh.pattern.topics;nb.pattern.topicsV=fresh.pattern.topicsV;nb.pattern.crit=fresh.pattern.crit}}catch(e){}busy()}
@@ -3264,6 +3339,7 @@ async function beginPaper(){
       else{why="The AI didn't return a valid paper";if(t>=1)break}}
     catch(e){why=e.message;limited=/limited right now|keys were rejected|keys keep failing/i.test(why);break}
   }
+  if(paper&&!PS.local&&aiReady()){try{paper=await scopeGuard(paper,nb,c,noteBlock)}catch(e){busy()}}
   if(!paper&&limited){busy();
     if(!confirm(`Your cloud AI keys are all resting right now (${why.replace(/^All 6 keys are limited right now/i,"").trim().slice(0,140)||"rate limit"}).\n\nThe offline model can write a paper now, but it is much simpler and won't match your past paper as closely.\n\nOK = write a simpler offline paper now\nCancel = wait and try again later`))return toast("⏳ No paper started — try again when your keys are back");
     paper=bankTake(nb,crit,lvl,mins);if(paper&&leaky(paper,"A pre-written paper").length)paper=null;if(paper)toast("⚡ Using a paper your local model pre-wrote");else paper=await runLocal()}
@@ -3783,6 +3859,9 @@ function vBooks(){
    <div class="mu" style="margin:12px 0 4px">📋 Syllabus <span class="pill">optional</span></div>
    <div class="mu" style="margin-bottom:6px">Give the syllabus (photo, PDF or text) and papers/spells are built from it <b>and</b> your notes together. Skip it and they're built from your notes alone.</div>
    ${sylBox()}<div id="syl"></div><textarea id="syt" rows="3" style="margin-top:8px" placeholder="…or paste / type the syllabus topics here"></textarea>
+   <div class="mu" style="margin:12px 0 4px">📐 Criterion descriptors / strands <span class="pill">optional</span></div>
+   <div class="mu" style="margin-bottom:6px">Have your school's rubric or the subject guide's strands? Add them (photo, PDF, text) and papers and marking follow <b>your</b> wording for each criterion instead of the built-in descriptors.</div>
+   ${dscBox()}<div id="dscl"></div><textarea id="dsc" rows="2" style="margin-top:8px" placeholder="…or paste the descriptors, e.g. “Criterion B: i. explain a problem… ii. formulate a hypothesis…”"></textarea>
    <div class="mu" style="margin:12px 0 4px">📄 Paper pattern <span class="pill">optional</span></div>
    <div class="mu" style="margin-bottom:6px">Upload a past or sample paper (photo, PDF, text). Sage learns its layout — sections, question types, mark spread, wording — and writes new papers in that same format.</div>
    ${patBox()}<div id="patl"></div><textarea id="pat" rows="2" style="margin-top:8px" placeholder="…or paste a sample paper / describe the paper format"></textarea>
@@ -3790,7 +3869,7 @@ function vBooks(){
    <textarea id="nt" rows="3" style="margin-top:8px" placeholder="…or paste text"></textarea>
    ${aiReady()?'<div class="mu" style="margin-top:10px">✨ Sage reads the task details and your notes for you.</div>':'<div class="mu" style="margin-top:10px">🔒 Connect your keys in the 🧙 Sage tab to unlock papers, spells and file sorting.</div>'}
    <button style="width:100%;margin-top:10px" onclick="submitForm('spell')">📕 Create spellbook</button></div>`;
-  stagedUI();sylUI();patUI()
+  stagedUI();sylUI();patUI();dscUI()
 }
 function spLink(sp,id,on){editNB(sp,s=>{s.links=on?[...new Set([...(s.links||[]),id])]:(s.links||[]).filter(x=>x!==id);s.linkCrit=s.linkCrit||{};if(on)s.linkCrit[id]=s.linkCrit[id]||[];else delete s.linkCrit[id]},1)}
 function spCrit(sp,id,c,on){editNB(sp,s=>{s.linkCrit=s.linkCrit||{};const a=new Set(s.linkCrit[id]||[]);on?a.add(c):a.delete(c);s.linkCrit[id]=[...a]},1)}
@@ -3809,6 +3888,9 @@ function vSpell(){
   <h2>📋 Syllabus <span class="pill">optional</span></h2><div class="glass"><div class="mu" style="margin-bottom:6px">${nb.syllabus?`Papers, spells and the plan use this syllabus together with your notes${(nb.syllabus.names||[]).length?" ("+(nb.syllabus.names||[]).map(esc).join(", ")+")":""}. Clear it to go back to notes only.`:"No syllabus — papers are built from your notes alone. Add one (photo, PDF, Word or text) and they adapt to it."}</div>
    <textarea rows="${nb.syllabus?8:3}" placeholder="Paste or type the syllabus topics…" oninput="sylSave('${nb.id}',this.value)">${esc((nb.syllabus||{}).text||"")}</textarea>
    <div class="row" style="justify-content:flex-start;margin-top:8px">${sylBox(nb.id)}</div></div>
+  <h2>📐 Criterion descriptors <span class="pill">optional</span></h2><div class="glass"><div class="mu" style="margin-bottom:6px">${nb.descriptors?`Papers and marking follow your own descriptors${(nb.descriptors.names||[]).length?" ("+(nb.descriptors.names||[]).map(esc).join(", ")+")":""}. Clear the box to go back to the built-in ones.`:"Using the built-in descriptors for your subject. Add your school's rubric or the guide's strands and papers + marking follow them instead. Tip: start each criterion's section with a line like “Criterion B …”."}</div>
+   <textarea rows="${nb.descriptors?8:3}" placeholder="Paste or type descriptors / strands…" oninput="dscSave('${nb.id}',this.value)">${esc((nb.descriptors||{}).text||"")}</textarea>
+   <div class="row" style="justify-content:flex-start;margin-top:8px">${dscBox(nb.id)}</div></div>
   <h2>🎬 Videos &amp; diagrams</h2><div class="glass" id="media_${nb.id}">${mediaInner(nb)}</div>
   ${realGradesPanel(nb,dl)}
   <h2>📄 Past papers &amp; recordings <span class="pill">optional</span></h2>${patSection(nb)}
@@ -4223,6 +4305,7 @@ const rteEl=k=>document.getElementById("re-"+k);
 function rteFocus(k){const el=rteEl(k);if(!el)return null;el.focus();if(RSEL&&el.contains(RSEL.commonAncestorContainer)){const s=getSelection();s.removeAllRanges();s.addRange(RSEL)}return el}
 /* x² and x₂: real <sup>/<sub> tags. At a plain caret the browser can't reliably leave a superscript, so it's handled by hand */
 function rteScript(k,tag){
+  if(!S.supHint){S.supHint=1;save();toast("Tip: press Space or → to get back to normal text (or click the button again)")}
   if(!rteFocus(k))return;const sel=getSelection();if(!sel.rangeCount)return;const r=sel.getRangeAt(0),ed=rteEl(k),sup=tag==="SUP";
   if(!r.collapsed){document.execCommand("styleWithCSS",false,false);const other=sup?"subscript":"superscript";if(document.queryCommandState(other))document.execCommand(other);document.execCommand(sup?"superscript":"subscript");rteChange(k);return}
   let n=r.startContainer;n=n.nodeType===3?n.parentElement:n;const same=n.closest(tag.toLowerCase()),other=n.closest(sup?"sub":"sup"),rr=document.createRange();
@@ -4258,7 +4341,22 @@ function rteTbl(k,op){
   rteChange(k)
 }
 function rtePaste(e,k){e.preventDefault();const cd=e.clipboardData,h=cd.getData("text/html"),t=cd.getData("text/plain");if(!rteFocus(k))return;h?document.execCommand("insertHTML",false,sanitizeHtml(h)):document.execCommand("insertText",false,t);rteChange(k)}
+/* getting back down from an exponent / index: Space, →, or an operator (+ − = × ÷ ( ) , ;) after it returns you to normal text; Ctrl/⌘ + . and + , toggle x² and x₂ */
+function rteScriptKey(e,k){
+  if(e.altKey)return false;
+  if((e.ctrlKey||e.metaKey)&&(e.key==="."||e.key===",")){e.preventDefault();rteScript(k,e.key==="."?"SUP":"SUB");return true}
+  if(e.ctrlKey||e.metaKey)return false;
+  const sel=getSelection();if(!sel.rangeCount||!sel.isCollapsed)return false;const ed=rteEl(k);if(!ed)return false;
+  let n=sel.anchorNode;n=n&&n.nodeType===3?n.parentElement:n;const sc=n&&n.closest&&n.closest("sup,sub");if(!sc||!ed.contains(sc))return false;
+  const r=sel.getRangeAt(0),rr=document.createRange();rr.selectNodeContents(sc);rr.setStart(r.endContainer,r.endOffset);
+  if(rr.toString().replace(/\u200b/g,"")!=="")return false;                       // only when the caret is at the end of the exponent
+  const txt=sc.textContent.replace(/\u200b/g,""),key=e.key,leave=()=>{const z=document.createTextNode("\u200b");sc.after(z);const q=document.createRange();q.setStart(z,1);q.collapse(true);sel.removeAllRanges();sel.addRange(q)};
+  if(key==="ArrowRight"||key==="ArrowDown"){e.preventDefault();leave();return true}
+  if(key===" "||/^[+=×÷*\/(),;:!?<>]$/.test(key)||(key==="-"&&txt.length>0)){leave();return false}   // the key itself is then typed at normal height
+  return false
+}
 function rteKey(e,k){   // Tab / Shift+Tab move between table cells; Tab on the last cell adds a row
+  if(rteScriptKey(e,k))return;
   if(e.key!=="Tab")return;const cell=curCell(k);if(!cell)return;e.preventDefault();
   const tb=cell.closest("table"),cells=[...tb.querySelectorAll("th,td")],i=cells.indexOf(cell);let nx=cells[i+(e.shiftKey?-1:1)];
   if(!nx&&!e.shiftKey){rteTbl(k,"row+");nx=[...tb.querySelectorAll("th,td")][i+1]}
