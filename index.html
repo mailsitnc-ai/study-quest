@@ -603,6 +603,24 @@ const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const today=()=>new Date().toISOString().slice(0,10);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
+/* ---------- voice dictation (Web Speech API wrapper) ---------- */
+const SpeechRecognitionAPI=window.SpeechRecognition||window.webkitSpeechRecognition;
+let voiceRec=null;
+function voiceSupported(){return !!SpeechRecognitionAPI}
+function toggleVoice(textareaId,buttonId){
+  if(voiceRec){voiceRec.stop();return}
+  if(!voiceSupported())return toast("Voice dictation isn't available in this browser. Try Chrome or Safari, or type your notes instead.");
+  const ta=document.getElementById(textareaId);if(!ta)return;
+  try{
+    voiceRec=new SpeechRecognitionAPI();voiceRec.continuous=true;voiceRec.interimResults=true;voiceRec.lang=navigator.language||'en-US';
+    const prev=ta.value.trimEnd();voiceRec.onstart=()=>{const b=document.getElementById(buttonId);if(b){b.textContent='⏹ Stop dictation';b.classList.add('gold');};toast('🔴 Listening… tap again to stop.')};
+    voiceRec.onresult=e=>{let final='';let interim='';for(let i=e.resultIndex;i<e.results.length;i++){const text=e.results[i][0].transcript;if(e.results[i].isFinal)final+=text;else interim+=text}ta.value=prev+(prev?'\\n':'')+final+interim};
+    voiceRec.onerror=e=>{voiceRec=null;const b=document.getElementById(buttonId);if(b){b.textContent='🎤 Dictate notes';b.classList.remove('gold')};toast('🎤 Dictation error: '+e.error)};
+    voiceRec.onend=()=>{voiceRec=null;const b=document.getElementById(buttonId);if(b){b.textContent='🎤 Dictate notes';b.classList.remove('gold')}};
+    voiceRec.start()
+  }catch(e){toast('🎤 Could not start dictation')}
+}
+
 /* ================= sound (synth, no files) ================= */
 let AC=null;
 function tone(f,d=.15,type="square",v=.06,slide=0,delay=0){
@@ -1262,7 +1280,7 @@ function vResult(){
    <div class="loot"><div class="tile" style="animation-delay:.3s"><div class="tnum" data-count="${xp}" data-pre="+">+0</div><span class="mu">XP</span></div><div class="tile" style="animation-delay:.45s"><div class="tnum" data-count="${gold}" data-pre="+">+0</div><span class="mu">🪙 gold</span></div><div class="tile" style="animation-delay:.6s"><div class="tnum" data-count="${b.bestCombo}" data-pre="×">×0</div><span class="mu">best combo</span></div></div>
    ${joyResult(b)}
    <div class="mu">${b.right} correct · ${b.wrong} missed</div>
-   ${(b.missed||[]).length?`<div class="remember"><b>🧠 Cards to remember (${b.missed.length})</b><div class="rm-list">${b.missed.map(({c})=>`<div class="rm"><span>${esc(c.q)}</span><b>${esc(c.a)}</b></div>`).join("")}</div><button class="alt" onclick="drillMissed()">🔁 Drill these ${b.missed.length}</button></div>`:""}
+   ${(b.missed||[]).length?`<div class="remember"><b>🧠 Cards to remember (${b.missed.length})</b><div class="rm-list">${b.missed.map(({c})=>`<div class="rm"><span>${esc(c.q)}</span><b>${esc(c.a)}</b>${cardSourceButton(c)}</div>`).join("")}</div><button class="alt" onclick="drillMissed()">🔁 Drill these ${b.missed.length}</button></div>`:""}
    ${chest?`<div class="chest"><div style="font-size:54px">🎁</div><b style="font-family:var(--font-d);font-size:22px;letter-spacing:.1em">CHEST FOUND</b><div>${chest}</div></div>`:""}
    ${!win?`<p class="mu">The cards you missed are now first in line. Read the answers you saw, then go again.</p>`:""}
    <div class="row" style="justify-content:center;margin-top:18px"><button class="gold big-cta" onclick="again()">${win&&!arena&&!rev&&b.mode==="stage"?"Next ▶":"Retry"}</button><button class="alt" onclick="go('${arena?"arena":"map"}')">Back</button></div></section>`;
@@ -1561,10 +1579,10 @@ function cardsFromText(txt){
 }
 function rebuild(nb){
   const seen=new Set(),auto=[];let junk=0;
-  for(const s of nb.sources)for(const c of (s.cards||cardsFromText(cleanNotes(s.text).text))){
+  for(const [si,s] of nb.sources.entries())for(const c of (s.cards||cardsFromText(cleanNotes(s.text).text))){
     if(!c.q||!c.a||seen.has(c.q))continue;seen.add(c.q);
     if(isJunkCard(c)){junk++;continue}
-    auto.push({...c,topic:okTopic(c.topic)?c.topic:s.name.replace(/\.[^.]+$/,"").replace(/[_-]+/g," ").trim()})}
+    auto.push({...c,_source:{nbId:nb.id,sourceIndex:si,sourceName:s.name},topic:okTopic(c.topic)?c.topic:s.name.replace(/\.[^.]+$/,"").replace(/[_-]+/g," ").trim()})}
   const dead=new Set(nb.removed||[]);nb.junkRemoved=junk;
   nb.cards=auto.filter(c=>!dead.has(c.q)).concat((nb.manual||[]).filter(c=>!seen.has(c.q)&&!incompleteQ(c)));return nb
 }
@@ -2234,7 +2252,27 @@ function vForge(){
   <div class="glass mu"><b>How notes turn into monsters:</b> <code>Term: definition</code> → 2 cards · headings / short lines → topics (each topic is a stage) · sentences → fill-in-the-blank · pasted JSON decks work too. You can open any notebook later to add more files, delete bad cards, or write your own.</div>`;
   stagedUI();
 }
-/* single notebook */
+/* ---------- source review: wrong answer -> original handouted card ================= */
+function sourceForCard(c){
+  const s=c&&c._source;if(!s||typeof s.sourceIndex!=='number')return null;
+  const nb=NBS().find(n=>n.id===s.nbId);
+  const src=nb&&nb.sources&&nb.sources[s.sourceIndex];
+  return src?{nbId:nb.id,sourceIndex:s.sourceIndex,sourceName:src.name||s.sourceName||'Handout',notebookName:nb.name}:null
+}
+function sourceForQuestion(nbId,q){
+  if(!nbId)return null;
+  const own=deck(nbId); const cards=own?ucards(own):[];
+  const exact=cards.find(c=>c.q===q.prompt||c.q===q.question||c.a===q.model_answer);
+  if(exact&&exact._source)return {...sourceForCard(exact),related:false};
+  const text=String(q.prompt||'').toLowerCase();
+  const topics=[...new Set(cards.filter(c=>c._source).map(c=>c.topic||''))].filter(Boolean);
+  const related=topics.filter(t=>text.includes(t)).map(t=>cards.find(c=>c.topic===t&&c._source))[0];
+  return related?sourceForCard(related):null
+}
+function sourceLinkHTML(s){return s?`<div class="row" style="justify-content:flex-start;margin-top:8px"><button class="alt sm" onclick="openSource('${esc(s.nbId)}',${s.sourceIndex})">📄 ${s.related?'Review related notes':'Open source handout'}</button><span class="mu">${esc(s.notebookName)} › ${esc(s.sourceName)}</span></div>`:''}
+function cardSourceButton(c){const s=sourceForCard(c);return s?sourceLinkHTML({...s,related:false}):''}
+function openSource(nbId,i){if(voiceRec)voiceRec.stop();HO=null;go('handout',{id:nbId,i:i})}
+/* ---------- single notebook ================= */
 function vNb(){
   const nb=NBS().find(d=>d.id===arg);if(!nb)return go("forge");
   stageCtx("nb:"+nb.id);
@@ -2246,6 +2284,7 @@ function vNb(){
   <h2>📄 Handouts</h2><div class="mu" style="margin-bottom:6px">Edit any handout after the notebook is made: cut out parts you don't want, fix the text, rename it, replace the file or remove it. Sage rewrites the cards automatically.</div>
   <div class="glass">${(nb.sources||[]).map((s,i)=>`<div class="glass" style="padding:10px;margin:8px 0"><div class="row" style="flex-wrap:nowrap;align-items:flex-start"><div style="min-width:0;flex:1"><b>📄 ${esc(s.name)}</b><div class="mu">${s.text.length.toLocaleString()} characters · ${s.cards?`✨ Sage-written · ${s.cards.length} cards`:"basic cards"}</div></div><span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button class="gold sm" onclick="go('handout',{id:'${nb.id}',i:${i}})">✏️ Edit / cut out parts</button>${aiReady()?`<button class="alt sm" onclick="aiRebuild('${nb.id}',${i})">🔄 Rewrite with Sage</button>`:""}<button class="alt sm" title="Remove this handout" onclick="if(confirm('Remove this handout and the cards from it?'))editNB('${nb.id}',n=>n.sources.splice(${i},1),1)">✕</button></span></div>${cutHTML(s)}</div>`).join("")||'<span class="mu">No handouts yet — add some below.</span>'}</div>
   <h2>➕ Add more notes</h2><div class="glass">${dropzone()}<textarea id="nt" rows="4" style="margin-top:8px" placeholder="…or paste more notes"></textarea>
+   <button class="alt" id="voice-add" style="width:100%;margin-top:8px" onclick="toggleVoice('nt','voice-add')">🎤 Dictate notes</button><div class="mu" id="voice-add-status" style="margin-top:6px">Tap to record, speak your notes, then tap again to stop.</div>
    <button style="width:100%;margin-top:8px" onclick="addToNB('${nb.id}')">Add to notebook</button></div>
   <h2>🃏 Monsters (${nb.cards.length})</h2><div class="glass">
    ${nb.cards.slice(0,60).map(c=>`<div class="row" style="margin:6px 0;align-items:flex-start"><span style="flex:1"><b>${esc(c.q)}</b><div class="mu">➜ ${esc(c.a)}${c.topic?` · ${esc(c.topic)}`:""}</div></div><button class="alt" style="padding:2px 10px" onclick="delCard('${nb.id}',${JSON.stringify(c.q).replace(/"/g,"&quot;")})">🗑</button></div>`).join("")}
@@ -3815,7 +3854,7 @@ function vPResult(){
   ${myp?roadTo7(p):""}
   <div class="grid g2"><div class="glass"><b>💪 Strengths</b><div class="mu">${(p.strengths||[]).map(x=>"• "+esc(x)).join("<br>")||"—"}</div></div><div class="glass"><b>🎯 To improve</b><div class="mu">${(p.improvements||[]).map(x=>"• "+esc(x)).join("<br>")||"—"}</div></div></div>
   <h2>Question by question</h2>${p.rows.map(q=>`<div class="glass"><div class="row" style="align-items:flex-start;flex-wrap:nowrap"><b style="flex:1">${md(q.prompt)}</b><span class="pill" style="color:${q.awarded>=q.marks?"var(--good)":q.awarded?"var(--gold)":"var(--bad)"}">${q.awarded}/${q.marks}</span></div>
-   <div class="mu" style="margin-top:6px"><b>Your answer:</b> ${q.answerHtml&&q.answerHtml.replace(/<[^>]*>/g,"").trim()?`<div class="ans-html">${q.answerHtml}</div>`:(esc(q.answer)||"<i>blank</i>")}</div><div style="margin-top:6px">🧙 ${esc(q.feedback)}</div>
+   <div class="mu" style="margin-top:6px"><b>Your answer:</b> ${q.answerHtml&&q.answerHtml.replace(/<[^>]*>/g,"").trim()?`<div class="ans-html">${q.answerHtml}</div>`:(esc(q.answer)||"<i>blank</i>")}</div><div style="margin-top:6px">🧙 ${esc(q.feedback)}${q.awarded<q.marks?sourceLinkHTML(sourceForQuestion(p.id,q)):''}</div>
    <details class="mu" style="margin-top:6px"><summary>Mark scheme & model answer</summary><div style="margin-top:6px"><b>Mark scheme</b><br>${md(q.scheme)}<br><br><b>Model answer</b><br>${md(q.model)}</div></details></div>`).join("")}`;countUps();for(let i=0;i<p.stars;i++)setTimeout(()=>tone(500+i*170,.2,"triangle",.07),850+i*350)
 }
 
@@ -3867,6 +3906,7 @@ function vBooks(){
    ${patBox()}<div id="patl"></div><textarea id="pat" rows="2" style="margin-top:8px" placeholder="…or paste a sample paper / describe the paper format"></textarea>
    <div style="margin-top:12px">${dropzone()}</div><div class="mu">Optional: your notes, the task sheet, rubric, unit planner or past papers for this summative.</div>
    <textarea id="nt" rows="3" style="margin-top:8px" placeholder="…or paste text"></textarea>
+   <button class="alt" id="voice-spell" style="width:100%;margin-top:8px" onclick="toggleVoice('nt','voice-spell')">🎤 Dictate notes</button><div class="mu" id="voice-spell-status" style="margin-top:6px">Tap to record, speak your notes, then tap again to stop.</div>
    ${aiReady()?'<div class="mu" style="margin-top:10px">✨ Sage reads the task details and your notes for you.</div>':'<div class="mu" style="margin-top:10px">🔒 Connect your keys in the 🧙 Sage tab to unlock papers, spells and file sorting.</div>'}
    <button style="width:100%;margin-top:10px" onclick="submitForm('spell')">📕 Create spellbook</button></div>`;
   stagedUI();sylUI();patUI();dscUI()
