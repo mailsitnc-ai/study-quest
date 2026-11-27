@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="sq-version" content="1.0.8">
+<meta name="sq-version" content="1.1.0">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Study Quest — Exam Prep RPG</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -577,6 +577,23 @@ body.fx-calm.fever #stg{animation:none;box-shadow:0 0 0 2px #ff7a2a}
 .ans-html{margin-top:4px;padding:8px 10px;border-radius:10px;background:#0006}
 .ho-b{padding:8px 10px;margin:6px 0;border-radius:12px;background:#ffffff0d;border:1px solid #ffffff1c}
 .ho-b.drop{opacity:.45;border-style:dashed}.ho-b.drop .mu{text-decoration:line-through}
+/* ---------- podcast player ---------- */
+.pod-line{display:flex;gap:8px;align-items:flex-start;margin:8px 0;padding:8px 10px;border-radius:12px;background:#ffffff0d;border-left:3px solid var(--ac)}
+.pod-line.host-a{border-left-color:#4cc9ff}.pod-line.host-b{border-left-color:#ff9a5c}
+.pod-line.speaking{background:#ffffff1f;box-shadow:0 0 0 1px var(--gold) inset}
+.pod-who{font-weight:700;font-size:12px;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;min-width:74px}
+.pod-line.host-a .pod-who{color:#4cc9ff}.pod-line.host-b .pod-who{color:#ff9a5c}
+.pod-txt{flex:1;min-width:0;font-size:14px;line-height:1.5}
+.pod-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.pod-bar button{flex:0 0 auto}
+.pod-prog{flex:1;min-width:120px;height:6px;background:#0007;border-radius:99px;overflow:hidden;border:1px solid #ffffff18}
+.pod-prog>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ac),var(--gold));transition:width .2s}
+.pod-voice{opacity:.45;font-size:12px;margin-left:4px}
+.pod-transcript{max-height:320px;overflow:auto;margin-top:8px}
+.pod-modal{position:fixed;inset:0;z-index:130;background:#000c;display:grid;place-items:center;padding:14px;overflow:auto}
+.pod-box{max-width:680px;width:100%;max-height:92vh;overflow:auto}
+.pod-chip{display:inline-block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold);border-radius:99px;padding:2px 8px;margin-left:6px}
+@media(max-width:600px){.pod-who{min-width:58px;font-size:11px}.pod-txt{font-size:13px}}
 </style>
 </head>
 <body>
@@ -614,7 +631,7 @@ function toggleVoice(textareaId,buttonId){
   try{
     voiceRec=new SpeechRecognitionAPI();voiceRec.continuous=true;voiceRec.interimResults=true;voiceRec.lang=navigator.language||'en-US';
     const prev=ta.value.trimEnd();voiceRec.onstart=()=>{const b=document.getElementById(buttonId);if(b){b.textContent='⏹ Stop dictation';b.classList.add('gold');};toast('🔴 Listening… tap again to stop.')};
-    voiceRec.onresult=e=>{let final='';let interim='';for(let i=e.resultIndex;i<e.results.length;i++){const text=e.results[i][0].transcript;if(e.results[i].isFinal)final+=text;else interim+=text}ta.value=prev+(prev?'\\n':'')+final+interim};
+    voiceRec.onresult=e=>{let final='';let interim='';for(let i=e.resultIndex;i<e.results.length;i++){const text=e.results[i][0].transcript;if(e.results[i].isFinal)final+=text;else interim+=text}ta.value=prev+(prev?'\n':'')+final+interim};
     voiceRec.onerror=e=>{voiceRec=null;const b=document.getElementById(buttonId);if(b){b.textContent='🎤 Dictate notes';b.classList.remove('gold')};toast('🎤 Dictation error: '+e.error)};
     voiceRec.onend=()=>{voiceRec=null;const b=document.getElementById(buttonId);if(b){b.textContent='🎤 Dictate notes';b.classList.remove('gold')}};
     voiceRec.start()
@@ -766,6 +783,8 @@ function vMap(){
     <div class="row" style="flex-wrap:nowrap"><span class="mu">${m}% mastered</span><span style="display:flex;gap:6px"><button class="alt sm" title="Flashcards" onclick="event.stopPropagation();go('train','${d.id}')">🃏</button>${mine(d.id)?`<button class="alt sm" title="Delete" onclick="event.stopPropagation();askDelete('${d.id}','map')">🗑</button>`:""}</span></div></div></div>`}).join("")}</div>
   <h2>Quick launch</h2>
   <div class="stats3 four"><div class="tile click" onclick="startBattle(null,'quick')"><div class="emo">⚡</div><b>Quick match</b><span class="mu">your 8 weakest cards</span></div><div class="tile click" onclick="go('forge')"><div class="emo">📓</div><b>New notebook</b><span class="mu">upload notes</span></div><div class="tile click" onclick="go('books')"><div class="emo">📕</div><b>Spellbooks</b><span class="mu">summative prep</span></div><div class="tile click" onclick="go('arena')"><div class="emo">🏟️</div><b>The Arena</b><span class="mu">endless waves</span></div></div>
+  ${(()=>{const pods=NBS().flatMap(n=>(n.podcasts||[]).map(e=>({n,e}))).sort((a,b)=>b.e.at-a.e.at).slice(0,3);
+    return pods.length?`<h2>🎧 Your podcasts</h2><div class="stats3">${pods.map(({n,e})=>`<div class="tile click" onclick="podOpen('${n.id}','${e.key}')"><div class="emo">🎧</div><b>${esc(e.title)}</b><span class="mu">${e.mins} min · ${new Date(e.at).toLocaleDateString()}</span></div>`).join("")}</div>`:""})()}
   ${trophies.length?`<h2>Trophies</h2><div class="trophy-row">${trophies.map(a=>`<div class="tp" title="${esc(a[1])} — ${esc(a[3])}">${a[2]}</div>`).join("")}</div>`:""}`;
   const tr=$("#track"),c=tr&&tr.querySelector(".rw.can")||(tr&&[...tr.querySelectorAll(".rw:not(.lock)")].pop());if(c)tr.scrollLeft=Math.max(0,c.offsetLeft-tr.clientWidth/2+c.offsetWidth/2)
 }
@@ -2290,6 +2309,7 @@ function vNb(){
    ${nb.cards.slice(0,60).map(c=>`<div class="row" style="margin:6px 0;align-items:flex-start"><span style="flex:1"><b>${esc(c.q)}</b><div class="mu">➜ ${esc(c.a)}${c.topic?` · ${esc(c.topic)}`:""}</div></div><button class="alt" style="padding:2px 10px" onclick="delCard('${nb.id}',${JSON.stringify(c.q).replace(/"/g,"&quot;")})">🗑</button></div>`).join("")}
    ${nb.cards.length>60?`<div class="mu">…and ${nb.cards.length-60} more</div>`:""}</div>
   <div class="glass"><b>✍️ Write your own card</b><input type="text" id="mq" placeholder="Question" style="margin:8px 0"><input type="text" id="ma" placeholder="Answer" style="margin-bottom:8px"><input type="text" id="mt" placeholder="Topic (optional)" style="margin-bottom:8px"><button class="alt" onclick="addManual('${nb.id}')">Add card</button></div>
+  ${podSection(nb,"learn")}
   <div class="glass"><button class="alt" onclick="askDelete('${nb.id}')">🗑 Delete notebook</button></div>`;
   stagedUI();
 }
@@ -3873,6 +3893,162 @@ async function castSpell(id,key){
     const all=NBS(),n=all.find(d=>d.id===id);n.spells=n.spells||{};n.spells[key]={text:t,at:Date.now()};saveNBS(all);busy();SFX.win();vSpell()}
   catch(e){busy();toast("⚠️ "+e.message)}
 }
+
+/* ================= podcasts: learn by listening, like NotebookLM =================
+   Sage writes a two-host conversation from the notes; the browser reads it aloud.
+   Nothing is uploaded to a speech service — the script is text, the voices are local. */
+const POD_HOSTS=[{id:"a",name:"Ada",voice:()=>podPickVoice(0)},{id:"b",name:"Ben",voice:()=>podPickVoice(1)}];
+function podPickVoice(i){
+  const vs=(window.speechSynthesis&&speechSynthesis.getVoices&&speechSynthesis.getVoices())||[];
+  if(!vs.length)return null;
+  const en=vs.filter(v=>/^en/i.test(v.lang));const pool=en.length?en:vs;
+  /* spread picks across the available English voices so the two hosts sound different */
+  return pool[(i*Math.max(1,Math.floor(pool.length/2))+1)%pool.length]
+}
+function podSupported(){return !!(window.speechSynthesis&&window.SpeechSynthesisUtterance)}
+/* The AI returns a plain script; we parse "NAME: text" lines into turns. */
+function podParse(script){
+  const out=[];String(script||"").split(/\r?\n/).forEach(line=>{
+    const t=line.trim();if(!t)return;
+    const m=t.match(/^(?:\[)?([A-Za-z][A-Za-z ]{1,14})(?:\])?\s*:\s*(.+)$/);
+    if(m&&/^(ada|ben|host ?a|host ?b|sage|a|b)$/i.test(m[1].trim())){
+      const who=/^(ben|host ?b|b)$/i.test(m[1].trim())?"b":"a";
+      if(out.length&&out[out.length-1].who===who)out[out.length-1].txt+=" "+m[2].trim();
+      else out.push({who,txt:m[2].trim()});return
+    }
+    if(out.length)out[out.length-1].txt+=" "+t;else out.push({who:"a",txt:t})
+  });
+  return out.filter(x=>x.txt).map(x=>({who:x.who,txt:x.txt.replace(/\*\*/g,"").replace(/^[-–—]\s*/,"")}))
+}
+/* Pick the episodes that actually cover this notebook / spellbook. */
+function podEpisodes(nb){
+  const list=nb.podcasts||[];
+  return Array.isArray(list)?list:Object.values(list)
+}
+function podEpisode(id,key){
+  const nb=NBS().find(d=>d.id===id);if(!nb)return null;
+  const eps=podEpisodes(nb);return eps.find(e=>e.key===key)||null
+}
+/* ---------- generating ---------- */
+async function makePodcast(id,mode){
+  const nb=NBS().find(d=>d.id===id);if(!nb)return;
+  if(!aiReady())return toast("Connect an AI key in the 🧙 Sage tab first");
+  const isSpell=nb.type==="spellbook";
+  const cr=activeCrit(nb).map(c=>`${c.id}: ${c.name} — ${c.desc}`).join("\n")||"(none)";
+  const text=srcText(nb);
+  if(!text.trim()&&!(nb.cards||[]).length)return toast(isSpell?"Link a notebook or add notes first — a podcast needs something to talk about":"Add some notes to this notebook first");
+  const fallback=text.trim()?(nb.cards||[]).map(c=>`Q: ${c.q}\nA: ${c.a}`).join("\n"):"";
+  const title=isSpell?`${nb.name} — full revision`:`${nb.name} — learn`;
+  const brief=isSpell
+    ?"You are two exam tutors running a revision podcast for a student preparing for their summative. Revise the WHOLE unit: walk through every major topic, recap the key ideas, and end with a short exam-technique segment (what earns the top band, common mistakes)."
+    :"You are two tutors making a learning podcast for a student who has just imported their notes. Teach the material properly: introduce each topic, explain the ideas in plain language with a concrete example, and check understanding along the way.";
+  try{
+    busy(isSpell?"🎙️ Recording your revision podcast…":"🎙️ Recording your learning podcast…",15);
+    const script=await llm([{role:"user",content:`UNIT INFO:\n${unitInfo(nb,!!text.trim())}\n\nCRITERIA:\n${cr}\n\nSTUDENT NOTES:\n${spread(text||fallback,Math.min(prov().ctx,16000))}`}],{
+      system:`${brief}
+
+FORMAT — follow it exactly:
+- Every line is one speaker's turn, written as "Ada: ..." or "Ben: ...".
+- Two hosts only. Ada leads and explains; Ben asks the questions a student would ask, probes for understanding, and summarises.
+- Use ONLY the student's notes for the content. Never invent facts, dates, formulas or examples that are not in the notes.
+- Between 18 and 30 turns. No stage directions, no sound effects, no narration, no headings, no lists — only the "Name: text" lines.
+- Natural spoken English: short sentences, contractions, no markdown, no emoji.
+- End with Ben giving a two-sentence recap of the most important takeaways.`,
+      max:3500,patient:true});
+    busy();
+    const turns=podParse(script);
+    if(!turns.length)return toast("⚠️ The script came back empty — try again");
+    const ep={key:mode,id:"pod"+Date.now(),title,turns,at:Date.now(),mins:Math.max(1,Math.round(turns.reduce((n,t)=>n+t.txt.split(/\s+/).length,0)/150))};
+    const all=NBS(),n=all.find(d=>d.id===id);n.podcasts=podEpisodes(n);n.podcasts=n.podcasts.filter(e=>e.key!==mode);n.podcasts.push(ep);
+    saveNBS(all);SFX.win();toast("🎧 Podcast ready — "+ep.mins+" min");
+    (view==="spell"?vSpell:vNb)()
+  }catch(e){busy();toast("⚠️ "+e.message)}
+}
+function delPodcast(id,key){
+  const all=NBS(),n=all.find(d=>d.id===id);if(!n)return;
+  n.podcasts=podEpisodes(n).filter(e=>e.key!==key);saveNBS(all);
+  (view==="spell"?vSpell:vNb)()
+}
+/* ---------- playback (local text-to-speech) ---------- */
+let POD_PLAY=null;   /* {id,key,idx,onend,voices} */
+function podStop(){
+  if(POD_PLAY){const p=POD_PLAY;POD_PLAY=null;try{window.speechSynthesis.cancel()}catch(e){}if(p.onend)p.onend()}
+}
+function podSpeak(text,voice,rate,onend){
+  try{
+    const u=new SpeechSynthesisUtterance(text);if(voice)u.voice=voice;
+    u.rate=rate||1;u.pitch=1;u.lang=(voice&&voice.lang)||navigator.language||"en-US";
+    u.onend=()=>{onend&&onend()};u.onerror=()=>{onend&&onend()};
+    window.speechSynthesis.speak(u);return u
+  }catch(e){onend&&onend();return null}
+}
+/* The player lives in a modal so it can be opened from a notebook or a spellbook. */
+function podOpen(id,key){
+  const ep=podEpisode(id,key);if(!ep)return toast("That podcast is gone — make it again");
+  const old=document.getElementById("podmod");if(old)old.remove();
+  podStop();
+  const m=document.createElement("div");m.id="podmod";m.className="pod-modal";
+  m.innerHTML=`<div class="glass pod-box">
+    <div class="row"><b style="font-size:17px">🎧 ${esc(ep.title)}</b><button class="alt sm" id="podclose">✕ Close</button></div>
+    <div class="mu" style="margin:6px 0 10px">${ep.mins} min · ${ep.turns.length} turns · made ${new Date(ep.at).toLocaleDateString()} · played with your device's voices</div>
+    <div id="podlines" class="pod-transcript">${ep.turns.map((t,i)=>`<div class="pod-line host-${t.who}" data-i="${i}"><span class="pod-who">${t.who==="a"?"Ada":"Ben"}</span><span class="pod-txt">${esc(t.txt)}</span></div>`).join("")}</div>
+    <div class="pod-bar">
+      <button class="gold" id="podplay">▶ Play</button>
+      <button class="alt" id="podpause">⏸ Pause</button>
+      <button class="alt" id="podstop">⏹ Stop</button>
+      <button class="alt" id="podprev" title="Previous line">⏮</button>
+      <button class="alt" id="podnext" title="Next line">⏭</button>
+      <span class="pod-prog"><i id="podprog"></i></span>
+      <span class="mu" id="podtime">0 / ${ep.turns.length}</span>
+      <button class="alt sm" id="podrate">Speed 1×</button>
+    </div>
+    <div class="mu" style="margin-top:8px">Use the transcript above to read along. <button class="alt sm" id="podcopy">📋 Copy script</button></div>
+  </div>`;
+  document.body.appendChild(m);
+  let idx=-1,playing=false,rate=1,paused=false;
+  const lines=[...m.querySelectorAll(".pod-line")],prog=m.querySelector("#podprog"),time=m.querySelector("#podtime");
+  const mark=i=>{lines.forEach((l,k)=>l.classList.toggle("speaking",k===i));if(i>=0&&lines[i])lines[i].scrollIntoView({block:"center",behavior:"smooth"})};
+  const update=()=>{prog.style.width=(idx<0?0:Math.round((idx+1)/ep.turns.length*100))+"%";time.textContent=(idx<1?0:idx)+" / "+ep.turns.length};
+  const finish=()=>{playing=false;paused=false;mark(-1);update();m.querySelector("#podplay").textContent="▶ Play";m.querySelector("#podpause").textContent="⏸ Pause"};
+  const playFrom=i=>{
+    if(i>=ep.turns.length)return finish();
+    idx=i;mark(i);update();
+    const t=ep.turns[i],v=POD_HOSTS.find(h=>h.id===t.who).voice();
+    podSpeak(t.txt,v,rate,()=>{if(playing)playFrom(i+1)})
+  };
+  POD_PLAY={id,key,onend:finish};
+  m.querySelector("#podplay").onclick=()=>{playing=true;paused=false;if(idx<0||idx>=ep.turns.length-1)idx=-1;playFrom(idx+1)};
+  m.querySelector("#podpause").onclick=()=>{if(!playing)return;playing=false;paused=true;try{window.speechSynthesis.pause()}catch(e){}m.querySelector("#podplay").textContent="▶ Resume"};
+  m.querySelector("#podstop").onclick=()=>{podStop();idx=-1;update();mark(-1)};
+  m.querySelector("#podprev").onclick=()=>{try{window.speechSynthesis.cancel()}catch(e){}playFrom(Math.max(0,idx-1))};
+  m.querySelector("#podnext").onclick=()=>{try{window.speechSynthesis.cancel()}catch(e){}playFrom(Math.min(ep.turns.length-1,idx+1))};
+  m.querySelector("#podrate").onclick=e=>{rate=rate===1?1.25:rate===1.25?1.5:rate===1.5?0.85:1;e.target.textContent="Speed "+rate+"×"};
+  m.querySelector("#podcopy").onclick=()=>{const t=ep.turns.map(x=>(x.who==="a"?"Ada: ":"Ben: ")+x.txt).join("\n");try{navigator.clipboard.writeText(t)}catch(e){}toast("📋 Script copied")};
+  m.querySelector("#podclose").onclick=()=>{podStop();m.remove()};
+  m.onclick=e=>{if(e.target===m){podStop();m.remove()}};
+  if(!podSupported()){m.querySelector("#podplay").disabled=true;m.querySelector("#podpause").disabled=true;
+    const w=document.createElement("div");w.className="mu";w.style.marginTop="8px";w.textContent="⚠️ This browser has no speech voices, so playback is off. You can still read the script below.";m.querySelector(".pod-bar").before(w)}
+  /* voices load asynchronously in Chrome */
+  try{window.speechSynthesis.onvoiceschanged=()=>{}}catch(e){}
+  update()
+}
+function podSection(nb,mode){
+  const ep=podEpisode(nb.id,mode);
+  const label=nb.type==="spellbook"?"🎧 Revision podcast":"🎧 Learning podcast";
+  const blurb=nb.type==="spellbook"
+    ?"A full-unit audio revision: Sage turns your notes into a two-host conversation, so you can revise on the bus. Then sit a paper in the same tab to practise it."
+    :"A two-host audio lesson from your own notes — learn the topic by listening, then use the monsters and papers to prove you know it.";
+  return`<h2>${label}</h2><div class="glass">
+    <div class="mu" style="margin-bottom:8px">${blurb}</div>
+    ${ep?`<div class="row"><b>${esc(ep.title)}</b><span class="pod-chip">${ep.mins} min</span></div>
+      <div class="mu" style="margin-top:4px">${ep.turns.length} turns · made ${new Date(ep.at).toLocaleDateString()}</div>
+      <div class="pod-bar"><button class="gold" onclick="podOpen('${nb.id}','${mode}')">▶ Play episode</button>
+        <button class="alt" onclick="makePodcast('${nb.id}','${mode}')">🔄 Remake</button>
+        <button class="alt" onclick="delPodcast('${nb.id}','${mode}')">🗑 Remove</button></div>`
+      :`<button class="gold" onclick="makePodcast('${nb.id}','${mode}')">🎙️ ${nb.type==="spellbook"?"Make revision podcast":"Make learning podcast"}</button>`}
+    ${nb.type==="spellbook"?`<div class="mu" style="margin-top:10px">After listening, switch to <b>🃏 Train</b> to revise with flashcards or sit a <b>📜 paper</b> to practise what you heard.</div>`:`<div class="mu" style="margin-top:10px">After listening, use <b>🃏 Train</b> to revise with the monsters or <b>⚔️ Play</b> to fight them.</div>`}
+  </div>`
+}
 function planHTML(nb){
   if(!nb.date)return`<div class="mu">Set your summative date above to get a day-by-day plan.</div>`;
   const days=dleft(nb.date);if(days<0)return`<div class="mu">This summative has passed 🎉</div>`;if(days===0)return`<div class="mu"><b>Summative day.</b> Light skim of your cheat-sheet, eat, breathe. You've got this.</div>`;
@@ -3921,6 +4097,7 @@ function vSpell(){
   ${papersHTML({...nb,id:nb.id})}
   <h2>✨ Spells</h2><div class="mu" style="margin-bottom:6px">AI-cast study aids built from your notebooks and unit details.</div>
   ${Object.entries(SPELLS).map(([k,[e,n]])=>{const sp=(nb.spells||{})[k];return`<div class="glass"><div class="row"><b>${e} ${n}</b><button class="${sp?"alt":""}" onclick="castSpell('${nb.id}','${k}')">${sp?"Recast":"Cast"}</button></div>${sp?`<details style="margin-top:8px" open><summary class="mu">cast ${new Date(sp.at).toLocaleDateString()}</summary><div style="margin-top:8px">${md(sp.text)}</div><button class="alt sm" style="margin-top:8px" onclick="spellToNotes('${nb.id}','${k}')">📋 Copy to My notes to edit</button></details>`:""}</div>`}).join("")}
+  ${podSection(nb,"revise")}
   <h2>🗓️ Battle plan</h2><div class="glass">${planHTML(nb)}</div>
   <h2>✍️ My notes</h2><div class="mu" style="margin-bottom:6px">Your own prep pages — fonts, sizes, centring, tables and colours all work. Sage reads these too when it writes your papers and spells.</div>
   ${(nb.pages||[]).map(p=>`<div class="glass"><div class="row" style="flex-wrap:nowrap"><input type="text" value="${esc(p.title)}" oninput="pageTitle('${nb.id}','${p.id}',this.value)" style="font-weight:700"><button class="alt sm" title="Delete page" onclick="delPage('${nb.id}','${p.id}')">🗑</button></div>${rte("np"+p.id,p.html,"Write your notes… tables, fonts and alignment are in the toolbar")}</div>`).join("")}

@@ -9,7 +9,7 @@ mkdir -p app && cp ../index.html ../decks.js app/
 OUT="$(mktemp -d "${TMPDIR:-/tmp}/studyquest-build.XXXXXX")"
 trap 'rm -rf "$OUT"' EXIT
 npx @electron/packager . "Study Quest" --platform=darwin --arch=arm64 --out="$OUT" --overwrite \
-  --icon=icon.icns --app-bundle-id=com.studyquest.app --app-version=1.0.0 \
+  --icon=icon.icns --app-bundle-id=com.studyquest.app --app-version=1.1.0 \
   --ignore='^/dist' --ignore='^/rel' --ignore='make_icon\.py' --ignore='icon\.iconset' --ignore='icon-1024\.png' --ignore='build-app\.sh'
 APP="$OUT/Study Quest-darwin-arm64/Study Quest.app"
 codesign --force --deep -s - "$APP"

@@ -1,8 +1,23 @@
 # ⚔️ Study Quest
 
 Turn your notes into an RPG and prep for exams. Upload notes, past papers (even screen recordings),
-fight monsters made of your flashcards, and sit timed MYP-style papers that are marked for you, with a
-**Road to a 7** after every paper.
+fight monsters made of your flashcards, sit timed MYP-style papers that are marked for you, and listen to
+**AI podcasts** made from your own notes — with a **Road to a 7** after every paper.
+
+## 🎧 Podcasts
+
+Sage turns your notes into a two-host conversation you can listen to while you revise.
+
+- **In a notebook** — a *learning podcast*: Sage teaches the topic from your notes, with a second host asking
+  the questions a student would ask.
+- **In a spellbook** — a *revision podcast* covering the whole unit, ending with exam technique and what
+  earns the top band.
+
+Playback uses your device's own voices (nothing is sent to a speech service), so it works offline once the
+episode is made. Every episode keeps a readable transcript you can scroll, copy, or read along with. Then
+switch to **🃏 Train** to revise with flashcards or sit a **📜 paper** to practise what you heard.
+
+Podcasts need an AI key, like the rest of Sage.
 
 ## Play it
 
