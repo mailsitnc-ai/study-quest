@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="sq-version" content="1.1.0">
+<meta name="sq-version" content="1.2.1">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Study Quest — Exam Prep RPG</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -594,6 +594,73 @@ body.fx-calm.fever #stg{animation:none;box-shadow:0 0 0 2px #ff7a2a}
 .pod-box{max-width:680px;width:100%;max-height:92vh;overflow:auto}
 .pod-chip{display:inline-block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold);border-radius:99px;padding:2px 8px;margin-left:6px}
 @media(max-width:600px){.pod-who{min-width:58px;font-size:11px}.pod-txt{font-size:13px}}
+/* ===================== NOTEBOOK ADVENTURE ===================== */
+.adv-banner{display:flex;align-items:center;gap:14px;cursor:pointer;margin:12px 0;padding:14px 18px;border-radius:20px;border:2px solid #ffc83d88;background:linear-gradient(120deg,#2a1a6e,#4a1f5e 60%,#1b2a5e);box-shadow:0 10px 30px #0008,0 0 24px #8b6bff44}
+.adv-banner>div{flex:1;min-width:0}.adv-banner b{font-size:19px;display:block}.adv-face{width:72px;height:72px;flex:none}
+.adv-say{display:flex;gap:14px;align-items:center;margin:10px 0;padding:12px 16px;border-radius:18px;background:#12102c;border:2px solid #c79a4588}.adv-say p{margin:4px 0 0}
+.adv-map{display:grid;gap:10px;margin-top:12px}.adv-node{display:flex;gap:14px;align-items:center;padding:14px;border-radius:18px;background:linear-gradient(90deg,#171a3a,#1f1650);border:1px solid #ffffff22}
+.adv-node.done{border-color:#4fe39a88}.adv-node.lock{opacity:.5}.adv-orb{width:48px;height:48px;flex:none;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:20px;background:radial-gradient(circle at 35% 30%,#b9a3ff,#4b2fc4);box-shadow:0 0 16px #8b6bff88}
+.adv-node.done .adv-orb{background:radial-gradient(circle at 35% 30%,#ffe9a0,#d08a00);color:#3b2700}
+#adv{position:fixed;inset:0;z-index:25;background:#07061a;overflow:hidden;user-select:none;touch-action:none}
+body.inadv{overflow:hidden}body.inadv #topbar,body.inadv #nav,body.inadv #calcfab,body.inadv #dupnote{display:none!important}
+body.inadv .toast{z-index:60}
+#adv-cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+#adv-hud,#adv-ui{position:absolute;inset:0;pointer-events:none}#adv-hud>*,#adv-ui>*{pointer-events:auto}
+.adv-bar{position:absolute;top:10px;left:10px;right:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;pointer-events:none}.adv-bar>*{pointer-events:auto}
+.electron .adv-bar,.electron .adv-top{padding-left:84px}
+.adv-pill{background:#0d0b24e0;border:1px solid #c79a4588;border-radius:99px;padding:6px 12px;font-weight:800;font-size:13px}
+.adv-hint{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);background:#0d0b24e8;border:1px solid #ffd75e88;border-radius:99px;padding:6px 16px;font-weight:800;white-space:nowrap}.adv-hint:empty{display:none}
+.adv-pad{position:absolute;left:0;right:0;bottom:0;display:none;pointer-events:none}.adv-pad button{pointer-events:auto;touch-action:none}
+.adv-dpad{position:absolute;left:14px;bottom:18px;width:156px;height:156px}.adv-dpad button{position:absolute;width:52px;height:52px;padding:0;border-radius:14px;background:#1b1e48d9;font-size:18px}
+.adv-dpad button:nth-child(1){left:52px;top:0}.adv-dpad button:nth-child(2){left:0;top:52px}.adv-dpad button:nth-child(3){left:104px;top:52px}.adv-dpad button:nth-child(4){left:52px;top:104px}
+.adv-use{position:absolute;right:18px;bottom:44px;width:78px;height:78px;border-radius:50%;padding:0;font-weight:900}
+@media(pointer:coarse),(max-width:760px){.adv-pad{display:block}.adv-hint{bottom:190px}}
+.adv-dim{position:absolute;inset:0;background:#04030fb8;display:grid;place-items:center;padding:14px;z-index:4;overflow:auto}
+.adv-box,.adv-speech{width:min(640px,100%);max-height:calc(100vh - 40px);overflow:auto;padding:18px 20px;border-radius:20px;background:linear-gradient(180deg,#1d1947,#100e2a);border:3px solid #c79a45;box-shadow:0 0 0 3px #3b2a10,0 24px 60px #000c;text-align:left;user-select:text}
+.adv-box.center{text-align:center;width:min(420px,100%)}.adv-box h2,.adv-speech h2{margin:4px 0 8px}
+.adv-name{display:flex;gap:8px;align-items:center;font-weight:900;letter-spacing:.14em;text-transform:uppercase;font-size:12px;color:#ffd75e}
+.adv-kind{font-size:10px;border:1px solid #ffffff33;border-radius:99px;padding:1px 8px;color:#b9c3ff;letter-spacing:.08em}
+.adv-flag{margin-left:auto;background:transparent;box-shadow:none;border:0;padding:0 6px;color:#9da2d6;font-size:14px}
+.adv-lesson{position:absolute;inset:0;overflow:auto;padding:10px 12px 40px;touch-action:pan-y}
+.adv-top{display:flex;gap:12px;align-items:center;max-width:920px;margin:0 auto 10px}.adv-dots{flex:1;display:flex;gap:6px}.adv-dots i{flex:1;height:7px;border-radius:9px;background:#ffffff22}.adv-dots i.done{background:#4fe39a}.adv-dots i.on{background:#ffd75e}
+.adv-scene{display:flex;gap:14px;align-items:flex-start;max-width:920px;margin:0 auto}.adv-wizard{width:220px;height:240px;flex:none;position:sticky;top:20px;animation:advFloat 3s ease-in-out infinite}
+.adv-scene .adv-speech{flex:1;width:auto;max-height:none;overflow:visible;line-height:1.55;animation:advIn .35s}
+@keyframes advFloat{50%{transform:translateY(-8px)}}@keyframes advIn{from{opacity:0;transform:translateY(14px)}}
+@media(max-width:760px){.adv-scene{flex-direction:column;align-items:center}.adv-wizard{width:120px;height:130px;position:static}.adv-scene .adv-speech{width:100%}}
+.adv-welcome{font-size:17px;color:#cfd6ff}.adv-note{margin:10px 0;padding:10px 14px;border-radius:12px;background:#ffffff10;border-left:4px solid #8b6bff}.adv-note.beyond{border-left-color:#4cc9ff}.adv-note.check{border-left-color:#ffd75e}.adv-note ol{margin:6px 0 0 18px;padding:0}
+.adv-ask{display:flex;gap:8px;margin:10px 0}.adv-ask input,.adv-ask textarea{flex:1;min-width:0;font:inherit;color:var(--tx);background:#07061ad9;border:1px solid #ffffff38;border-radius:12px;padding:10px 12px;user-select:text}
+.adv-qt{font-size:18px;font-weight:800;line-height:1.35;margin:8px 0 12px}.adv-opts{display:grid;gap:8px}
+.adv-opt{display:flex;gap:10px;align-items:center;text-align:left;width:100%;text-transform:none;letter-spacing:0;font-weight:700;background:#262a5c;padding:10px 12px;font-size:14px}.adv-opt i{font-style:normal;flex:none;width:22px;height:22px;border-radius:7px;background:#0006;display:grid;place-items:center;font-size:12px}
+.adv-opt.good{background:#1d8a55}.adv-opt.bad{background:#9c2a45}.adv-opt.gone{opacity:.25;text-decoration:line-through}
+.adv-picked{margin:0 0 8px 20px;padding:0;color:#8bffb0}
+.adv-ok,.adv-bad{margin:10px 0;padding:8px 12px;border-radius:12px;font-weight:700}.adv-ok{background:#1d8a5533;border:1px solid #4fe39a88}.adv-bad{background:#9c2a4533;border:1px solid #ff5470aa}
+.adv-ok-t{color:#8bffb0}.adv-bad-t{color:#ff8aa0}
+.adv-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;margin:10px 0}.adv-stats div{background:#ffffff10;border-radius:14px;padding:10px}.adv-stats b{display:block;font-size:24px;color:#ffd75e}.adv-stats span{font-size:11px;color:#9da2d6}
+.adv-hp{flex:1;max-width:340px;min-width:170px;background:#0d0b24e8;border:1px solid #c79a4588;border-radius:14px;padding:6px 10px;font-size:13px}
+.adv-hpbar{position:relative;height:14px;border-radius:9px;background:#000a;overflow:hidden;margin-top:4px}.adv-hpbar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#ff5470,#ff9a5c);transition:width .35s}.adv-hpbar b{position:absolute;inset:0;font-size:10px;text-align:center;line-height:14px}
+.adv-bosshp{position:absolute;top:72px;left:50%;transform:translateX(-50%);width:min(460px,86vw);text-align:center;font-weight:900;letter-spacing:.1em;text-transform:uppercase;text-shadow:0 2px 6px #000}.adv-hpbar.boss{height:18px;border:2px solid #ffd75e}.adv-hpbar.boss i{background:linear-gradient(90deg,#8d2f9e,#ff3d77)}
+.adv-inv{position:absolute;left:10px;bottom:12px;display:flex;gap:6px;z-index:3}.adv-inv button{width:54px;height:56px;padding:2px;display:grid;place-items:center;border-radius:14px;background:#1b1e48e8}.adv-inv span{font-size:22px}.adv-inv small{font-size:10px}.adv-inv button:disabled{opacity:.35}
+.adv-qpanel{position:absolute;right:12px;top:66px;bottom:12px;width:min(450px,39vw);overflow:auto;padding:16px;border-radius:20px;background:linear-gradient(180deg,#1d1947f2,#100e2af5);border:3px solid #c79a45;box-shadow:0 20px 50px #000c;display:none;user-select:text;touch-action:pan-y}
+.adv-qpanel.on{display:block;animation:advIn .25s}
+@media(max-width:899px){.adv-qpanel{left:8px;right:8px;width:auto;top:46vh;bottom:8px;padding:12px}.adv-inv{bottom:auto;top:calc(46vh - 66px)}.adv-bosshp{top:88px}.adv-inv button{width:46px;height:50px}}
+body.fx-calm #adv .adv-wizard{animation:none}
+/* adventure 1.2.1 */
+.adv-p{margin:8px 0}.adv-note.warn{border-left-color:#ff8a4a;background:#ff8a4a14}.adv-note.lab{border-left-color:#4fe39a}
+.adv-vis{margin:10px 0;padding:10px 12px;border-radius:14px;background:#07061a99;border:1px solid #ffffff1f}.adv-vt{font-weight:900;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#7fe8ff;margin-bottom:8px}
+.adv-flow{display:flex;flex-direction:column;align-items:stretch;gap:2px}.adv-flow>i{align-self:center;font-style:normal;color:#ffd75e;font-weight:900}
+.adv-flow>div,.adv-line>div{padding:8px 12px;border-radius:12px;background:#262a5c;animation:advIn .4s both}.adv-flow span,.adv-line span{display:block;font-size:13px;color:#b9c3ff}
+.adv-line{border-left:3px solid #ffd75e;margin-left:8px;padding-left:14px;display:grid;gap:8px}.adv-line>div{position:relative}.adv-line>div::before{content:"";position:absolute;left:-22px;top:13px;width:11px;height:11px;border-radius:50%;background:#ffd75e}
+.adv-tbl{overflow-x:auto}.adv-tbl table{border-collapse:collapse;width:100%;font-size:14px}.adv-tbl th,.adv-tbl td{border:1px solid #ffffff2a;padding:6px 8px;text-align:left;vertical-align:top}.adv-tbl tr:first-child th{color:#ffd75e}
+.adv-labbtns{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.adv-labbtns .on{outline:2px solid #4fe39a}
+.adv-bar1{display:grid;grid-template-columns:minmax(64px,28%) 1fr 44px;gap:8px;align-items:center;font-size:12px;margin:4px 0}.adv-bar1 em{height:12px;border-radius:8px;background:#0008;overflow:hidden;display:block}.adv-bar1 i{display:block;height:100%;width:0;background:linear-gradient(90deg,#4fe39a,#7fe8ff);transition:width .7s}
+.adv-askbox{margin:12px 0;padding-top:6px;border-top:1px dashed #ffffff26}.adv-re{margin-top:8px}
+.adv-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.adv-chips span{font-size:11px;border-radius:99px;padding:2px 9px;background:#ffffff12;border:1px solid #ffffff22}.adv-chips .s3{border-color:#ffd75e88}.adv-chips .s4{border-color:#4fe39a;background:#4fe39a22}
+.adv-boons{display:grid;gap:8px}.adv-boons .adv-opt i{width:34px;height:34px;font-size:20px}.adv-boons small{opacity:.75;font-weight:600}
+.adv-hpbar u{position:absolute;left:0;top:0;bottom:0;background:#fff;text-decoration:none;transition:width .9s ease .35s;opacity:.75}.adv-hpbar.low{animation:advLow .7s infinite alternate}@keyframes advLow{to{box-shadow:0 0 0 2px #ff5470,0 0 14px #ff5470}}
+.adv-stick{position:absolute;left:16px;bottom:22px;width:132px;height:132px;border-radius:50%;background:radial-gradient(circle,#1b1e4866 40%,#1b1e48cc);border:2px solid #c79a4588;pointer-events:auto;touch-action:none}
+.adv-stick i{position:absolute;left:38px;top:38px;width:56px;height:56px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#b9a3ff,#4b2fc4);box-shadow:0 4px 14px #000a;pointer-events:none}
+.adv-use{font-size:12px;line-height:1.1}.adv-use.ready{animation:advPulse .8s infinite alternate}@keyframes advPulse{to{transform:scale(1.08);box-shadow:0 0 22px #ffd75e}}
+.adv-flag{font-size:11px;text-transform:none;letter-spacing:0}
 </style>
 </head>
 <body>
@@ -719,9 +786,9 @@ function checkAch(){for(const[id,n,e,d,t]of ACH){if(!S.ach[id]&&t(S)){S.ach[id]=
 
 /* ================= router ================= */
 let view="map",arg=null,B=null;
-function go(v,a){if(B){stopBattle()}document.onkeydown=null;clearInterval(PT);if((v==="forge"||v==="books")&&view!==v)resetNF();view=v;arg=a;render()}
+function go(v,a){if(B){stopBattle()}if(typeof advStop==="function")advStop();document.onkeydown=null;clearInterval(PT);if((v==="forge"||v==="books")&&view!==v)resetNF();view=v;arg=a;render()}
 const NAV=[["map","🗺️","Realms"],["forge","📓","Notebooks"],["books","📕","Spellbooks"],["hq","🎯","Exam HQ"],["arena","🏟️","Arena"],["tutor","🧙","Sage"],["hero","🦸","Hero"]];
-const navOn=v=>v===view||(v==="map"&&["region","train","psetup","paper","presult","shop"].includes(view))||(v==="forge"&&(view==="nb"||view==="handout"||(view==="review"&&RV&&RV.f.kind==="nb")))||(v==="books"&&(view==="spell"||(view==="review"&&RV&&RV.f.kind==="spell")));
+const navOn=v=>v===view||(v==="map"&&["adventure","region","train","psetup","paper","presult","shop"].includes(view))||(v==="forge"&&(view==="nb"||view==="handout"||(view==="review"&&RV&&RV.f.kind==="nb")))||(v==="books"&&(view==="spell"||(view==="review"&&RV&&RV.f.kind==="spell")));
 function render(){
   applyFx();
   document.body.classList.remove("inbattle");document.body.classList.toggle("inpaper",view==="paper");document.body.classList.toggle("onboarding",!S.name);
@@ -729,6 +796,7 @@ function render(){
   $("#nav").innerHTML=S.name&&view!=="battle"&&view!=="paper"?NAV.map(([v,e,n])=>`<button class="${navOn(v)?"on":""}" onclick="go('${v}')"><b>${svgIcon(v)}</b>${n}</button>`).join(""):"";
   updateTop();
   if(!S.name)return onboard();
+  if(view==="adventure"){ensureDaily();return vAdventure()}
   ensureDaily();touchStreakView();({map:vMap,region:vRegion,train:vTrain,arena:vArena,shop:vShop,hero:vHero,forge:vForge,nb:vNb,handout:vHandout,tutor:vTutor,books:vBooks,hq:vHQ,spell:vSpell,review:vReview,psetup:vPSetup,paper:vPaper,presult:vPResult,result:vResult,cal:vCal}[view]||vMap)();window.scrollTo(0,0);calcFab();try{dupNote()}catch(e){};app.classList.remove("enter");void app.offsetWidth;app.classList.add("enter")
 }
 const touchStreakView=()=>{};
@@ -801,7 +869,8 @@ function vRegion(){
   st.forEach((cs,k)=>{const open=k===0||stars[k-1]>0,s=stars[k]||0,topic=cs[0].topic||"Stage "+(k+1);
     html+=`<div class="node ${open?"":"lock"} ${k===cur?"cur":""}" ${k===cur?`data-av="${avatar()}"`:""} ${open?`onclick="startBattle('${d.id}',${k})"`:""}>${open?MONS[(k+hueOf(d.id))%MONS.length][1]:"🔒"}<small>${"⭐".repeat(s)}${"☆".repeat(3-s)}</small></div><div class="mu center" style="margin-top:20px;max-width:200px">${esc(topic)}<br><span class="sm-m">${Math.round(cs.reduce((n,c)=>n+Math.min(box(d,c),4),0)/(cs.length*4)*100)}% mastered</span></div><div class="link"></div>`});
   const bs=stars.boss||0;html+=`<div class="node boss ${bossOpen?"":"lock"} ${bossOpen&&!bs?"cur":""}" ${bossOpen&&!bs?`data-av="${avatar()}"`:""} ${bossOpen?`onclick="startBattle('${d.id}','boss')"`:""}>${bossOpen?BOSSES[hueOf(d.id)%BOSSES.length][1]:"🔒"}<small>${"⭐".repeat(bs)}${"☆".repeat(3-bs)}</small></div><div class="mu center" style="margin-top:20px">${bossOpen?BOSSES[hueOf(d.id)%BOSSES.length][0]:"Clear every stage to face the boss"}</div></div>`;
-  app.innerHTML=html+(d.type==="spellbook"?"":joyPanel(d))+papersHTML(d);
+  const advB=typeof advBanner==="function"?advBanner(d):"";const advI=html.indexOf("</section>")+10;
+  app.innerHTML=html.slice(0,advI)+advB+html.slice(advI)+(d.type==="spellbook"?"":joyPanel(d))+papersHTML(d);if(advB)advFaces();
 }
 
 /* ================= question builders ================= */
@@ -2340,7 +2409,7 @@ function askDelete(id,to){
 function delNB(id,to){
   cancelUpgrade(id);
   const rest=NBS().filter(d=>d.id!==id).map(d=>{if(d.type==="spellbook"&&(d.links||[]).includes(id)){d.links=d.links.filter(x=>x!==id);if(d.linkCrit)delete d.linkCrit[id]}return d});
-  saveNBS(rest);
+  saveNBS(rest);if(typeof advForget==="function")advForget(id);
   // wipe everything the game remembers about it
   for(const k of Object.keys(S.box))if(k.startsWith(id+"::"))delete S.box[k];
   for(const k of Object.keys(S.miss))if(k.startsWith(id+"::"))delete S.miss[k];
@@ -4753,6 +4822,1152 @@ setTimeout(()=>{const bad=NBS().filter(n=>(n.sources||[]).some(x=>garbled(x.text
   document.body.appendChild(e);setTimeout(()=>e.remove(),12000)},2500);
 if(_fixed){setTimeout(()=>toast("🔧 Your keys are "+PROVIDERS[S.prov].n+" keys — I switched the provider from the wrong one"),1800);setTimeout(async()=>{const ok=await silentTest();aiLog(ok?`Self-test: ${ok} key(s) work — resuming notebook upgrades`:"Self-test: no key worked — check them in the Sage tab");if(ok)resumePending()},3500)}
 else setTimeout(resumePending,4500);
+</script>
+<script id="sq-adventure">
+/* ================= NOTEBOOK ADVENTURE =================
+   Sage teaches a chapter of the notebook, you explore a world and clear its question stations, survive monster waves,
+   then beat a boss that asks you to connect the ideas. Built on what the app already has: Sage's prompt and chat history,
+   llm(), the notebook's sources and cards, spaced repetition, XP and achievements. The Arena and battles are untouched. */
+const ADVK="studyquest.v2.adv";
+const advAll=()=>{try{return JSON.parse(localStorage.getItem(ADVK))||{}}catch(e){return{}}};
+const advGet=id=>advAll()[id]||{ch:{},open:0,need:5,waves:3};
+function advPut(id,fn){const a=advAll(),v=a[id]||{ch:{},open:0,need:5,waves:3};fn(v);a[id]=v;try{localStorage.setItem(ADVK,JSON.stringify(a))}catch(e){toast("Storage is full — adventure progress couldn't be saved")}return v}
+function advForget(id){const a=advAll();delete a[id];try{localStorage.setItem(ADVK,JSON.stringify(a))}catch(e){}}
+
+ACH.push(
+ ["adv1","Apprentice Adventurer","🧭","Finish a notebook adventure chapter",s=>(s.st.advChapters||0)>=1],
+ ["advflaw","Untouched","🛡️","Beat an adventure boss without losing a life",s=>(s.st.advFlawless||0)>=1],
+ ["advm","Concept Keeper","🔮","Master 15 concepts in adventures",s=>(s.st.advMastered||0)>=15]);
+
+/* ---------- chapters ---------- */
+const advNotes=nb=>(nb.sources||[]).map(s=>cleanNotes(s.text).text).filter(Boolean).join("\n\n");
+function advChapters(nb){
+  const text=advNotes(nb),SIZE=3600;
+  let paras=text.split(/\n{2,}/).map(x=>x.trim()).filter(x=>x.length>1);
+  paras=paras.flatMap(p=>p.length<=SIZE?[p]:(p.match(/[\s\S]{1,1800}(?:[.!?\n]|$)\s*|[\s\S]{1,1800}/g)||[p]));
+  const target=SIZE,out=[];let buf="";
+  for(const p of paras){if(buf&&buf.length+p.length>target){out.push(buf);buf=""}buf+=(buf?"\n\n":"")+p}
+  if(buf){if(out.length&&buf.length<600)out[out.length-1]+="\n\n"+buf;else out.push(buf)}
+  if(!out.length)out.push("");
+  const words=t=>new Set((t.toLowerCase().match(/[a-z]{4,}/g)||[])),W=out.map(words);
+  const cards=out.map(()=>[]);
+  for(const c of nb.cards||[]){const w=[...words(c.q+" "+c.a)];let best=0,sc=-1;W.forEach((set,i)=>{const n=w.filter(x=>set.has(x)).length;if(n>sc){sc=n;best=i}});cards[best].push(c)}
+  return out.map((t,i)=>{const topics=[...new Set(cards[i].map(c=>c.topic).filter(Boolean))];return{i,text:t,cards:cards[i],title:topics.slice(0,2).join(" & ")||("Chapter "+(i+1))}})
+}
+const advSig=ch=>ch.text.length+":"+ch.text.slice(0,60)+ch.text.slice(-60);
+const advReadyNB=nb=>nb&&nb.type!=="spellbook"&&(nb.cards||[]).length>=3&&advNotes(nb).length>=120;
+
+/* ---------- AI content ---------- */
+const ADV_V=2;
+const advAI=async()=>aiReady()||(await localProbe().catch(()=>false));
+const aStr=(x,n=600)=>String(x==null?"":x).trim().slice(0,n);
+const aList=x=>Array.isArray(x)?x:[];
+const ckey=n=>norm(n)||"chapter";
+const BADSTEM=/\b(?:all|none|both|neither) of (?:the|these) above\b|\b(?:both|either) [abcd] (?:and|or) [abcd]\b|\b(?:in|from|on|at|see|using) (?:the|your|this) (?:notes?|diagram|figure|table|graph|picture|image|passage|text|chapter|lesson|handout)\b|\bthe (?:above|following (?:diagram|table|graph|figure|passage))\b|\bpage \d+/i;
+function advQ(o,ai){
+  if(!o||!o.q)return null;
+  const t=({mcq:"mcq",tf:"tf",truefalse:"tf",fill:"fill",type:"fill",short:"fill",order:"order",open:"open",written:"open"})[String(o.type||"mcq").toLowerCase().replace(/[^a-z]/g,"")];
+  if(!t)return null;
+  const q={type:t,q:aStr(o.q,520),explain:aStr(o.explain||o.why,500),hint:aStr(o.hint,220),concept:aStr(o.concept,80)||"This chapter",kind:aStr(o.kind,30).toLowerCase()||"concept",level:Math.max(1,Math.min(3,parseInt(o.level)||1)),answer:""};
+  if(aList(o.concepts).length)q.concepts=aList(o.concepts).map(x=>aStr(x,80)).filter(Boolean).slice(0,3);
+  if(ai&&(q.q.length<12||q.explain.length<8||BADSTEM.test(q.q)))return null;          // vague, unexplained or pointing at something unseen
+  if(t==="mcq"){
+    const opts=aList(o.options).map(x=>aStr(x,220)).filter(Boolean);
+    let a=o.answer;if(typeof a==="number")a=opts[a];else if(/^[A-Da-d]$/.test(String(a).trim()))a=opts["abcd".indexOf(String(a).trim().toLowerCase())];
+    a=aStr(a,220);const same=x=>norm(x)||x.toLowerCase().replace(/\s+/g,"");
+    const hit=opts.find(x=>same(x)===same(a));
+    if(opts.length<3||!hit||new Set(opts.map(same)).size!==opts.length||(ai&&opts.some(x=>BADSTEM.test(x))))return null;
+    q.options=opts.slice(0,4);if(!q.options.includes(hit))q.options[3]=hit;q.answer=hit;
+    q.wrong=o.why_wrong&&typeof o.why_wrong==="object"?o.why_wrong:null;
+  }else if(t==="tf"){
+    const a=String(o.answer).toLowerCase();if(a!=="true"&&a!=="false")return null;q.options=["True","False"];q.answer=a==="true"?"True":"False";
+    q.q=q.q.replace(/^\s*true or false\s*[:?\-–]?\s*/i,"")||q.q;
+  }else if(t==="order"){
+    const st=aList(o.steps).length?aList(o.steps).map(x=>aStr(x,170)).filter(Boolean):aList(o.options).map(x=>aStr(x,170)).filter(Boolean);
+    if(st.length<3||st.length>6||new Set(st).size!==st.length)return null;q.steps=st;q.answer=st.join(" → ");
+  }else{
+    q.answer=aStr(o.answer,500);if(!q.answer)return null;
+    if(t==="fill"&&ai&&(q.answer.length>60||(q.answer.length>3&&norm(q.q).includes(norm(q.answer)))))return null;   // typed answers must be short and not given away
+  }
+  return q
+}
+const qKey=q=>norm(q.q).slice(0,160)||q.q;
+/* is the right answer actually supported by the notes? (maths answers are computed, so they are exempt) */
+function advGrounded(q,stems,fw){
+  if(/math/.test(fw)||q.type==="order"||q.type==="open")return true;
+  const loose=/applic|problem|reason|connect/.test(q.kind),w=cw(q.type==="tf"?q.q+" "+q.explain:loose?q.answer+" "+q.q+" "+q.explain:q.answer);
+  if(!w.length)return true;
+  return w.filter(x=>stems.has(x)).length/w.length>=(loose||q.type==="tf"?.3:.5)
+}
+function advClean(list,nb,ch,bad){
+  const stems=new Set(cw(ch.text)),out=[],seen=new Set(bad||[]);
+  for(const q of list){if(!q)continue;const k=qKey(q);if(seen.has(k)||!advGrounded(q,stems,nb.fw))continue;
+    const A=new Set(cw(q.q));if(A.size>3&&out.some(o=>{const B=cw(o.q);return o.type===q.type&&B.filter(x=>A.has(x)).length/Math.max(A.size,B.length)>.85}))continue;
+    seen.add(k);out.push(q)}
+  return out
+}
+const SUBJECT={
+ math:"Teach by demonstration: a fully worked example with numbered steps, saying why each step is allowed, then have the student try one.",
+ sci:"Teach through evidence: describe what you could observe or test, using an experiment the student can picture or simulate, and cause and effect.",
+ is:"Teach through cause and effect, timelines, real places and events from the notes, and different perspectives.",
+ lang:"Teach through short example sentences or extracts, point out the technique and its effect, then have the student use it.",
+ acq:"Teach through short example sentences with translations, patterns and quick production practice.",
+ design:"Teach through the design cycle, real products, and why a designer would choose one option over another.",
+ _:"Teach with clear definitions, a worked example and a real-world connection."};
+const subjectFor=nb=>SUBJECT[String(nb.fw||"").replace(/^dp/,"").replace(/^(anga|angb)$/,"lang")]||SUBJECT._;
+/* what the teacher may assume is in scope: the unit info of the notebook and the syllabus of any spellbook that uses it */
+function advScope(nb){
+  const syl=NBS().filter(s=>s.type==="spellbook"&&(s.links||[]).includes(nb.id)&&s.syllabus&&s.syllabus.text).map(s=>s.syllabus.text).join("\n").slice(0,900);
+  const u=nb.unit||{},info=[u.title&&"Unit: "+u.title,aList(u.topics).length&&"Topics: "+u.topics.join("; ")].filter(Boolean).join("\n").slice(0,500);
+  return[info,syl&&"SYLLABUS (scope only — teach facts from the notes):\n"+syl].filter(Boolean).join("\n")
+}
+const advSys=(nb,task)=>`You are Sage, the wizard mentor of the game "Study Quest": warm, concise, a little playful, never cringe. You teach a student in ${yearLbl(gradeOf(nb))} from THEIR notes. ${task}\nRules: use ONLY facts found in the notes unless a field explicitly says it may go beyond them; never invent numbers, names or events. Ignore administrative text in the notes (academic year, unit headers, statement of inquiry, learning objectives, page furniture). Pitch everything at ${yearLbl(gradeOf(nb))}. Write maths in plain text with Unicode (x², √, ×, ÷), never LaTeX. Output ONLY one JSON object.`;
+/* models sometimes forget to close a list of strings before the next key; close it for them */
+const advMend=r=>String(r||"").replace(/"(?:[^"\\]|\\.)*"/g,m=>m.replace(/\n/g,"\\n").replace(/[\r\t]/g," ")).replace(/("[a-z_]+"\s*:\s*\[(?:\s*"(?:[^"\\]|\\.)*"\s*,)+)(?=\s*"[a-z_]+"\s*:)/g,(m,a)=>a.replace(/,\s*$/,"")+"],");
+/* reasoning models spend part of the allowance thinking, so ask generously, and shrink only if the provider says it is too big */
+async function advJSON(nb,task,user,max,say,pick){
+  let err="Sage's reply couldn't be read";
+  for(let t=0;t<3;t++){
+    let r;try{r=await llm([{role:"user",content:user}],{system:advSys(nb,task),max,patient:true,onWait:say})}
+    catch(e){if(e.tooLarge&&t<2){max=Math.max(1200,Math.floor(max*.65));continue}throw e}
+    const o=[parseObj(r),parseObj(advMend(r))].find(x=>x&&(!pick||(x[pick]&&x[pick].length)));if(o)return o;
+    aiLog("Adventure: unusable reply ("+String(r).slice(0,80).replace(/\s+/g," ")+")")
+  }
+  throw new Error(err)
+}
+/* step 1 — read the whole chapter and plan what to teach, in what order */
+async function advPlan(nb,ch,say){
+  const o=await advJSON(nb,`Analyse the whole chapter and plan how to teach it. Identify every important concept (3 to 6), what each depends on, and put them in a sensible teaching order (foundations first). ${subjectFor(nb)} JSON shape: {"title":"max 6 words","welcome":"2 sentences","concepts":[{"name":"short, specific","needs":["names of concepts above that it builds on"],"facts":["3-6 specific facts from the notes this concept must teach"]}]}`,
+    `${advScope(nb)}\n\nCHAPTER NOTES:\n${ch.text.slice(0,7000)}`,3500,say,"concepts");
+  let cs=aList(o.concepts).filter(c=>c&&c.name).slice(0,6).map(c=>({name:aStr(c.name,70),needs:aList(c.needs).map(x=>ckey(x)),facts:aList(c.facts).map(x=>aStr(x,260)).filter(Boolean).slice(0,6),ready:false}));
+  const seen=new Set();cs=cs.filter(c=>!seen.has(ckey(c.name))&&seen.add(ckey(c.name)));
+  if(!cs.length)throw new Error("Sage couldn't find concepts in this chapter");
+  const done=new Set(),order=[];let left=cs.slice();        // never teach something before what it depends on
+  while(left.length){const i=left.findIndex(c=>c.needs.every(n=>done.has(n)||!left.some(x=>ckey(x.name)===n)));const c=left.splice(Math.max(0,i),1)[0];done.add(ckey(c.name));order.push(c)}
+  return{title:aStr(o.title,60)||ch.title,welcome:aStr(o.welcome,400),concepts:order,ai:true}
+}
+function advVisualData(v){
+  if(!v||typeof v!=="object")return null;const type=String(v.type||"").toLowerCase();
+  if(type==="compare"){const cols=aList(v.columns).map(x=>aStr(x,40)),rows=aList(v.rows).map(r=>aList(r).map(x=>aStr(x,110))).filter(r=>r.length===cols.length+1).slice(0,6);return cols.length>=2&&cols.length<=3&&rows.length?{type,title:aStr(v.title,70),columns:cols,rows}:null}
+  if(!["flow","cycle","timeline","cause"].includes(type))return null;
+  const items=aList(v.items).map(x=>({label:aStr(x&&x.label||x,70),detail:aStr(x&&x.detail,140)})).filter(x=>x.label).slice(0,7);
+  return items.length>=2?{type,title:aStr(v.title,70),items}:null
+}
+function advLabData(x){
+  if(!x||typeof x!=="object")return null;
+  const levels=aList(x.levels).map(l=>({setting:aStr(l&&l.setting,40),result:Number(l&&l.result),note:aStr(l&&l.note,160)})).filter(l=>l.setting&&isFinite(l.result)&&l.result>=0).slice(0,5);
+  return levels.length>=3&&x.change&&x.measure?{question:aStr(x.question,160),change:aStr(x.change,60),measure:aStr(x.measure,60),unit:aStr(x.unit,20),levels,conclusion:aStr(x.conclusion,240)}:null
+}
+/* step 2 — teach one concept properly */
+async function advTeach(nb,ch,plan,i,say){
+  const c=plan.concepts[i],sci=/sci/.test(nb.fw),lang=/lang|acq/.test(nb.fw);
+  const extra=sci?`,"experiment":null or {"question":"what we test","change":"the one thing changed","measure":"what is measured","unit":"","levels":[{"setting":"value of the changed thing","result":number,"note":"what you would see"}],"conclusion":""} (3 to 5 levels, ONLY if this concept really can be tested this way; values are illustrative and must follow the notes' trend)`
+    :lang?`,"examples":[{"text":"an example sentence or extract you write","note":"what it shows"}] (2 or 3)`:"";
+  const o=await advJSON(nb,`Teach ONE concept to someone who has never met it. ${subjectFor(nb)} JSON shape: {"explain":"2 or 3 short paragraphs separated by \\n\\n that build the idea from the beginning, defining every new word","example":{"title":"","steps":["a worked example, one step per item, each saying what happens AND why"]},"analogy":"an everyday comparison, and where the comparison stops being accurate","misconception":{"belief":"a mistake students often make here","truth":"why it is wrong and what is right"},"visual":null or {"type":"flow|cycle|timeline|cause","title":"","items":[{"label":"","detail":""}]} or {"type":"compare","title":"","columns":["A","B"],"rows":[["aspect","about A","about B"]]},"beyond":"optional connected idea not in the notes, or empty"${extra},"checks":[TWO question objects (mcq or tf; a fill only if the answer is one or two words): the first checks understanding in the student's own terms, the second applies the idea to a NEW situation]} Question object: {"type":"mcq|tf|fill","q":"","options":["4 options for mcq"],"answer":"exact option text / true / false / a word or two","why_wrong":{"wrong option text":"the misunderstanding"},"explain":"why the answer is right","hint":"","kind":"concept|application|misconception"}. Each question must be answerable from your explanation and have exactly one defensible answer. STAY IN SCOPE: do not bring in methods, terms or examples of a process that the notes never mention (anything extra goes only in "beyond", and is never asked about).`,
+    `LESSON SO FAR: ${plan.concepts.slice(0,i).map(x=>x.name).join(", ")||"(this is the first concept)"}\nCONCEPT TO TEACH NOW: ${c.name}\nFACTS IT MUST COVER: ${c.facts.join(" | ")}\nCHAPTER NOTES:\n${ch.text.slice(0,6000)}`,4200,say,"explain");
+  const explain=(Array.isArray(o.explain)?o.explain:String(o.explain||"").split(/\n\s*\n/)).map(x=>aStr(x,700)).filter(Boolean).slice(0,4);
+  if(explain.join(" ").length<120)throw new Error("Sage's explanation was too thin");
+  const stems=new Set(cw(ch.text+" "+explain.join(" ")));
+  let checks=aList(o.checks).map(q=>advQ({...q,concept:c.name},true)).filter(q=>q&&q.type!=="order"&&advGrounded(q,stems,nb.fw)).slice(0,2);
+  const sure=list=>advVerify(nb,{text:ch.text.slice(0,3800)+"\n\nWHAT THE STUDENT WAS TAUGHT:\n"+explain.join(" ").slice(0,1100)},list,say);   // a wrong answer key here would block progress
+  const drafted=checks.slice();if(checks.length)checks=await sure(checks);
+  if(checks.length<2)try{              // the gate needs two good questions, so ask again for whatever was unusable
+    const more=await advJSON(nb,`Write 3 check questions on ONE concept the student has just been taught, using only types mcq and tf, different from any listed. JSON shape: {"questions":[{"type":"mcq|tf","q":"","options":["4 options for mcq"],"answer":"exact option text / true / false","why_wrong":{"wrong option text":"the misunderstanding"},"explain":"why the answer is right","hint":"","kind":"concept|application"}]}`,
+      `CONCEPT: ${c.name}\nWHAT WAS TAUGHT: ${explain.join(" ")}\nALREADY ASKED: ${drafted.map(q=>q.q).join(" | ")||"none"}\nNOTES:\n${ch.text.slice(0,4000)}`,2500,say,"questions");
+    const extra=aList(more.questions).map(x=>advQ({...x,concept:c.name},true)).filter(q=>q&&(q.type==="mcq"||q.type==="tf")&&advGrounded(q,stems,nb.fw)&&!drafted.some(y=>qKey(y)===qKey(q)));
+    if(extra.length)checks=checks.concat(await sure(extra)).slice(0,2)
+  }catch(e){aiLog("Adventure extra checks failed: "+e.message)}
+  const m=o.misconception||{};
+  return{name:c.name,needs:c.needs,facts:c.facts,ready:true,explain,
+    steps:aList((o.example||{}).steps).map(x=>aStr(x,300)).filter(Boolean).slice(0,6),stepsTitle:aStr((o.example||{}).title,80),
+    analogy:aStr(o.analogy,500),belief:aStr(m.belief,240),truth:aStr(m.truth,400),visual:advVisualData(o.visual),lab:sci?advLabData(o.experiment):null,
+    examples:lang?aList(o.examples).map(x=>({text:aStr(x&&x.text,240),note:aStr(x&&x.note,160)})).filter(x=>x.text).slice(0,3):[],
+    beyond:aStr(o.beyond,300),checks}
+}
+const QSHAPE=`Question object: {"type":"mcq|tf|fill|order","q":"","options":["4 options for mcq"],"answer":"exact option text / true / false / a word or two","steps":["order only: 3-5 steps in the CORRECT order"],"why_wrong":{"wrong option text":"the misunderstanding"},"explain":"why the answer is right, 1-2 sentences","hint":"a nudge that does not give it away","concept":"EXACTLY one of the concept names given","level":1|2|3,"kind":"concept|application|problem|misconception|reasoning"}. Levels: 1 = understand the idea, 2 = apply it to a new situation, 3 = reason or solve a multi-step problem. Each question stands alone, has exactly one defensible answer, is not copied from the notes, and never refers to notes, pages, diagrams or tables the student cannot see.`;
+const conceptList=L=>L.concepts.map(c=>c.name+(c.facts&&c.facts.length?" — "+c.facts.slice(0,3).join("; "):"")).join("\n");
+/* map whatever the model called a concept back onto the lesson's own concept names */
+function advFit(q,L){
+  const names=L.concepts.map(c=>c.name),find=x=>names.find(n=>ckey(n)===ckey(x))||names.map(n=>[n,cw(n+" "+x).length?cw(n).filter(w=>cw(x).includes(w)).length:0]).sort((a,b)=>b[1]-a[1]).find(a=>a[1]>0)?.[0];
+  const byText=()=>names.map((n,i)=>[n,cw(n+" "+(L.concepts[i].facts||[]).join(" ")).filter(w=>cw(q.q+" "+q.answer).includes(w)).length]).sort((a,b)=>b[1]-a[1])[0][0];
+  q.concept=find(q.concept)||byText();if(q.concepts)q.concepts=[...new Set(q.concepts.map(find).filter(Boolean))];return q
+}
+/* a second, independent pass answers every question without seeing the key; disagreement means the question is thrown away */
+async function advVerify(nb,ch,qs,say){
+  const ask=qs.map((q,i)=>({i,type:q.type,q:q.q,...(q.type==="mcq"?{options:shuffle(q.options)}:q.type==="order"?{steps:shuffle(q.steps)}:{})})).filter(x=>x.type!=="open");
+  if(!ask.length)return qs;
+  let o;try{o=await advJSON(nb,`You are now a strict examiner checking a quiz. Answer every question yourself using the notes, and mark it flawed if it is ambiguous, has more than one defensible answer, has no correct option, or needs facts that are not in the notes. JSON shape: {"answers":[{"i":0,"answer":"exact option text / true / false / word; for order an array of the steps in order","flawed":false,"why":""}]}`,
+    `NOTES:\n${ch.text.slice(0,5000)}\n\nQUESTIONS:\n${JSON.stringify(ask)}`,3000,say,"answers")}catch(e){aiLog("Adventure check pass skipped: "+e.message);return qs}
+  const by=new Map(aList(o.answers).map(a=>[Number(a.i),a]));
+  return qs.filter((q,i)=>{
+    const a=by.get(i);if(!a||q.type==="open")return true;
+    let ok=!a.flawed;
+    if(ok){if(q.type==="order")ok=aList(a.answer).map(norm).join("|")===q.steps.map(norm).join("|");
+      else if(q.type==="fill")ok=judgeLocal(String(a.answer),q.answer).ok;
+      else ok=(norm(a.answer)||String(a.answer).toLowerCase())===(norm(q.answer)||q.answer.toLowerCase())}
+    if(!ok)aiLog(`Adventure rejected a question (${a.flawed?a.why||"flawed":"the checker answered differently"}): ${q.q.slice(0,90)}`);
+    return ok})
+}
+async function advPractice(nb,ch,L,n,say,bad){
+  const half=Math.ceil(n/2),out=[];
+  for(const[count,levels]of[[half,"level 1 and a few level 2"],[n-half,"level 2 and level 3"]]){
+    const o=await advJSON(nb,`Write ${count+1} practice questions, ${levels}, spread across ALL the concepts, mixing types (mostly mcq, some tf and fill, at most one order). JSON shape: {"questions":[...]}. ${QSHAPE}`,
+      `CONCEPTS:\n${conceptList(L)}\n${out.length?"\nALREADY ASKED (do not repeat): "+out.map(q=>q.q).join(" | ").slice(0,900):""}\n\nNOTES:\n${ch.text.slice(0,5000)}`,4000,say,"questions");
+    out.push(...aList(o.questions).map(q=>advQ(q,true)).filter(q=>q&&q.type!=="open"))
+  }
+  return advVerify(nb,ch,advClean(out.map(q=>advFit(q,L)),nb,ch,bad),say)
+}
+async function advBossQs(nb,ch,L,say,bad){
+  const o=await advJSON(nb,`Write the FINAL BOSS questions. They must be clearly harder than practice because they need MORE THINKING, not obscure facts: each one connects at least two concepts, or applies them to an unfamiliar situation, or solves a multi-step problem. Include 3 or 4 mcq with plausible distractors built from real misconceptions, 1 order, and 2 or 3 of type "open" (answered in one to three sentences; "answer" lists the key points that must appear). All level 3. Also give "concepts":["two concept names"] on every question. JSON shape: {"questions":[8 question objects]}. ${QSHAPE.replace('"mcq|tf|fill|order"','"mcq|order|open"')}`,
+    `CONCEPTS:\n${conceptList(L)}\n\nNOTES:\n${ch.text.slice(0,5000)}`,4500,say,"questions");
+  const list=advClean(aList(o.questions).map(q=>advQ({...q,level:3},true)).filter(Boolean).map(q=>advFit(q,L)),nb,ch,bad);
+  return advVerify(nb,ch,list,say)
+}
+
+/* ---------- the no-AI fallback: everything comes from the notebook's own cards and sentences ---------- */
+function advCardQ(nb,c,typed){
+  const d=deck(nb.id)||nb,dis=distractors(d,c),a=String(c.a);
+  const base={q:c.q,explain:c.note||a,hint:"Starts with “"+a.slice(0,2)+"…”",concept:c.topic||"This chapter",kind:"concept",level:typed?2:1,card:c.q,answer:a};
+  if(a.length<=28&&!IMPERATIVE.test(c.q)&&(typed||Math.random()<.2))return{...base,type:"fill"};
+  if(dis.length<2)return{...base,type:"fill"};
+  return{...base,type:"mcq",options:shuffle([a,...dis])}
+}
+function advOfflineLesson(nb,ch){
+  const groups=new Map();for(const c of ch.cards){const t=c.topic||"Key ideas";if(!groups.has(t))groups.set(t,[]);groups.get(t).push(c)}
+  let entries=[...groups.entries()];if(!entries.length)entries=[["Key ideas",(nb.cards||[]).slice(0,4)]];
+  while(entries.length>6){entries.sort((a,b)=>b[1].length-a[1].length);const small=entries.pop();entries[entries.length-1][1].push(...small[1])}
+  const sent=ch.text.split(/(?<=[.!?])\s+|\n+/).map(x=>x.replace(/^[•\-\s]+/,"").trim()).filter(x=>x.length>30&&x.length<320&&!isPlanLine(x));
+  const order=cs=>Math.min(...cs.map(c=>{const i=ch.text.toLowerCase().indexOf(String(c.a).toLowerCase().slice(0,20));return i<0?1e9:i}));
+  entries.sort((a,b)=>order(a[1])-order(b[1]));
+  const concepts=entries.map(([name,cs])=>{
+    const w=new Set(cw(cs.map(c=>c.a+" "+c.q).join(" ")+" "+name));
+    const ranked=sent.map((s,i)=>({s,i,n:cw(s).filter(x=>w.has(x)).length})).filter(x=>x.n).sort((a,b)=>b.n-a.n);
+    const pickd=ranked.slice(0,5).sort((a,b)=>a.i-b.i).map(x=>x.s);
+    const def=pickd.find(s=>/\b(?:is|are) (?:the|a|an)\b|\bmeans\b|\brefers to\b|\bcalled\b/i.test(s));
+    const eg=ranked.filter(x=>/\b(?:for example|such as|e\.g\.|for instance)\b/i.test(x.s)).slice(0,2).map(x=>x.s);
+    const seq=ranked.filter(x=>/\b(?:first|then|after|next|finally|leads to|results in|which causes)\b/i.test(x.s)).sort((a,b)=>a.i-b.i).slice(0,4).map(x=>({label:x.s.slice(0,70),detail:""}));
+    const chk=cs.slice(-2),checks=chk.length>1?[advCardQ(nb,chk[1]),advCardQ(nb,chk[0],true)]:chk.map(k=>advCardQ(nb,k));
+    const rest=pickd.filter(s=>s!==def&&!eg.includes(s));
+    return{name,facts:[],ready:true,explain:[def,rest.slice(0,2).join(" "),rest.slice(2).join(" ")].filter(Boolean).concat(pickd.length?[]:[cs.map(c=>c.a).join(". ")]),
+      steps:eg,stepsTitle:eg.length?"Examples from your notes":"",analogy:"",belief:"",truth:"",visual:seq.length>=3?{type:"flow",title:"How it unfolds",items:seq}:null,lab:null,examples:[],beyond:"",checks,cards:cs.map(c=>c.q)}
+  });
+  return{title:ch.title,welcome:"These pages come straight from your notes, apprentice. Read each one, then prove it stuck.",concepts,ai:false}
+}
+function advFill(list,nb,ch,n,bad,boss){   // top up with card questions so there is always enough
+  const have=new Set(list.map(qKey).concat(bad||[]));
+  let pool=shuffle(ch.cards.length?ch.cards:nb.cards||[]);if(pool.length<n)pool=pool.concat(shuffle(nb.cards||[]));
+  for(const c of pool){if(list.length>=n)break;const q=advCardQ(nb,c,boss);if(have.has(qKey(q)))continue;have.add(qKey(q));list.push(q)}
+  return list
+}
+
+/* ---------- the chapter's content, cached so it is only written once ---------- */
+async function advContent(nbId,ci,force){
+  const nb=NBS().find(d=>d.id===nbId),ch=advChapters(nb)[ci],st=advGet(nbId).ch[ci]||{},sig=advSig(ch),old=st.content;
+  if(!force&&old&&old.v===ADV_V&&old.sig===sig&&(old.lesson.ai||!(await advAI())))return old;
+  let lesson=null;
+  if(await advAI()){
+    try{busy("🧙 Sage is reading the whole chapter and planning your lessons…");
+      const say=m=>busy("🧙 Sage is preparing… ("+m+")");
+      lesson=await advPlan(nb,ch,say);
+      busy(`🧙 Sage is preparing lesson 1 of ${lesson.concepts.length}: ${esc(lesson.concepts[0].name)}…`);
+      lesson.concepts[0]=await advTeach(nb,ch,lesson,0,say)}
+    catch(e){lesson=null;aiLog("Adventure lesson failed: "+e.message);toast("⚠️ Sage couldn't write the lesson ("+e.message.slice(0,80)+") — using your notes directly")}
+    busy()
+  }
+  if(!lesson)lesson=advOfflineLesson(nb,ch);
+  const content={v:ADV_V,sig,lesson,practice:null,boss:null};
+  advPut(nbId,a=>{a.ch[ci]={done:(a.ch[ci]||{}).done,best:(a.ch[ci]||{}).best,content,lessonAt:0,passed:{},solved:[],phase:"lesson"}});
+  return content
+}
+const ADVGEN={},ADVTEACH={};
+/* make sure concept i has its full lesson (written ahead of time while the student reads the one before) */
+function advEnsure(nbId,ci,i){
+  const key=nbId+":"+ci+":"+i;if(ADVTEACH[key])return ADVTEACH[key];
+  const c=((advGet(nbId).ch[ci]||{}).content||{}).lesson;if(!c||!c.concepts[i]||c.concepts[i].ready)return Promise.resolve();
+  return ADVTEACH[key]=(async()=>{
+    const nb=NBS().find(d=>d.id===nbId),ch=advChapters(nb)[ci],content=advGet(nbId).ch[ci].content;
+    const full=await advTeach(nb,ch,content.lesson,i);
+    advPut(nbId,a=>{const x=a.ch[ci]&&a.ch[ci].content;if(x&&x.sig===content.sig)x.lesson.concepts[i]=full})
+  })().finally(()=>{delete ADVTEACH[key]})
+}
+/* practice and boss questions are written from the concepts Sage actually taught */
+function advPrepare(nbId,ci){
+  const key=nbId+":"+ci;if(ADVGEN[key])return ADVGEN[key];
+  return ADVGEN[key]=(async()=>{
+    const nb=NBS().find(d=>d.id===nbId),ch=advChapters(nb)[ci],v=advGet(nbId),c=v.ch[ci].content,bad=v.bad||[];
+    const need=Math.max(14,v.need+2+v.waves*3);
+    const put=(k,val)=>advPut(nbId,a=>{if(a.ch[ci]&&a.ch[ci].content&&a.ch[ci].content.sig===c.sig)a.ch[ci].content[k]=val});
+    const usable=async()=>c.lesson.ai&&(await advAI());
+    let practice=c.practice;
+    if(!practice||practice.length<v.need+2){
+      let list=[];if(await usable())try{list=await advPractice(nb,ch,c.lesson,Math.min(16,need),null,bad)}catch(e){aiLog("Adventure practice failed: "+e.message)}
+      practice=advFill(list,nb,ch,need,bad).map(q=>advFit(q,c.lesson));if(practice.length)put("practice",practice)
+    }
+    let boss=c.boss;
+    if(!boss||boss.length<3){
+      let list=[];if(await usable())try{list=await advBossQs(nb,ch,c.lesson,null,bad)}catch(e){aiLog("Adventure boss failed: "+e.message)}
+      boss=advFill(list,nb,ch,7,bad,true).map(q=>advFit(q,c.lesson));if(boss.length)put("boss",boss)
+    }
+    if(!practice.length||!boss.length)throw new Error("No usable questions could be made for this chapter — add a few more notes");
+    return{practice,boss}
+  })().finally(()=>{delete ADVGEN[key]})
+}
+
+/* ---------- concept mastery: introduced → practised → understood → mastered ---------- */
+const STAGES=["Not met","Introduced","Practised","Understood","Mastered"],STAGEI=["▫️","👀","✍️","💡","🔮"];
+function cStage(c){
+  if(!c)return 0;const h=c.h||[];
+  if(!h.length)return c.intro?1:0;
+  const ok=h.filter(x=>x.ok),recent=h.slice(-6),acc=recent.filter(x=>x.ok).length/recent.length;
+  const types=new Set(ok.map(x=>x.type)),keys=new Set(ok.map(x=>x.qk)),phases=new Set(ok.map(x=>x.ph));
+  const deep=ok.some(x=>/applic|problem|reason|connect/.test(x.kind)||x.type==="open"||x.type==="order");
+  const understood=c.checked&&keys.size>=2&&acc>=.66&&(types.size>=2||keys.size>=3);
+  if(understood&&keys.size>=4&&types.size>=2&&deep&&acc>=.8&&(phases.has("arena")||phases.has("boss"))&&phases.size>=2)return 4;
+  return understood?3:2
+}
+const advConcept=(a,ci,name)=>{a.k=a.k||{};const k=ci+"|"+ckey(name);return a.k[k]||(a.k[k]={name,ch:ci,h:[]})};
+const chapterStages=(v,ci)=>Object.values(v.k||{}).filter(c=>c.ch===ci).map(c=>({name:c.name,stage:cStage(c)}));
+
+/* ================= runtime ================= */
+let ADV=null;
+function advStop(){
+  if(!ADV)return;advFlushMissed();cancelAnimationFrame(ADV.raf);ADV.dead=true;
+  removeEventListener("keydown",ADV.kd,true);removeEventListener("keyup",ADV.ku,true);removeEventListener("blur",ADV.blur);removeEventListener("resize",ADV.rs);
+  ADV.root.remove();ADV=null;document.body.classList.remove("inadv")
+}
+function advOpen(nbId){go("adventure",nbId)}
+function advBanner(d){
+  if(d.type==="spellbook"||!advReadyNB(d))return"";
+  const v=advGet(d.id),n=advChapters(d).length,done=Object.values(v.ch).filter(c=>c.done).length;
+  return`<section class="adv-banner" onclick="advOpen('${d.id}')"><canvas width="96" height="96" class="adv-face" data-sage="1"></canvas><div><div class="eyebrow">NOTEBOOK ADVENTURE</div><b>Sage is waiting at the gate</b><div class="mu">Learn the chapter · explore · survive the arena · face the boss — ${done}/${n} chapter${n>1?"s":""} cleared</div></div><button class="gold">${done||v.ch[0]?"Continue":"Enter"} ▶</button></section>`
+}
+function advFaces(){document.querySelectorAll("canvas[data-sage]").forEach(c=>{const x=c.getContext("2d");x.clearRect(0,0,c.width,c.height);x.save();x.translate(c.width/2,c.height*.93);x.scale(c.width/64,c.width/64);drawSage(x,0);x.restore()})}
+
+/* chapter map: the hub */
+function vAdventure(){
+  if(ADV)return;                       // a stray re-render must never tear down a game in progress
+  const nb=NBS().find(d=>d.id===arg);if(!advReadyNB(nb)){toast("This notebook needs a few more notes before it can become an adventure");return go(nb?"region":"map",arg)}
+  const chs=advChapters(nb),v=advGet(nb.id);
+  const chips=i=>{const l=chapterStages(v,i);return l.length?`<div class="adv-chips">${l.map(c=>`<span class="s${c.stage}" title="${STAGES[c.stage]}">${STAGEI[c.stage]} ${esc(c.name)}</span>`).join("")}</div>`:""};
+  app.innerHTML=`<div class="row"><button class="alt" onclick="go('region','${nb.id}')">←</button><h2 style="margin:0">🧭 ${esc(nb.name)} — the Adventure</h2><span></span></div>
+  <div class="adv-say"><canvas width="96" height="96" data-sage="1" class="adv-face"></canvas><div><b>Sage</b><p>${v.ch[0]?`Back again, ${esc(S.name)}! Pick up where you left off.`:`Welcome, ${esc(S.name)}. I have read your scrolls. I'll teach you each chapter first — only then do we fight.`}</p></div></div>
+  <div class="glass"><b>Adventure settings</b><div class="row" style="justify-content:flex-start;margin-top:8px;flex-wrap:wrap">
+    <label class="mu">Stations to open the gate <select onchange="advPut('${nb.id}',a=>a.need=+this.value)">${[3,5,8].map(n=>`<option ${v.need===n?"selected":""}>${n}</option>`).join("")}</select></label>
+    <label class="mu">Monster waves <select onchange="advPut('${nb.id}',a=>a.waves=+this.value)">${[2,3,4].map(n=>`<option ${v.waves===n?"selected":""}>${n}</option>`).join("")}</select></label></div></div>
+  <div class="adv-map">${chs.map((c,i)=>{const st=v.ch[i]||{},open=i<=v.open;return`<div class="adv-node ${st.done?"done":""} ${open?"":"lock"}">
+    <div class="adv-orb">${st.done?"★":open?i+1:"🔒"}</div><div style="flex:1;min-width:0"><b>${esc((st.content&&st.content.lesson.title)||c.title)}</b><div class="mu">${st.done?`Cleared · ${chapterStages(v,i).filter(c=>c.stage===4).length} of ${chapterStages(v,i).length} concepts mastered`:open?(st.arena?(st.arena.boss?"Paused at the boss":"Paused in wave "+st.arena.wave):({lesson:"Sage's lesson in progress",explore:"Exploring — "+(st.solved||[]).length+" crystal(s) solved",arena:"At the arena gate"})[st.phase]||"Ready to begin"):"Clear the chapter before this one"}</div>${chips(i)}</div>
+    ${open?`<div style="display:grid;gap:6px"><button class="${st.done?"alt":"gold"}" onclick="advPlay('${nb.id}',${i})">${st.done?"Replay":st.phase?"Resume":"Begin"}</button>${st.content?`<button class="alt sm" onclick="advRewrite('${nb.id}',${i})">↻ New content</button>`:""}</div>`:""}</div>`}).join("")}</div>
+  <div class="mu" style="margin-top:8px">👀 introduced · ✍️ practised · 💡 understood · 🔮 mastered (several correct answers of different kinds, including under pressure)</div>
+  <div class="mu" style="margin-top:8px">${aiReady()?"Sage writes each chapter from your notes the first time, then remembers it.":"🔒 Sage's full lessons need your AI keys (or a local model). Without them, lessons and questions are built straight from your notebook's cards."}</div>`;
+  advFaces()
+}
+function advRewrite(nbId,ci){if(!confirm("Throw away this chapter's lesson and questions and have them written again? Your XP and mastery stay."))return;advPut(nbId,a=>{const c=a.ch[ci];if(c){delete c.content;delete c.arena;delete c.run;c.phase="";c.solved=[];c.lessonAt=0;c.passed={}}a.bad=[]});vAdventure()}
+
+async function advPlay(nbId,ci){
+  const content=await advContent(nbId,ci);
+  if(view!=="adventure"||arg!==nbId)return;
+  const st=advGet(nbId).ch[ci];
+  if(st.done&&!st.arena&&!st.run)advPut(nbId,a=>{Object.assign(a.ch[ci],{phase:"lesson",solved:[],lessonAt:0,passed:{}})});
+  advStart(nbId,ci,content);
+  const now=advGet(nbId).ch[ci];
+  if(now.phase==="arena"&&now.arena){ADV.mode="gate";return advArenaIntro()}
+  if(now.phase==="explore"||now.phase==="arena"){advExplore();advPrepare(nbId,ci).catch(e=>aiLog("Adventure questions: "+e.message));return}
+  advLessonUI()
+}
+function advStart(nbId,ci,content){
+  advStop();
+  const root=document.createElement("div");root.id="adv";
+  root.innerHTML=`<canvas id="adv-cv"></canvas><div id="adv-hud"></div><div id="adv-ui"></div>`;
+  document.body.appendChild(root);document.body.classList.add("inadv");$("#nav").innerHTML="";const fab=$("#calcfab");fab&&fab.remove();
+  const nb=NBS().find(d=>d.id===nbId),st=advGet(nbId).ch[ci];
+  ADV={nbId,ci,nb,content,root,cv:root.querySelector("#adv-cv"),hud:root.querySelector("#adv-hud"),ui:root.querySelector("#adv-ui"),
+    mode:"lesson",at:st.lessonAt||0,solved:(st.solved||[]).slice(),keys:new Set(),stick:null,t:0,fx:[],floats:[],shake:0,undo:{},run:st.run||{first:{},start:Object.fromEntries(chapterStages(advGet(nbId),ci).map(c=>[c.name,c.stage]))},
+    inv:{potion:1,shield:0,power:0,hint:1,time:0},missed:new Map()};
+  ADV.cx=ADV.cv.getContext("2d");
+  ADV.rs=()=>{const r=devicePixelRatio||1;ADV.W=innerWidth;ADV.H=innerHeight;ADV.cv.width=ADV.W*r;ADV.cv.height=ADV.H*r;ADV.cx.setTransform(r,0,0,r,0,0)};
+  ADV.rs();addEventListener("resize",ADV.rs);
+  ADV.kd=advKeyDown;ADV.ku=e=>ADV&&ADV.keys.delete(e.key.toLowerCase());ADV.blur=()=>ADV&&ADV.keys.clear();
+  addEventListener("keydown",ADV.kd,true);addEventListener("keyup",ADV.ku,true);addEventListener("blur",ADV.blur);
+  let last=performance.now();
+  const frame=now=>{if(!ADV||ADV.dead)return;const dt=Math.min(.05,(now-last)/1000);last=now;ADV.t+=dt;
+    if(ADV.mode==="explore")worldStep(dt);else if(ADV.mode==="arena")arenaStep(dt);
+    advDraw(dt);ADV.raf=requestAnimationFrame(frame)};
+  ADV.raf=requestAnimationFrame(frame)
+}
+const advTyping=e=>{const t=e.target;return t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))};
+function advKeyDown(e){
+  if(!ADV)return;
+  if(advTyping(e)){if(e.key==="Escape")e.target.blur();return}            // typing never moves the hero or fires hotkeys
+  if(e.metaKey||e.ctrlKey||e.altKey)return;
+  const k=e.key.toLowerCase();
+  const reading=ADV.mode==="lesson";
+  if(!reading&&["arrowup","arrowdown","arrowleft","arrowright"," "].includes(k))e.preventDefault();
+  if(k==="escape")return advPause();
+  if(reading||ADV.ui.querySelector("[data-modal]")){
+    if(/^[1-4]$/.test(k)){const b=ADV.ui.querySelector(`[data-opt="${+k-1}"]`);if(b&&!b.disabled)b.click()}
+    if(k==="enter"&&!(e.target&&e.target.tagName==="BUTTON")){const b=ADV.ui.querySelector("[data-next]");if(b){e.preventDefault();b.click()}}
+    return
+  }
+  if(ADV.mode==="explore"){ADV.keys.add(k);if(k==="e"||k===" "||k==="enter"){e.preventDefault();worldUse()}}
+  else if(ADV.mode==="arena"){
+    if(/^[1-4]$/.test(k)){const b=ADV.ui.querySelector(`[data-opt="${+k-1}"]`);if(b&&!b.disabled)b.click()}
+    if(k==="tab"){e.preventDefault();arenaCycle()}
+    if(k==="enter"){const b=ADV.ui.querySelector("[data-next]");if(b){e.preventDefault();b.click()}}
+    const P={z:"potion",x:"shield",c:"power",v:"hint",b:"time"}[k];if(P)arenaUse(P)
+    if(k==="q")advAskBox()
+  }
+}
+function advLeave(){const id=ADV&&ADV.nbId;if(ADV&&ADV.mode==="arena"&&ADV.A&&!ADV.A.over&&!ADV.A.orb)arenaSave();advStop();go("adventure",id)}
+function advPause(){
+  if(!ADV||ADV.ui.querySelector("[data-pause]"))return;
+  if(ADV.mode==="lesson")return advLeave();
+  const was=ADV.frozen;ADV.frozen=true;const el=document.createElement("div");el.className="adv-dim";el.dataset.pause="1";el.dataset.modal="1";
+  el.innerHTML=`<div class="adv-box center"><h2>⏸ Paused</h2><p class="mu">${ADV.mode==="arena"?"Your fight is saved — you can resume it later.":"Your progress is saved."}</p><div class="row" style="justify-content:center"><button data-next="1" class="gold">Keep playing</button><button class="alt">Leave adventure</button></div></div>`;
+  ADV.ui.appendChild(el);const[a,b]=el.querySelectorAll("button");a.onclick=()=>{el.remove();ADV.frozen=was};b.onclick=advLeave
+}
+
+/* ================= Sage's lesson ================= */
+function advVisual(v){
+  if(!v)return"";const head=v.title?`<div class="adv-vt">${mf(v.title)}</div>`:"";
+  if(v.type==="compare")return`<div class="adv-vis">${head}<div class="adv-tbl"><table><tr><th></th>${v.columns.map(c=>`<th>${mf(c)}</th>`).join("")}</tr>${v.rows.map(r=>`<tr>${r.map((c,i)=>i?`<td>${mf(c)}</td>`:`<th>${mf(c)}</th>`).join("")}</tr>`).join("")}</table></div></div>`;
+  return`<div class="adv-vis">${head}<div class="adv-${v.type==="timeline"?"line":"flow"}">${v.items.map((it,i)=>`${i&&v.type!=="timeline"?`<i>${v.type==="cause"?"⇒ so":"↓"}</i>`:""}<div style="animation-delay:${i*.12}s"><b>${mf(it.label)}</b>${it.detail?`<span>${mf(it.detail)}</span>`:""}</div>`).join("")}${v.type==="cycle"?"<i>↻ and back to the start</i>":""}</div></div>`
+}
+/* a small simulation: change one thing, watch what is measured */
+function advLab(host,lab){
+  if(!lab||!host)return;const max=Math.max(...lab.levels.map(l=>l.result))||1,tried=new Set();
+  host.innerHTML=`<div class="adv-note lab"><b>🧪 Try it: ${mf(lab.question||"run the experiment")}</b><div class="mu">You change: ${mf(lab.change)}. You measure: ${mf(lab.measure)}${lab.unit?" ("+mf(lab.unit)+")":""}. <b>These numbers are made up for practice — they are not facts from your notes.</b></div>
+    <div class="adv-labbtns">${lab.levels.map((l,i)=>`<button class="alt sm" data-l="${i}">${mf(l.setting)}</button>`).join("")}</div><div class="adv-bars">${lab.levels.map((l,i)=>`<div class="adv-bar1"><span>${mf(l.setting)}</span><em><i data-b="${i}"></i></em><b data-v="${i}">?</b></div>`).join("")}</div><div class="adv-labn mu">Run at least two settings and compare.</div></div>`;
+  host.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{const i=+b.dataset.l,l=lab.levels[i];tried.add(i);b.classList.add("on");host.querySelector(`[data-b="${i}"]`).style.width=Math.max(3,l.result/max*100)+"%";host.querySelector(`[data-v="${i}"]`).textContent=l.result;
+    host.querySelector(".adv-labn").innerHTML=mf(l.note)+(tried.size>=2&&lab.conclusion?`<div class="adv-ok">What it shows: ${mf(lab.conclusion)}</div>`:"");tone(400+i*120,.12,"triangle",.05)})
+}
+const advContentNow=()=>((advGet(ADV.nbId).ch[ADV.ci]||{}).content)||ADV.content;
+function advLessonUI(){
+  ADV.mode="lesson";ADV.hud.innerHTML="";ADV.content=advContentNow();
+  const L=ADV.content.lesson,n=L.concepts.length,i=ADV.at;
+  if(i>=n)return advLessonDone();
+  const c=L.concepts[i],st=advGet(ADV.nbId).ch[ADV.ci]||{},passed=(st.passed||{})[i]||0;
+  const top=`<div class="adv-top"><button class="alt" onclick="advLeave()">← Map</button><div class="adv-dots">${L.concepts.map((x,k)=>`<i class="${(st.passed||{})[k]>=Math.max(1,(x.checks||[]).length)?"done":k===i?"on":""}" title="${esc(x.name)}" data-d="${k}"></i>`).join("")}</div><span class="mu">${i+1}/${n}</span></div>`;
+  if(!c.ready){
+    ADV.ui.innerHTML=`<div class="adv-lesson">${top}<div class="adv-scene"><canvas width="220" height="240" data-sage="1" class="adv-wizard"></canvas><div class="adv-speech"><div class="adv-name">Sage</div><h2>${mf(c.name)}</h2><p id="adv-wait">🧙 <i>One moment, I'm preparing this lesson…</i></p></div></div></div>`;
+    advFaces();const at=ADV;
+    advEnsure(ADV.nbId,ADV.ci,i).then(()=>{if(ADV===at&&ADV.mode==="lesson"&&ADV.at===i)advLessonUI()}).catch(e=>{const w=$("#adv-wait");if(ADV!==at||!w)return;w.innerHTML=`⚠️ ${esc(e.message.slice(0,140))}<br><button class="gold" id="adv-retry">Try again</button> <button class="alt" id="adv-plain">Use my notes instead</button>`;
+      $("#adv-retry").onclick=advLessonUI;$("#adv-plain").onclick=()=>{const nb=NBS().find(d=>d.id===ADV.nbId),off=advOfflineLesson(nb,advChapters(nb)[ADV.ci]);advPut(ADV.nbId,a=>{const x=a.ch[ADV.ci];x.content={...x.content,lesson:off,practice:null,boss:null};x.passed={};x.lessonAt=0});ADV.at=0;advLessonUI()}});
+    return
+  }
+  const prefetch=L.concepts.findIndex((x,k)=>k>i&&!x.ready);if(prefetch>=0)advEnsure(ADV.nbId,ADV.ci,prefetch).catch(()=>{});
+  advPut(ADV.nbId,a=>{advConcept(a,ADV.ci,c.name).intro=Date.now()});
+  ADV.ui.innerHTML=`<div class="adv-lesson">${top}<div class="adv-scene"><canvas width="220" height="240" data-sage="1" class="adv-wizard"></canvas>
+   <div class="adv-speech">${i===0&&L.welcome?`<p class="adv-welcome">${md(L.welcome)}</p>`:""}<div class="adv-name">Sage · ${esc(L.title)}</div><h2>${mf(c.name)}</h2>
+     ${c.needs&&c.needs.length?`<div class="mu">Builds on: ${c.needs.map(n=>esc((L.concepts.find(x=>ckey(x.name)===n)||{}).name||n)).join(", ")}</div>`:""}
+     ${c.explain.map(p=>`<div class="adv-p">${md(p)}</div>`).join("")}
+     ${advVisual(c.visual)}
+     ${c.steps.length?`<div class="adv-note"><b>🪜 ${mf(c.stepsTitle||"Worked example")}</b><ol id="adv-steps"></ol><button class="alt sm" id="adv-step">Show step 1</button></div>`:""}
+     <div id="adv-lab"></div>
+     ${c.examples&&c.examples.length?`<div class="adv-note"><b>📝 Examples</b>${c.examples.map(e=>`<p><i>“${mf(e.text)}”</i><br><span class="mu">${mf(e.note)}</span></p>`).join("")}</div>`:""}
+     ${c.analogy?`<div class="adv-note">🔮 <b>Picture it like this:</b> ${md(c.analogy)}</div>`:""}
+     ${c.belief?`<div class="adv-note warn">⚠️ <b>Common mistake:</b> “${mf(c.belief)}”<br>${md(c.truth)}</div>`:""}
+     ${c.beyond?`<div class="adv-note beyond">✨ <b>Beyond your notes</b> (won't be tested): ${md(c.beyond)}</div>`:""}
+     <div class="adv-askbox"><div class="adv-ask"><input type="text" id="adv-q" placeholder="Ask Sage anything about this…" autocomplete="off"><button class="alt" id="adv-askb">Ask</button></div>
+     <button class="alt sm" id="adv-simpler">Explain it another way</button><div id="adv-reply"></div></div>
+     <div id="adv-check"></div></div></div></div>`;
+  advFaces();advLab($("#adv-lab"),c.lab);
+  let shown=0;const sb=$("#adv-step");if(sb)sb.onclick=()=>{$("#adv-steps").insertAdjacentHTML("beforeend",`<li>${mf(c.steps[shown++])}</li>`);if(shown>=c.steps.length)sb.remove();else sb.textContent="Show step "+(shown+1)};
+  const ctx=`the lesson on “${c.name}”. What you just taught: ${c.explain.join(" ").slice(0,900)}`;
+  $("#adv-askb").onclick=()=>advAsk($("#adv-q").value,ctx);
+  $("#adv-q").onkeydown=e=>{if(e.key==="Enter")advAsk(e.target.value,ctx)};
+  $("#adv-simpler").onclick=()=>advAsk("I didn't get that. Explain “"+c.name+"” a completely different way, with a new everyday example.",ctx,c.analogy||c.truth||"Try reading the first paragraph again, then work through the example one step at a time.");
+  ADV.ui.querySelectorAll("[data-d]").forEach(d=>d.onclick=()=>{const k=+d.dataset.d;if(k<i||d.classList.contains("done")){ADV.at=k;advLessonUI()}});
+  advCheckpoint(c,i,passed)
+}
+function advPass(i,n){advPut(ADV.nbId,a=>{const x=a.ch[ADV.ci];x.passed=x.passed||{};x.passed[i]=n})}
+/* the gate between ideas: you move on only by answering, and a miss brings a NEW question, so options can't be clicked through */
+function advCheckpoint(c,i,passed){
+  const box=$("#adv-check");if(!box)return;const L=advContentNow().lesson,n=L.concepts.length,total=(c.checks||[]).length;
+  const nextBtn=label=>{const b=document.createElement("button");b.className="gold";b.dataset.next="1";b.textContent=label||(i+1<n?"Next idea ▶":"Finish the lesson ▶");
+    b.onclick=()=>{ADV.at=i+1;advPut(ADV.nbId,a=>a.ch[ADV.ci].lessonAt=ADV.at);advLessonUI();ADV.ui.querySelector(".adv-lesson")?.scrollTo(0,0)};return b};
+  if(!total){box.innerHTML=`<div class="adv-note check"><b>🧪 Say it back</b><p>No question could be made for this one. In a sentence, explain “${mf(c.name)}” to Sage.</p><div class="adv-ask"><input type="text" id="adv-say" autocomplete="off"><button class="gold" id="adv-sayb">Tell Sage</button></div></div>`;
+    $("#adv-sayb").onclick=()=>{const v=$("#adv-say").value.trim();if(v.split(/\s+/).length<4)return toast("Give a full sentence");advPass(i,1);box.appendChild(nextBtn())};return}
+  if(passed>=total){advPut(ADV.nbId,a=>{advConcept(a,ADV.ci,c.name).checked=true});box.innerHTML=`<div class="adv-ok">✓ You've shown you understand this one.</div>`;box.appendChild(nextBtn());return}
+  const q=c.checks[passed];
+  box.innerHTML=`<div class="adv-note check"><b>🧪 Check ${passed+1} of ${total}</b><div class="adv-host"></div><div class="row" style="justify-content:flex-end"><button class="alt sm adv-flag2">This question seems wrong</button></div></div>`;
+  const host=box.querySelector(".adv-host");
+  box.querySelector(".adv-flag2").onclick=()=>{advReport(q);const x=advContentNow().lesson.concepts[i];advPutConcept(i,y=>y.checks=y.checks.filter(z=>qKey(z)!==qKey(q)));toast("Removed — it won't count for or against you");advCheckpoint({...x,checks:x.checks.filter(z=>qKey(z)!==qKey(q))},i,passed)};
+  advAskQ(host,q,{lock:true,
+    onRight:()=>{advRecord(q,true,"lesson");advPass(i,passed+1);const b=document.createElement("button");b.className="gold";b.dataset.next="1";b.textContent=passed+1<total?"Next check ▶":"Continue ▶";b.onclick=()=>advCheckpoint(advContentNow().lesson.concepts[i],i,passed+1);host.appendChild(b)},
+    onWrong:(qq,given)=>{advRecord(q,false,"lesson");advReteach(host,i,passed,q,given)}})
+}
+function advPutConcept(i,fn){advPut(ADV.nbId,a=>{const x=a.ch[ADV.ci].content.lesson.concepts[i];if(x)fn(x)})}
+/* a wrong check answer: Sage names the misunderstanding, teaches it differently and sets a fresh question */
+async function advReteach(host,i,n,q,given){
+  const c=advContentNow().lesson.concepts[i],why=(q.wrong&&q.wrong[given])||c.truth||q.explain||"";
+  const box=document.createElement("div");box.className="adv-re";box.innerHTML=`<div class="adv-note"><b>What went wrong</b><br>${mf(why||"Compare your choice with the explanation above.")}<br><span class="mu">The answer was: ${mf(q.answer)}</span></div><div class="adv-more mu">🧙 <i>Let me put it another way…</i></div>`;host.appendChild(box);
+  let fresh=null,again="";
+  const L=advContentNow().lesson;
+  if(L.ai&&(await advAI()))try{
+    const nb=NBS().find(d=>d.id===ADV.nbId);
+    const o=await advJSON(nb,`The student got a check question wrong. Teach the idea again in a DIFFERENT way, then set one NEW question on the same idea (not a rewording). JSON shape: {"explain":"3-5 sentences naming the likely misunderstanding and re-teaching with a fresh example, kindly","question":{"type":"mcq|tf|fill","q":"","options":[],"answer":"","why_wrong":{},"explain":"","hint":"","kind":"concept|application"}}`,
+      `CONCEPT: ${c.name}\nFIRST EXPLANATION: ${c.explain.join(" ").slice(0,1200)}\nQUESTION: ${q.q}\nTHE STUDENT CHOSE: ${given}\nCORRECT: ${q.answer}`,2200);
+    again=aStr(o.explain,900);const f=advQ({...(o.question||{}),concept:c.name},true);if(f&&f.type!=="order"&&qKey(f)!==qKey(q))fresh=f
+  }catch(e){aiLog("Adventure re-teach failed: "+e.message)}
+  if(!fresh){const nb=NBS().find(d=>d.id===ADV.nbId),pool=shuffle((nb.cards||[]).filter(k=>(c.cards||[]).includes(k.q)&&k.q!==q.q));
+    fresh=pool.length?advCardQ(nb,pool[0]):q.card?advCardQ(nb,(nb.cards||[]).find(k=>k.q===q.card)||{q:q.q,a:q.answer},q.type!=="fill"):{...q,options:q.options&&q.type==="mcq"?shuffle(q.options):q.options};
+    fresh={...fresh,concept:c.name}}
+  advPutConcept(i,x=>x.checks[n]=fresh);
+  if(!box.isConnected)return;
+  box.querySelector(".adv-more").outerHTML=again?`<div class="adv-note">🧙 ${md(again)}</div>`:`<div class="adv-note">🧙 ${md(c.analogy?"Think of it like this: "+c.analogy:"Read the explanation above once more, slowly.")}</div>`;
+  const b=document.createElement("button");b.className="gold";b.dataset.next="1";b.textContent="Try a fresh question ▶";b.onclick=()=>advCheckpoint(advContentNow().lesson.concepts[i],i,n);box.appendChild(b)
+}
+/* questions to Sage go through the SAME Sage as the chat tab (same prompt, same notebook context, same history) */
+async function advSage(text,context){
+  const was=T.nb;T.nb=ADV.nbId;const sys=sageSystem()+`\n\nRight now you are their wizard mentor inside the Notebook Adventure, during ${context}\nThey are in ${yearLbl(gradeOf(ADV.nb))}. Answer in under 150 words and teach, don't just state.`;T.nb=was;
+  const id=ADV.nbId,hist=(chats()[id]||[]).concat({role:"user",content:text});
+  const reply=await llm(hist.slice(-12),{system:sys,max:1600});
+  if(!String(reply||"").trim())throw new Error("Sage didn't answer — try again");
+  const a=chats();a[id]=hist.concat({role:"assistant",content:reply}).slice(-40);try{localStorage.setItem(CHATK,JSON.stringify(a))}catch(e){}
+  return reply
+}
+async function advAsk(text,context,offline){
+  text=String(text||"").trim();const el=$("#adv-reply");if(!text||!el)return;
+  if(!(await advAI())){el.innerHTML=`<div class="adv-note">🧙 ${offline?md(offline):"My crystal ball is dark without AI keys (add them in the Sage tab). Re-read the steps above — or try the check and I'll show you why."}</div>`;return}
+  el.innerHTML='<div class="adv-note">🧙 <i>thinking…</i></div>';
+  let reply;try{reply=await advSage(text,context)}catch(e){reply="⚠️ "+e.message}
+  if($("#adv-reply")===el){el.innerHTML=`<div class="adv-note">🧙 ${md(reply)}</div>`;const i=$("#adv-q");if(i)i.value=""}
+}
+/* ask Sage from anywhere: the game waits while you talk */
+function advAskBox(){
+  if(!ADV||ADV.ui.querySelector("[data-ask]"))return;const was=ADV.frozen;
+  const L=ADV.content.lesson,el=advModal(`<div class="adv-name">Ask Sage</div><p class="mu">The game is paused. ${ADV.mode==="arena"&&ADV.A&&ADV.A.orb?"(He won't hand you the answer to the spell in the air.)":""}</p><div class="adv-ask"><input type="text" id="adv-q" placeholder="What would you like to understand?" autocomplete="off"><button class="gold" id="adv-askb">Ask</button></div><div id="adv-reply"></div><button class="alt" data-next="1">Back to the game</button>`);
+  el.dataset.ask="1";
+  const orb=ADV.A&&ADV.A.orb,ctx=`an adventure on: ${L.concepts.map(c=>c.name).join(", ")}.${orb?` They are being asked "${orb.q.q}" right now — help them reason but NEVER reveal or confirm the answer.`:""}`;
+  el.querySelector("#adv-askb").onclick=()=>advAsk($("#adv-q").value,ctx);
+  el.querySelector("#adv-q").onkeydown=e=>{if(e.key==="Enter")advAsk(e.target.value,ctx)};
+  el.querySelector("[data-next]").onclick=()=>{el.remove();ADV.frozen=was};
+  if(!matchMedia("(pointer:coarse)").matches)setTimeout(()=>el.querySelector("#adv-q").focus(),60)
+}
+function advLessonDone(){
+  advPut(ADV.nbId,a=>a.ch[ADV.ci].phase="explore");
+  advPrepare(ADV.nbId,ADV.ci).catch(e=>aiLog("Adventure questions: "+e.message));     // written while the student explores
+  ADV.ui.innerHTML=`<div class="adv-lesson"><div class="adv-scene"><canvas width="220" height="240" data-sage="1" class="adv-wizard"></canvas><div class="adv-speech" data-modal="1"><div class="adv-name">Sage</div><h2>Lesson complete</h2><p>Now walk the grounds. Sleeping <b>question crystals</b> wake as you come near — solve <b>${advGet(ADV.nbId).need}</b> of them to open the arena gate. Chests and berry bushes hold useful things.</p><p class="mu">Move with WASD or the arrow keys. Press E or Space beside something to use it. On a phone, drag the stick.</p><button class="gold" data-next="1">Step into the world ▶</button> <button class="alt" id="adv-again">Hear the lesson again</button></div></div></div>`;
+  advFaces();
+  ADV.ui.querySelector("[data-next]").onclick=()=>advExplore();
+  $("#adv-again").onclick=()=>{ADV.at=0;advPut(ADV.nbId,a=>{a.ch[ADV.ci].lessonAt=0;a.ch[ADV.ci].phase="lesson"});advLessonUI()}
+}
+
+/* ================= one question widget for checks, stations and combat ================= */
+/* written answers are marked against the key points, and the student is told what was missing */
+async function advGradeOpen(q,answer){
+  const r=await llm([{role:"user",content:JSON.stringify({question:q.q,key_points:q.answer,student_answer:answer})}],{system:`You mark one written answer from a school student. It is correct if it shows the key reasoning in any wording; spelling and style do not matter. It is wrong if a central idea is missing or mistaken, or if it only repeats the question. Reply ONLY with JSON: {"correct":true|false,"good":"what they got right, one short sentence","missing":"what is missing or wrong, one short sentence, empty if nothing"}`,max:900});
+  const o=parseObj(r);return o&&typeof o.correct==="boolean"?o:null
+}
+function advAskQ(host,q,{onRight,onWrong,onAnswer,lock=false}={}){
+  const wrap=document.createElement("div");wrap.className="adv-qw";host.appendChild(wrap);
+  let done=false,busyNow=false,feedback="";
+  const finish=(ok,given)=>{
+    if(done)return;
+    const fb=wrap.querySelector(".adv-fb"),shut=()=>wrap.querySelectorAll("button,input,textarea").forEach(x=>x.disabled=true);
+    if(onAnswer){done=true;shut();onAnswer(ok,given,wrap,feedback);return}
+    if(ok){done=true;shut();fb.innerHTML=`<div class="adv-ok">✓ Correct${feedback?" — "+mf(feedback):q.explain?" — "+mf(q.explain):""}</div>`;SFX.ok();onRight&&onRight()}
+    else{SFX.bad();const why=q.wrong&&q.wrong[given];fb.innerHTML=`<div class="adv-bad">✗ Not yet. ${feedback?mf(feedback):why?mf(why):lock?"":q.hint?"Hint: "+mf(q.hint):"Think it through and try again."}</div>`;if(lock){done=true;shut()}onWrong&&onWrong(q,given)}
+  };
+  const head=`<div class="adv-qt">${mf(q.q)}</div>`;
+  if(q.type==="mcq"||q.type==="tf"){
+    const opts=q.type==="tf"?q.options:shuffle(q.options);
+    wrap.innerHTML=head+`<div class="adv-opts">${opts.map((o,i)=>`<button class="adv-opt" data-opt="${i}"><i>${i+1}</i> <span>${mf(o)}</span></button>`).join("")}</div><div class="adv-fb"></div>`;
+    wrap.querySelectorAll(".adv-opt").forEach((b,i)=>{b._right=opts[i]===q.answer});
+    wrap.querySelectorAll(".adv-opt").forEach((b,i)=>b.onclick=()=>{if(done)return;const o=opts[i],ok=o===q.answer;b.classList.add(ok?"good":"bad");if(!ok&&!lock&&!onAnswer)b.disabled=true;finish(ok,o)});
+  }else if(q.type==="order"){
+    const pool=shuffle(q.steps);if(pool.join()===q.steps.join())pool.push(pool.shift());const picked=[];
+    wrap.innerHTML=head+`<div class="mu">Tap the steps in the right order.</div><ol class="adv-picked"></ol><div class="adv-opts"></div><div class="row" style="justify-content:flex-start"><button class="alt sm adv-reset">Start over</button></div><div class="adv-fb"></div>`;
+    const draw=()=>{wrap.querySelector(".adv-picked").innerHTML=picked.map(s=>`<li>${mf(s)}</li>`).join("");const o=wrap.querySelector(".adv-opts");o.innerHTML=pool.filter(s=>!picked.includes(s)).map((s,i)=>`<button class="adv-opt" data-opt="${i}"><i>${i+1}</i> <span>${mf(s)}</span></button>`).join("");
+      const left=pool.filter(s=>!picked.includes(s));o.querySelectorAll(".adv-opt").forEach((b,i)=>b.onclick=()=>{if(done)return;picked.push(left[i]);draw();if(picked.length===q.steps.length){const ok=picked.join()===q.steps.join();finish(ok,picked.join(" → "));if(!ok&&!done){picked.length=0;setTimeout(draw,700)}}})};
+    wrap.querySelector(".adv-reset").onclick=()=>{if(!done){picked.length=0;draw()}};draw()
+  }else{
+    wrap.innerHTML=head+`<div class="adv-ask">${q.type==="open"?'<textarea rows="3" placeholder="Explain in one to three sentences…"></textarea>':'<input type="text" autocomplete="off" placeholder="Type your answer…">'}<button class="gold">Strike</button></div><div class="adv-fb"></div>`;
+    const inp=wrap.querySelector("input,textarea"),btn=wrap.querySelector(".adv-ask button");
+    const submit=async()=>{
+      const v=inp.value.trim();if(!v||done||busyNow)return;
+      let ok=q.type==="fill"?judgeLocal(v,q.answer).ok:false,judged=ok;
+      if(!ok&&v.length>1){busyNow=true;btn.textContent="🧙 Checking…";ADV&&(ADV.judging=true);
+        if(await advAI())try{
+          if(q.type==="open"){const r=await advGradeOpen(q,v);if(r){ok=r.correct;judged=true;feedback=[r.good,r.missing&&"Missing: "+r.missing].filter(Boolean).join(" ")}}
+          else{const r=await aiJudge(q.q,q.answer,v,{note:q.explain,topic:q.concept});if(r!==null){ok=r;judged=true}}
+        }catch(e){aiLog("Adventure marking failed: "+e.message)}
+        ADV&&(ADV.judging=false);busyNow=false;btn.textContent="Strike"}
+      if(!wrap.isConnected||done)return;
+      if(!judged){                                   // nobody to mark it: compare with the model answer yourself
+        const fb=wrap.querySelector(".adv-fb");fb.innerHTML=`<div class="adv-note">Model answer: ${md(q.answer)}<br><b>Did yours cover it?</b><div class="row" style="justify-content:flex-start"><button class="gold sm">Yes</button><button class="alt sm">No</button></div></div>`;
+        const[y,n]=fb.querySelectorAll("button");y.onclick=()=>finish(true,v);n.onclick=()=>finish(false,v);return}
+      finish(ok,v)
+    };
+    btn.onclick=submit;inp.onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();submit()}};
+    if(!matchMedia("(pointer:coarse)").matches)setTimeout(()=>inp.focus({preventScroll:true}),60)
+  }
+  return wrap
+}
+/* every answer is logged against its concept; only the FIRST try at a question counts towards XP */
+function advRecord(q,ok,phase){
+  const k=qKey(q),run=ADV.run;
+  if(!(k in run.first)){run.first[k]=ok;S.st.answered++;if(ok){S.st.correct++;S.daily.right++;questProg("ans",1)}touchStreak()}
+  const names=q.concepts&&q.concepts.length?q.concepts:[q.concept];
+  advPut(ADV.nbId,a=>{for(const n of names){const c=advConcept(a,ADV.ci,n);c.h.push({qk:k,ok:!!ok,type:q.type,kind:q.kind||"concept",ph:phase,t:Date.now()});c.h=c.h.slice(-14)}const x=a.ch[ADV.ci];if(x)x.run=run});
+  if(q.card){const key=ADV.nbId+"::"+q.card;if(!(k in ADV.undo))ADV.undo[k]={key,box:S.box[key],miss:S.miss[key]};S.box[key]=ok?Math.min(5,(S.box[key]||0)+1):0;srs(key);if(!ok)S.miss[key]=(S.miss[key]||0)+1}
+  else if(!ok&&(q.type==="mcq"||q.type==="fill")&&q.answer.length<=140)ADV.missed.set(q.q,q);
+  save()
+}
+/* a reported question leaves no trace: not in mastery, XP, reviews or the chapter's question bank */
+function advReport(q){
+  const k=qKey(q),run=ADV.run;
+  if(k in run.first){S.st.answered=Math.max(0,S.st.answered-1);if(run.first[k])S.st.correct=Math.max(0,S.st.correct-1);delete run.first[k]}
+  const u=ADV.undo[k];if(u){if(u.box===undefined)delete S.box[u.key];else S.box[u.key]=u.box;if(u.miss===undefined)delete S.miss[u.key];else S.miss[u.key]=u.miss;delete ADV.undo[k]}
+  ADV.missed.delete(q.q);
+  advPut(ADV.nbId,a=>{for(const c of Object.values(a.k||{}))c.h=(c.h||[]).filter(x=>x.qk!==k);a.bad=[...new Set([...(a.bad||[]),k])].slice(-200);
+    const x=a.ch[ADV.ci];if(x){x.run=run;if(x.content)for(const l of["practice","boss"])if(x.content[l])x.content[l]=x.content[l].filter(y=>qKey(y)!==k)}});
+  if(ADV.content)for(const l of["practice","boss"])if(ADV.content[l])ADV.content[l]=ADV.content[l].filter(y=>qKey(y)!==k);
+  save();aiLog("Adventure question reported: "+q.q.slice(0,100))
+}
+/* questions you got wrong become notebook cards, so they come back in battles and reviews */
+function advFlushMissed(){
+  if(!ADV||!ADV.missed.size)return;const all=NBS(),nb=all.find(d=>d.id===ADV.nbId);if(!nb){ADV.missed.clear();return}
+  const have=new Set((nb.cards||[]).map(c=>c.q));nb.manual=nb.manual||[];const added=[];
+  for(const q of ADV.missed.values()){const c={q:q.q,a:q.answer,topic:q.concept,note:q.explain};if(have.has(c.q)||incompleteQ(c))continue;nb.manual.push(c);added.push(c)}
+  ADV.missed.clear();if(!added.length)return;rebuild(nb);saveNBS(all);
+  for(const c of added)S.miss[nb.id+"::"+c.q]=1;save()
+}
+addEventListener("beforeunload",()=>advFlushMissed());
+
+/* ================= the explorable world ================= */
+const TS=44,MW=34,MH=22;
+function worldBuild(){
+  let seed=0;for(const ch of ADV.nbId+ADV.ci)seed=(seed*31+ch.charCodeAt(0))|0;const r=rng(seed);
+  const g=Array.from({length:MH},(_,y)=>Array.from({length:MW},(_,x)=>x===0||y===0||x===MW-1||y===MH-1?"#":"."));
+  const gateY=MH>>1,wallX=MW-6;for(let y=1;y<MH-1;y++)g[y][wallX]=Math.abs(y-gateY)<=1?"G":"#";
+  for(let x=1;x<wallX;x++)g[gateY][x]=",";
+  // four lands, each with its own look: grove (north-west), flower meadow (south-west), lake shore (north-east), old ruins (south-east)
+  const land=(x,y)=>x<wallX/2?(y<gateY?0:1):(y<gateY?2:3);
+  const free=(x,y)=>g[y]&&g[y][x]==="."&&!(x<6&&Math.abs(y-gateY)<3);
+  const spot=(q,pad=1)=>{for(let i=0;i<700;i++){const x=2+(r()*(wallX-4)|0),y=2+(r()*(MH-4)|0);if(q!=null&&land(x,y)!==q&&i<500)continue;let ok=free(x,y);for(let dy=-pad;dy<=pad&&ok;dy++)for(let dx=-pad;dx<=pad;dx++){const c=g[y+dy]&&g[y+dy][x+dx];if(c&&"SCNMBH".includes(c))ok=false}if(ok)return[x,y]}return null};
+  const items=[];
+  const put=(ch,n,extra,pad)=>{for(let i=0;i<n;i++){const p=spot(i%4,pad);if(!p)continue;g[p[1]][p[0]]=ch;items.push({ch,x:p[0],y:p[1],...(extra?extra(i):{})})}};
+  const need=advGet(ADV.nbId).need;
+  put("S",need+2,i=>({q:i,done:ADV.solved.includes(i),seen:ADV.solved.includes(i),wake:ADV.solved.includes(i)?1:0}),2);
+  put("C",4,i=>({power:["potion","shield","power","time","hint"][(r()*5)|0],open:false}));
+  const facts=ADV.content.lesson.concepts;
+  put("N",Math.min(4,facts.length),i=>({concept:facts[i]}));
+  put("B",4,()=>({shaken:false}));
+  items.push({ch:"M",x:4,y:gateY-2});g[gateY-2][4]="M";
+  items.push({ch:"H",x:5,y:gateY+2});g[gateY+2][5]="H";          // campfire: a safe place to rest
+  // trails lead from the main road to everything that matters
+  for(const it of items){if(!"SCNB".includes(it.ch))continue;let y=it.y;const dir=y<gateY?1:-1;y+=dir;let x=it.x;while(y!==gateY){if(g[y][x]===".")g[y][x]=",";if(r()<.25&&x>2&&x<wallX-2){const nx=x+(r()<.5?-1:1);if(g[y][nx]==="."){x=nx;g[y][x]=","}}y+=dir}}
+  const ok=(x,y)=>free(x,y);
+  // lake
+  for(let i=0;i<4;i++){const cx=(wallX>>1)+3+(r()*8|0),cy=2+(r()*4|0);for(let dy=0;dy<3;dy++)for(let dx=0;dx<4;dx++)if(ok(cx+dx,cy+dy)&&!(dx%3===0&&dy!==1))g[cy+dy][cx+dx]="~"}
+  // trees thick in the grove, flowers in the meadow, pillars and rubble in the ruins
+  for(let i=0;i<170;i++){const x=1+(r()*(wallX-1)|0),y=1+(r()*(MH-2)|0);if(!ok(x,y))continue;const q=land(x,y),k=r();
+    g[y][x]=q===0?(k<.75?"T":"F"):q===1?(k<.2?"T":k<.85?"F":"R"):q===2?(k<.35?"T":k<.7?"R":"F"):(k<.45?"P":k<.8?"R":"T")}
+  // nothing important may ever be walled in
+  const start=[3,gateY],reach=()=>{const seen=new Set([start.join()]),q=[start];while(q.length){const[x,y]=q.shift();for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const a=x+dx,b=y+dy,k=a+","+b;if(seen.has(k)||!g[b]||g[b][a]===undefined)continue;seen.add(k);if(".,F".includes(g[b][a]))q.push([a,b])}}return seen};
+  for(const it of items){let n=0;while(!reach().has(it.x+","+it.y)&&n++<4){let x=it.x,y=it.y;while(y!==gateY){y+=y<gateY?1:-1;if("TRP~".includes(g[y][x]))g[y][x]="."}while(x!==3){x+=x<3?1:-1;if("TRP~".includes(g[y][x]))g[y][x]="."}}}
+  const flies=Array.from({length:16},()=>({x:r()*wallX*TS,y:r()*MH*TS,p:r()*9,c:["#ffe066","#b9a3ff","#7fe8ff","#ff9ec4"][(r()*4)|0]}));
+  return{g,items,gateY,wallX,land,flies,px:3*TS+TS/2,py:gateY*TS+TS/2,vx:0,vy:0,dir:"down",face:1,walk:0,open:0,tap:null,cine:0,dust:0,burst:false}
+}
+function advExplore(){
+  ADV.mode="explore";ADV.frozen=false;ADV.ui.innerHTML="";ADV.keys.clear();ADV.stick=null;
+  advPut(ADV.nbId,a=>a.ch[ADV.ci].phase="explore");
+  ADV.world=ADV.world||worldBuild();
+  const W=ADV.world;W.open=ADV.solved.length>=advGet(ADV.nbId).need?1:0;W.burst=W.open>=1;ADV.cam=null;
+  worldHud();
+  const pad=document.createElement("div");pad.className="adv-pad";
+  pad.innerHTML=`<div class="adv-stick" aria-label="Movement stick"><i></i></div><button class="adv-use">USE</button>`;
+  ADV.ui.appendChild(pad);
+  const stick=pad.querySelector(".adv-stick"),knob=stick.firstChild;
+  const move=e=>{const b=stick.getBoundingClientRect(),R=b.width/2;let x=e.clientX-b.left-R,y=e.clientY-b.top-R;const L=Math.hypot(x,y),k=L>R*.8?R*.8/L:1;x*=k;y*=k;knob.style.transform=`translate(${x}px,${y}px)`;const d=Math.hypot(x,y)/(R*.8);ADV.stick=d<.2?null:{x:x/(R*.8),y:y/(R*.8)}};
+  const end=()=>{if(!ADV)return;ADV.stick=null;knob.style.transform="";stick.onpointermove=null};
+  stick.onpointerdown=e=>{e.preventDefault();try{stick.setPointerCapture(e.pointerId)}catch(x){}move(e);stick.onpointermove=move};stick.onpointerup=end;stick.onpointercancel=end;
+  pad.querySelector(".adv-use").onclick=worldUse;
+  ADV.cv.onpointerdown=e=>{if(ADV.mode==="explore"&&!ADV.frozen){const c=ADV.cam||{x:0,y:0};W.tap={x:e.clientX+c.x,y:e.clientY+c.y}}else if(ADV.mode==="arena")arenaTap(e)}
+}
+function worldHud(){
+  const need=advGet(ADV.nbId).need,got=Math.min(need,ADV.solved.length);
+  ADV.hud.innerHTML=`<div class="adv-bar"><button class="alt" id="adv-menu" title="Pause (Esc)">☰</button><span class="adv-pill">🔷 ${got}/${need}</span><span class="adv-pill">${got>=need?"🚪 The gate is open — head east!":"Wake and solve the crystals"}</span><span class="adv-pill">🧪${ADV.inv.potion} 🛡️${ADV.inv.shield} ⚡${ADV.inv.power} 💡${ADV.inv.hint} ⏳${ADV.inv.time}</span><button class="alt" id="adv-sage">🧙 Ask</button></div><div id="adv-hint" class="adv-hint"></div>`;
+  $("#adv-menu").onclick=advPause;$("#adv-sage").onclick=advAskBox
+}
+const SOLID="#GTRP~SCNMBH";
+function solidAt(x,y){const W=ADV.world,c=(W.g[y/TS|0]||[])[x/TS|0];if(c==="G")return W.open<1;return c===undefined||SOLID.includes(c)}
+const center=it=>[it.x*TS+TS/2,it.y*TS+TS/2];
+const useLabel=it=>!it?"":it.ch==="S"?(it.done?"Solved":"Touch crystal"):it.ch==="C"?(it.open?"Empty":"Open chest"):it.ch==="N"?"Read stone":it.ch==="M"?"Talk to Sage":it.ch==="B"?(it.shaken?"Picked clean":"Search bush"):"Rest by the fire";
+function worldStep(dt){
+  const W=ADV.world;if(!W)return;
+  if(W.cine>0){W.cine-=dt;if(W.cine<1.9&&W.open<1){W.open=Math.min(1,(W.open||0)+dt*.75);ADV.shake=Math.max(ADV.shake,.35);const gx=W.wallX*TS+TS/2,gy=(W.gateY-1+Math.random()*3)*TS;if(Math.random()<.6)spark(gx,gy,"#c9a86a",2);
+      if(W.open>=1&&!W.burst){W.burst=true;for(let i=-1;i<=1;i++)spark(gx,(W.gateY+i)*TS+TS/2,"#ffd75e",30);tone(520,.6,"triangle",.09,500);ADV.shake=1.2}}
+    if(W.cine<=0){W.cine=0;ADV.frozen=false}return}
+  // crystals wake when you get close: that is how you discover them
+  for(const it of W.items){if(it.ch!=="S")continue;const[cx,cy]=center(it),d=Math.hypot(cx-W.px,cy-W.py);
+    if(!it.seen&&d<TS*3.6){it.seen=true;spark(cx,cy-16,"#7fe8ff",22);floatTxt(cx,cy-34,"A crystal wakes!","#7fe8ff");tone(660,.35,"sine",.07,660)}
+    if(it.seen&&it.wake<1)it.wake=Math.min(1,it.wake+dt*2)}
+  if(ADV.frozen)return;
+  const K=ADV.keys;let dx=(K.has("d")||K.has("arrowright")?1:0)-(K.has("a")||K.has("arrowleft")?1:0),dy=(K.has("s")||K.has("arrowdown")?1:0)-(K.has("w")||K.has("arrowup")?1:0);
+  if(ADV.stick){dx=ADV.stick.x;dy=ADV.stick.y}
+  if(dx||dy)W.tap=null;else if(W.tap){const ax=W.tap.x-W.px,ay=W.tap.y-W.py;if(Math.hypot(ax,ay)<10)W.tap=null;else{const L=Math.hypot(ax,ay);dx=ax/L;dy=ay/L}}
+  const L=Math.hypot(dx,dy);if(L>1){dx/=L;dy/=L}
+  // ease in and out, so the hero has weight but still stops where you mean to
+  const k=1-Math.exp(-dt*(dx||dy?16:22));W.vx+=(dx*200-W.vx)*k;W.vy+=(dy*200-W.vy)*k;
+  if(Math.abs(W.vx)<3)W.vx=0;if(Math.abs(W.vy)<3)W.vy=0;
+  const R=11,free=(x,y)=>!solidAt(x-R,y-4)&&!solidAt(x+R,y-4)&&!solidAt(x-R,y+12)&&!solidAt(x+R,y+12);
+  const sx=W.vx*dt,sy=W.vy*dt;let moved=0;
+  if(sx){if(free(W.px+sx,W.py)){W.px+=sx;moved+=Math.abs(sx)}else{for(const n of[2,-2])if(!sy&&free(W.px+sx,W.py+n*5)){W.py+=n;break}W.vx=0}}   // slide round corners
+  if(sy){if(free(W.px,W.py+sy)){W.py+=sy;moved+=Math.abs(sy)}else{for(const n of[2,-2])if(!sx&&free(W.px+n*5,W.py+sy)){W.px+=n;break}W.vy=0}}
+  if(moved>.2){W.walk+=moved*.085;if(Math.abs(dx)>Math.abs(dy)*.8&&dx){W.dir="side";W.face=dx>0?1:-1}else if(dy)W.dir=dy<0?"up":"down";
+    W.dust-=dt;if(W.dust<=0){W.dust=.16;ADV.fx.push({type:"p",x:W.px-W.vx*.04,y:W.py+12,vx:(Math.random()-.5)*20,vy:-25,l:.45,c:"#cbb892",r:2.5})}}
+  else{W.walk=0;W.tap=null}
+  const near=worldNear(),h=$("#adv-hint");if(h){const msg=near?"E — "+useLabel(near).toLowerCase():"";if(h.textContent!==msg)h.textContent=msg}
+  const use=ADV.ui.querySelector(".adv-use");if(use){const t=near?useLabel(near):"USE";if(use.textContent!==t)use.textContent=t;use.classList.toggle("ready",!!near)}
+  if(W.open>=1&&W.px>(W.wallX+1)*TS){ADV.frozen=true;W.vx=W.vy=0;advArenaIntro()}
+}
+function worldNear(){const W=ADV.world;let best=null,d=TS*1.35;for(const it of W.items){const[cx,cy]=center(it),q=Math.hypot(cx-W.px,cy-W.py);if(q<d){d=q;best=it}}return best}
+function advModal(html){
+  const el=document.createElement("div");el.className="adv-dim";el.dataset.modal="1";el.innerHTML=`<div class="adv-box">${html}</div>`;
+  ADV.ui.appendChild(el);ADV.frozen=true;ADV.keys.clear();ADV.stick=null;if(ADV.world){ADV.world.tap=null;ADV.world.vx=ADV.world.vy=0}return el
+}
+function advClose(el){el.remove();if(ADV)ADV.frozen=false}
+function advGive(x,y,k,why){ADV.inv[k]++;SFX.coin();tone(880,.15,"triangle",.08,400);spark(x,y,"#ffd75e",22);floatTxt(x,y,(why||"+1 ")+POW[k].e+" "+POW[k].n,"#ffd75e");worldHud()}
+async function worldUse(){
+  if(ADV.mode!=="explore"||ADV.frozen)return;const it=worldNear();if(!it)return;const[cx,cy]=center(it);
+  if(it.ch==="C"){if(it.open)return;it.open=true;return advGive(cx,cy-20,it.power)}
+  if(it.ch==="B"){if(it.shaken)return;it.shaken=true;spark(cx,cy,"#6fd36a",18);tone(200,.15,"triangle",.06,200);
+    if(Math.random()<.6)advGive(cx,cy-20,["potion","hint","time"][Math.random()*3|0]);else floatTxt(cx,cy-20,"Just leaves","#cfe8c0");return}
+  if(it.ch==="H"){if(ADV.inv.potion<1){advGive(cx,cy-20,"potion","Rested  +1 ")}else floatTxt(cx,cy-20,"Warm and rested","#ffb347");spark(cx,cy-10,"#ffb347",16);return}
+  if(it.ch==="N"){const c=it.concept,el=advModal(`<div class="adv-name">Rune stone</div><h2>${mf(c.name)}</h2>${advVisual(c.visual)||`<div>${md(((c.steps||[]).length?c.steps.map(s=>"- "+s).join("\n"):(c.explain||c.facts||[]).join(" ")).slice(0,600))}</div>`}${c.belief?`<div class="adv-note warn">⚠️ Watch out: “${mf(c.belief)}” — ${md(c.truth)}</div>`:""}<button class="gold" data-next="1">Close</button>`);el.querySelector("[data-next]").onclick=()=>advClose(el);return}
+  if(it.ch==="M"){const el=advModal(`<div class="adv-name">Sage</div><p>${ADV.solved.length>=advGet(ADV.nbId).need?"The gate stands open. Steel yourself — the monsters ask questions too.":"The crystals test what I taught you. Want to hear any of it again?"}</p><div class="row" style="justify-content:flex-start;flex-wrap:wrap"><button class="gold" data-next="1">Carry on</button><button class="alt">Repeat the lesson</button><button class="alt">Ask a question</button></div>`);const[a,b,c]=el.querySelectorAll("button");a.onclick=()=>advClose(el);b.onclick=()=>{ADV.world=null;ADV.at=0;advPut(ADV.nbId,x=>x.ch[ADV.ci].lessonAt=0);advLessonUI()};c.onclick=()=>{advClose(el);advAskBox()};return}
+  if(it.done)return;
+  ADV.frozen=true;const at=ADV;
+  if(!((advContentNow().practice)||[]).length)busy("🔷 The crystals are still forming — Sage is writing and checking your questions…");
+  let c;try{c=await advPrepare(ADV.nbId,ADV.ci)}catch(e){busy();ADV&&(ADV.frozen=false);return toast("⚠️ "+e.message)}
+  busy();if(ADV!==at||ADV.mode!=="explore")return;
+  ADV.content=advContentNow();
+  // easier crystals first: the nth one you solve is a little harder than the one before
+  const want=ADV.solved.length<2?1:ADV.solved.length<4?2:3,used=new Set(Object.keys(ADV.run.first));
+  const q=(it.pick&&c.practice.find(x=>qKey(x)===it.pick))||c.practice.map((x,i)=>({x,s:(used.has(qKey(x))?10:0)+Math.abs((x.level||1)-want)+i/1000})).sort((a,b)=>a.s-b.s)[0].x;
+  it.pick=qKey(q);
+  const el=advModal(`<div class="adv-name">Question crystal · ${esc(q.concept)} <span class="adv-kind">${["","understand","apply","reason"][q.level||1]}</span></div><div class="adv-host"></div><div class="row" style="justify-content:space-between"><button class="alt sm adv-shut">Step back</button><button class="alt sm adv-flag2" title="Skips this question without penalty">This question seems wrong</button></div>`);
+  el.querySelector(".adv-shut").onclick=()=>advClose(el);
+  const solved=()=>{it.done=true;ADV.solved.push(it.q);advPut(ADV.nbId,a=>a.ch[ADV.ci].solved=ADV.solved.slice());spark(cx,cy-16,"#4fe39a",34);floatTxt(cx,cy-40,"Crystal solved!","#4fe39a");
+    const need=advGet(ADV.nbId).need;worldHud();if(ADV.solved.length===need&&!ADV.world.burst){ADV.world.cine=3.2;ADV.world.open=.001;el.dataset.gate="1"}};
+  const shut=()=>{advClose(el);if(el.dataset.gate){ADV.frozen=true;SFX.win();tone(70,1.6,"sawtooth",.09,60);toast("🚪 The arena gate is opening!")}};
+  el.querySelector(".adv-flag2").onclick=()=>{advReport(q);it.pick=null;advClose(el);toast("Question removed — nothing lost")};
+  advAskQ(el.querySelector(".adv-host"),q,{
+    onRight:()=>{advRecord(q,true,"explore");solved();el.querySelector(".adv-shut").onclick=shut;const b=document.createElement("button");b.className="gold";b.dataset.next="1";b.textContent="Continue ▶";b.onclick=shut;el.querySelector(".adv-host").appendChild(b)},
+    onWrong:(qq,given)=>{advRecord(q,false,"explore");advExplain(el.querySelector(".adv-host"),q,given)}})
+}
+/* explain a mistake: instantly from what we have, and Sage adds more on request */
+function advExplain(host,q,given){
+  let box=host.querySelector(".adv-exp");if(!box){box=document.createElement("div");box.className="adv-exp";host.appendChild(box)}
+  box.innerHTML=`<button class="alt sm">🧙 Sage, explain this to me</button>`;
+  box.firstChild.onclick=async()=>{
+    box.innerHTML='<div class="adv-note">🧙 <i>thinking…</i></div>';
+    const c=ADV.content.lesson.concepts.find(x=>x.name===q.concept),fallback=(c&&(c.truth||(c.explain||[])[0]))||q.explain||"Re-read this idea on a rune stone or ask me to repeat the lesson.";
+    if(!(await advAI()))return box.innerHTML=`<div class="adv-note">🧙 ${md(fallback)}</div>`;
+    try{const r=await llm([{role:"user",content:`Concept: ${q.concept}\nQuestion: ${q.q}\nThe student answered: ${given}\nCorrect answer (do NOT state it outright, they will retry): ${q.answer}\nIn 2-3 short sentences explain the idea they're missing and give one example.`}],{system:"You are Sage, a warm, concise wizard tutor. Plain text.",max:900});box.innerHTML=`<div class="adv-note">🧙 ${md(r||fallback)}</div>`}
+    catch(e){box.innerHTML=`<div class="adv-note">🧙 ${md(fallback)}</div>`}
+  }
+}
+
+/* ================= arena: waves, then the boss ================= */
+const POW={potion:{e:"🧪",n:"Healing potion",d:"+45 health",k:"Z"},shield:{e:"🛡️",n:"Ward",d:"Blocks the next 2 hits",k:"X"},power:{e:"⚡",n:"Power rune",d:"Double damage for 2 strikes",k:"C"},hint:{e:"💡",n:"Hint scroll",d:"Removes 2 wrong options and gives a hint",k:"V"},time:{e:"⏳",n:"Hourglass",d:"The spell slows: much more time",k:"B"}};
+const MK={
+  slime:{n:"Muddle Slime",col:"#5fd36a",shot:"blob"},bat:{n:"Forget-Bat",col:"#b98cff",shot:"rings"},golem:{n:"Misconception Golem",col:"#c9a86a",shot:"rock"},
+  wraith:{n:"Doubt Wraith",col:"#cfd6ff",shot:"wisp"},imp:{n:"Guesswork Imp",col:"#ff8a4a",shot:"fire"},eye:{n:"Staring Riddle",col:"#ff6fb0",shot:"beam"},
+  spider:{n:"Tangle Spider",col:"#9be0c0",shot:"web"},knight:{n:"Hollow Examiner",col:"#8fb4ff",shot:"blade"}};
+const WAVEKINDS=[["slime","bat","imp"],["golem","spider","wraith","bat"],["knight","eye","golem","imp"],["eye","knight","wraith","spider"]];
+const BOSSN=["The Exam Dragon","Archon of Confusion","The Syllabus Colossus","Warden of the Final Question"];
+function advArenaIntro(){
+  advPut(ADV.nbId,a=>a.ch[ADV.ci].phase="arena");
+  const sv=(advGet(ADV.nbId).ch[ADV.ci]||{}).arena;
+  const el=advModal(`<div class="adv-name">The arena gate</div><h2>Survive ${advGet(ADV.nbId).waves} waves, then the boss</h2><p>Monsters hurl their questions at you as <b>spells</b>. Answer before one lands to deflect it and strike. Click or tap a monster (or press Tab) to choose your target.</p><p class="mu">100 health · 3 lives · power-ups on Z X C V B · waves get harder: understand → apply → reason</p>
+   <div class="row" style="justify-content:flex-start;flex-wrap:wrap;gap:8px">${sv?`<button class="gold" data-next="1">Resume ${sv.boss?"the boss fight":"wave "+sv.wave} ▶</button><button class="alt" data-a="new">Start over</button>`:`<button class="gold" data-next="1">Fight! ⚔️</button>`}<button class="alt" data-a="back">Not yet</button></div>`);
+  el.querySelector("[data-next]").onclick=e=>{e.target.disabled=true;advArena(el,sv)};
+  const fresh=el.querySelector('[data-a="new"]');if(fresh)fresh.onclick=()=>{fresh.disabled=true;advClearSave();advArena(el)};
+  el.querySelector('[data-a="back"]').onclick=()=>{advClose(el);const W=ADV.world;if(W){W.px=(W.wallX-1)*TS;W.py=W.gateY*TS+TS/2;W.tap=null}else advExplore()}
+}
+const advClearSave=()=>advPut(ADV.nbId,a=>{if(a.ch[ADV.ci])delete a.ch[ADV.ci].arena});
+/* the fight is saved after every exchange, so closing the app or leaving doesn't throw it away */
+function arenaSave(){
+  const A=ADV&&ADV.A;if(!A||A.over)return;
+  const s={wave:A.wave,boss:A.boss,hp:A.hp,lives:A.lives,lost:A.lost,shield:A.shield,power:A.power,streak:A.streak,target:A.target,inv:{...ADV.inv},mons:A.mons.map(m=>({kind:m.kind,name:m.name,hp:m.hp,max:m.max})),used:A.used.slice(-60),retry:A.retry.map(qKey),t:Date.now()};
+  advPut(ADV.nbId,a=>{const x=a.ch[ADV.ci];if(x){x.arena=s;x.run=ADV.run;x.phase="arena"}})
+}
+async function advArena(intro,resume){
+  const at=ADV;
+  if(!((advContentNow().boss)||[]).length)busy("⚔️ The monsters are gathering — Sage is writing and checking their questions…");
+  let c;try{c=await advPrepare(ADV.nbId,ADV.ci)}catch(e){busy();intro&&advClose(intro);return toast("⚠️ "+e.message)}
+  busy();if(ADV!==at)return;
+  ADV.content=advContentNow();
+  ADV.mode="arena";ADV.frozen=false;ADV.fx=[];ADV.floats=[];ADV.ui.innerHTML=`<div class="adv-qpanel" id="adv-qp"></div>`;ADV.cv.onpointerdown=arenaTap;
+  const v=advGet(ADV.nbId);
+  const A=ADV.A={hp:100,max:100,lives:3,lost:0,wave:0,waves:v.waves,mons:[],target:0,attacker:-1,orb:null,shield:0,power:0,streak:0,boss:false,used:[],retry:[],over:false,wait:1.4,banner:"",bannerT:0,cast:0,hurt:0,vig:0,hit:0};
+  if(!resume)return arenaWave();
+  Object.assign(A,{hp:resume.hp,lives:resume.lives,lost:resume.lost,shield:resume.shield,power:resume.power,streak:resume.streak||0,wave:resume.wave,boss:resume.boss,used:resume.used||[],target:resume.target||0});
+  const bank=c.practice.concat(c.boss);A.retry=(resume.retry||[]).map(k=>bank.find(q=>qKey(q)===k)).filter(Boolean);
+  Object.assign(ADV.inv,resume.inv||{});A.mons=resume.mons.map((m,i)=>arenaMon(m.kind,i,m.max,m.name,m.hp));
+  if(!A.mons.some(m=>m.hp>0))return A.boss?advVictory():arenaWave();
+  A.wait=1.8;arenaBanner(A.boss?"The boss awaits":"Back to wave "+A.wave);arenaHud();arenaPanel()
+}
+function arenaBanner(t,s=1.8){ADV.A.banner=t;ADV.A.bannerT=s}
+const arenaMon=(kind,i,max,name,hp)=>({kind,name,hp:hp==null?max:hp,max,ghost:hp==null?max:hp,flash:0,die:(hp===0?1:0),born:-i*.18,seed:Math.random()*9,lunge:0,wind:0});
+function arenaWave(){
+  const A=ADV.A;A.wave++;const n=Math.min(4,1+A.wave),hits=A.wave>=3?3:2,pool=WAVEKINDS[Math.min(3,A.wave-1)];
+  A.mons=Array.from({length:n},(_,i)=>{const k=pool[(i+ADV.ci)%pool.length];return arenaMon(k,i,hits*50,MK[k].n)});
+  A.target=0;A.attacker=-1;A.orb=null;A.wait=1.8;arenaBanner(`WAVE ${A.wave} of ${A.waves} — ${["understand","apply","reason","reason"][Math.min(3,A.wave-1)]}`,2.2);SFX.lvl();arenaHud();arenaPanel();arenaSave()
+}
+function arenaBoss(){
+  const A=ADV.A;A.boss=true;const hp=Math.max(5,Math.min(7,(ADV.content.boss||[]).length))*60;
+  A.mons=[arenaMon("boss",0,hp,BOSSN[(ADV.ci+hueOf(ADV.nbId))%BOSSN.length])];A.mons[0].born=-1.6;
+  A.target=0;A.attacker=-1;A.orb=null;A.wait=3.4;A.enraged=false;A.used=A.used.filter(k=>!(ADV.content.boss||[]).some(q=>qKey(q)===k));
+  arenaBanner("☠ "+A.mons[0].name+" ☠",3.2);ADV.shake=1.4;
+  tone(70,1.6,"sawtooth",.12,60);tone(52,1.8,"square",.08,30,.25);arenaHud();arenaPanel();arenaSave()
+}
+const alive=()=>ADV.A.mons.map((m,i)=>i).filter(i=>ADV.A.mons[i].hp>0);
+function arenaHud(){
+  const A=ADV.A;if(!A)return;const pct=A.hp;
+  if(!$("#adv-hpfill")){
+    ADV.hud.innerHTML=`<div class="adv-bar"><button class="alt" id="adv-menu" title="Pause (Esc)">☰</button><div class="adv-hp"><div id="adv-who"></div><div class="adv-hpbar"><u id="adv-hpghost" style="width:${pct}%"></u><i id="adv-hpfill" style="width:${pct}%"></i><b id="adv-hpn"></b></div></div><span class="adv-pill" id="adv-wv"></span><span class="adv-pill" id="adv-streak"></span><button class="alt" id="adv-sage">🧙 Ask</button></div><div class="adv-bosshp" id="adv-boss"></div><div class="adv-inv" id="adv-inv"></div>`;
+    $("#adv-menu").onclick=advPause;$("#adv-sage").onclick=advAskBox}
+  $("#adv-who").innerHTML=`<b>${esc(S.name)}</b> <span>${"❤️".repeat(A.lives)}${"🖤".repeat(Math.max(0,3-A.lives))}</span>${A.shield?` <span>🛡️×${A.shield}</span>`:""}${A.power?` <span>⚡×${A.power}</span>`:""}`;
+  $("#adv-hpfill").style.width=pct+"%";$("#adv-hpghost").style.width=pct+"%";$("#adv-hpn").textContent=Math.ceil(A.hp)+" / "+A.max;$("#adv-hpfill").parentNode.classList.toggle("low",A.hp<=35);
+  $("#adv-wv").textContent=A.boss?"BOSS":"Wave "+A.wave+"/"+A.waves;
+  const s=$("#adv-streak");s.textContent=A.streak>=2?"🔥 "+A.streak+" in a row":"";s.style.display=A.streak>=2?"":"none";
+  const b=$("#adv-boss"),m=A.mons[0];b.style.display=A.boss&&m?"":"none";if(A.boss&&m){b.innerHTML=`<b>${esc(m.name)}${A.enraged?" — ENRAGED":""}</b><div class="adv-hpbar boss"><u style="width:${Math.max(0,(m.ghost)/m.max*100)}%"></u><i style="width:${Math.max(0,m.hp/m.max*100)}%"></i></div>`}
+  $("#adv-inv").innerHTML=Object.entries(POW).map(([k,p])=>`<button title="${p.n}: ${p.d} (${p.k})" data-p="${k}" ${ADV.inv[k]?"":"disabled"}><span>${p.e}</span><small>${p.k}·${ADV.inv[k]}</small></button>`).join("");
+  $("#adv-inv").querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>arenaUse(b.dataset.p))
+}
+function arenaPanel(html){const p=$("#adv-qp");if(!p)return;p.innerHTML=html||"";p.classList.toggle("on",!!html);p.scrollTop=0}
+function arenaUse(k){
+  const A=ADV.A;if(ADV.mode!=="arena"||!A||A.over||!ADV.inv[k]||ADV.ui.querySelector("[data-modal]"))return;
+  if(k==="potion"){if(A.hp>=A.max)return toast("Health is already full");A.hp=Math.min(A.max,A.hp+45);floatTxt(...playerPos(),"+45","#4fe39a");tone(500,.3,"triangle",.08,500)}
+  else if(k==="shield"){if(A.shield>=2)return toast("Your ward is already up");A.shield=2;tone(300,.3,"sine",.1,200)}
+  else if(k==="power"){if(A.power)return toast("A power rune is already burning");A.power=2;SFX.crit()}
+  else if(k==="time"){if(!A.orb)return toast("Nothing is flying at you yet");A.orb.dur+=A.orb.dur*.8;floatTxt(...playerPos(),"Time slows","#cfd6ff");tone(900,.4,"sine",.08,-600)}
+  else if(k==="hint"){
+    const o=A.orb,p=$("#adv-qp");if(!o||o.done)return toast("Use it while a spell is coming at you");if(o.hinted)return toast("You already used a hint on this one");o.hinted=true;const q=o.q;
+    if(q.type==="mcq"){let n=2;p.querySelectorAll(".adv-opt").forEach(b=>{if(n&&!b._right&&!b.disabled){b.disabled=true;b.classList.add("gone");n--}})}
+    const fb=p.querySelector(".adv-fb");if(fb)fb.innerHTML=`<div class="adv-note">💡 ${mf(q.hint||(q.type==="order"?"It starts with: "+q.steps[0]:q.type==="mcq"||q.type==="tf"?"Think about: "+q.concept:"Begins with: "+q.answer.slice(0,3)+"…"))}</div>`;
+    tone(1100,.25,"triangle",.07)}
+  ADV.inv[k]--;spark(...playerPos(),"#ffd75e",18);arenaHud();if(!A.orb)arenaSave()
+}
+function arenaTap(e){const A=ADV.A;if(!A)return;const x=e.clientX,y=e.clientY;A.mons.forEach((m,i)=>{if(m.hp>0&&m.pos&&Math.hypot(x-m.pos.x,y-m.pos.y)<m.pos.r*1.4)A.target=i})}
+function arenaCycle(){const l=alive(),A=ADV.A;if(l.length)A.target=l[(l.indexOf(A.target)+1)%l.length]}
+/* what you got wrong comes back first; otherwise a fresh question at the level this wave calls for */
+function arenaNextQ(){
+  const A=ADV.A,c=ADV.content,bank=A.boss?c.boss:c.practice,want=A.boss?3:Math.min(3,A.wave);
+  if(A.retry.length&&(A.retry[0].after||0)<=0){const q=A.retry.shift();return q}
+  A.retry.forEach(q=>q.after=(q.after||0)-1);
+  const seen=new Set(A.used),explored=new Set(Object.keys(ADV.run.first));
+  const q=bank.map(x=>({x,s:(seen.has(qKey(x))?100+A.used.lastIndexOf(qKey(x)):0)+(explored.has(qKey(x))?5:0)+Math.abs((x.level||1)-want)*2+Math.random()})).sort((a,b)=>a.s-b.s)[0];
+  return q?q.x:A.retry.shift()
+}
+function arenaAttack(){
+  const A=ADV.A,l=alive();if(!l.length||A.over)return;
+  const q=arenaNextQ();if(!q){toast("No usable questions left — the arena gives way");A.mons.forEach(m=>m.hp=0);return}
+  A.attacker=l[Math.random()*l.length|0];if(!A.mons[A.target]||A.mons[A.target].hp<=0)A.target=A.attacker;
+  const m=A.mons[A.attacker];m.wind=1;tone(A.boss?110:220,.45,"sawtooth",.07,200);
+  // generous reading time, a little less each wave; written answers get the most
+  const dur=({mcq:30,tf:22,fill:36,order:50,open:100})[q.type]+(A.boss?18:0)-Math.min(4,A.wave-1)*2+Math.min(25,q.q.length/14);
+  const orb=A.orb={q,t:-.8,dur,done:false,snap:{hp:A.hp,shield:A.shield,lives:A.lives,streak:A.streak}};
+  arenaPanel(`<div class="adv-name">${esc(m.name)} attacks! <span class="adv-kind">${["","understand","apply","reason"][q.level||1]}</span><button class="adv-flag" title="Report: skips this question, nothing lost">⚠ Report</button></div><div class="adv-host"></div>`);
+  $("#adv-qp .adv-flag").onclick=()=>{if(orb.done)return;advReport(q);A.retry=A.retry.filter(x=>x!==q);A.orb=null;A.wait=.7;arenaPanel();toast("Question removed — no damage, no penalty")};
+  advAskQ($("#adv-qp .adv-host"),q,{onAnswer:(ok,given,w,fb)=>{if(orb!==A.orb||orb.done)return;ok?arenaHit(q,fb):arenaMiss(q,given,fb)}})
+}
+function arenaHit(q,fb){
+  const A=ADV.A;A.orb.done=true;A.used.push(qKey(q));advRecord(q,true,A.boss?"boss":"arena");SFX.ok();A.streak++;
+  if(!A.mons[A.target]||A.mons[A.target].hp<=0)A.target=A.attacker;
+  const m=A.mons[A.target],big=A.power>0,surge=A.streak>=3&&!big,dmg=Math.round((A.boss?60:50)*(big?2:surge?1.5:1));if(big)A.power--;
+  A.cast=1;const[px,py]=playerPos();
+  ADV.fx.push({type:"bolt",x:px,y:py-20,to:m,t:0,big:big||surge,hit:()=>{m.hp=Math.max(0,m.hp-dmg);m.flash=1;m.knock=1;A.hit=.09;big||surge?SFX.crit():SFX.hit();ADV.shake=Math.max(ADV.shake,big?.9:surge?.65:.4);spark(m.pos.x,m.pos.y,big?"#ffc83d":surge?"#ff9a5c":"#9be4ff",big||surge?36:20);floatTxt(m.pos.x,m.pos.y-m.pos.r,(big?"POWER ":surge?"SURGE ":"")+"-"+dmg,big||surge?"#ffc83d":"#fff");
+    if(m.hp<=0){m.die=.001;SFX.coin();spark(m.pos.x,m.pos.y,MK[m.kind]?MK[m.kind].col:"#ff6fb0",40);if(!A.boss&&Math.random()<.35){const k=Object.keys(POW)[Math.random()*5|0];ADV.inv[k]++;floatTxt(m.pos.x,m.pos.y,"+1 "+POW[k].e,"#ffd75e")}const l=alive();if(l.length)A.target=l[0]}
+    else if(A.boss&&!A.enraged&&m.hp<=m.max/2){A.enraged=true;arenaBanner("The boss is enraged!",2);ADV.shake=1.2;tone(60,1,"sawtooth",.11,90)}
+    arenaHud();arenaSave()}});
+  const note=fb||q.explain;
+  arenaPanel(`<div class="adv-ok">✓ Deflected!${note?" "+mf(note):""}</div><button class="alt sm" data-next="1">Continue ▶</button>`);
+  const nb=$("#adv-qp [data-next]");if(nb)nb.onclick=()=>{arenaPanel();A.wait=Math.min(A.wait,.4)};
+  A.orb=null;A.wait=note&&note.length>90?3.4:2.2;arenaHud()
+}
+function arenaMiss(q,given,fb){
+  const A=ADV.A,orb=A.orb;orb.done=true;A.used.push(qKey(q));advRecord(q,false,A.boss?"boss":"arena");A.streak=0;
+  const dmg=A.boss?34:25;A.cast=0;const[px,py]=playerPos();
+  if(A.shield>0){A.shield--;floatTxt(px,py-50,"BLOCKED","#7fe8ff");tone(500,.2,"triangle",.1,300)}
+  else{A.hp=Math.max(0,A.hp-dmg);A.hurt=1;A.vig=1;A.hit=.12;ADV.shake=1;SFX.hurt();floatTxt(px,py-50,"-"+dmg,"#ff5470");spark(px,py-20,"#ff5470",26);navigator.vibrate&&navigator.vibrate(80)}
+  const m=A.mons[A.attacker];if(m)m.lunge=1;
+  const again={...q,after:2};A.retry=A.retry.filter(x=>qKey(x)!==qKey(q));A.retry.push(again);      // it comes back: try again once you've read why
+  A.orb=null;A.wait=Infinity;arenaHud();arenaSave();
+  const why=fb||(q.wrong&&q.wrong[given])||"";
+  arenaPanel(`<div class="adv-bad">${given==null?"⏰ The spell struck you!":"✗ The spell hits you."}</div><div class="adv-qt">${mf(q.q)}</div>${given!=null?`<div class="mu">You answered: ${mf(String(given))}</div>`:""}<div class="adv-ok">${q.type==="open"?"A strong answer: ":"Answer: "}${mf(q.answer)}</div>${why||q.explain?`<div class="adv-note">💡 ${why?mf(why)+" ":""}${why===q.explain||norm(q.explain)===norm(q.answer)?"":mf(q.explain)}</div>`:""}<div class="adv-exp"></div><div class="row" style="justify-content:space-between"><button class="gold" data-next="1">I understand — continue ▶</button><button class="alt sm" data-a="rep">This question was wrong</button></div>`);
+  const p=$("#adv-qp");advExplain(p,q,given==null?"(nothing)":given);
+  p.querySelector('[data-a="rep"]').onclick=()=>{advReport(q);A.retry=A.retry.filter(x=>qKey(x)!==qKey(q));Object.assign(A,{hp:orb.snap.hp,shield:orb.snap.shield,streak:orb.snap.streak});arenaHud();arenaPanel();A.wait=.7;arenaSave();toast("Removed — your health is restored")};
+  p.querySelector("[data-next]").onclick=()=>{arenaPanel();if(A.hp<=0)arenaDown();else{A.wait=.8;arenaSave()}}
+}
+function arenaDown(){
+  const A=ADV.A;A.lives--;A.lost++;SFX.lose();
+  if(A.lives>0){A.hp=A.max;A.shield=1;A.wait=2;arenaBanner(`You rise again — ${A.lives} ${A.lives===1?"life":"lives"} left`);arenaHud();return arenaSave()}
+  A.over=true;advClearSave();arenaHud();
+  const shaky=chapterStages(advGet(ADV.nbId),ADV.ci).filter(c=>c.stage<3).map(c=>c.name);
+  const el=advModal(`<div class="adv-name">Defeat</div><h2 class="adv-bad-t">You fell in the arena</h2><p>Your lesson and crystals are safe. ${A.boss?"You reached the boss.":"You reached wave "+A.wave+"."}</p>${shaky.length?`<p class="mu"><b>Worth another look:</b> ${shaky.map(esc).join(" · ")}</p>`:""}<div class="row" style="justify-content:flex-start;flex-wrap:wrap"><button class="gold" data-next="1">${A.boss?"Challenge the boss again":"Retry the arena"}</button><button class="alt">Go over the lesson with Sage</button><button class="alt">Leave</button></div>`);
+  const[a,b,c]=el.querySelectorAll("button"),wasBoss=A.boss;
+  a.onclick=()=>{el.remove();ADV.frozen=false;ADV.inv.potion=Math.max(ADV.inv.potion,1);if(wasBoss){Object.assign(ADV.A,{over:false,lives:3,hp:100,streak:0,retry:[],used:[]});arenaBoss()}else advArena()};
+  b.onclick=()=>{ADV.world=null;ADV.A=null;ADV.frozen=false;ADV.at=0;advPut(ADV.nbId,x=>x.ch[ADV.ci].lessonAt=0);advLessonUI()};
+  c.onclick=advLeave
+}
+/* between waves you choose what to take with you */
+function arenaBoon(then){
+  const A=ADV.A,pick=shuffle(Object.keys(POW)).slice(0,3);if(!pick.includes("potion")&&A.hp<60)pick[0]="potion";
+  const el=advModal(`<div class="adv-name">${A.wave>=A.waves?"All waves beaten!":"Wave cleared"}</div><h2>Choose your reward</h2><div class="adv-boons">${pick.map(k=>`<button class="adv-opt" data-k="${k}"><i>${POW[k].e}</i><span><b>${POW[k].n}</b><br><small>${POW[k].d}</small></span></button>`).join("")}</div>`);
+  el.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{ADV.inv[b.dataset.k]++;SFX.coin();advClose(el);A.hp=Math.min(A.max,A.hp+10);arenaHud();then()})
+}
+function arenaStep(dt){
+  const A=ADV.A;if(!A)return;
+  A.cast=Math.max(0,A.cast-dt*2.5);A.hurt=Math.max(0,A.hurt-dt*2);A.vig=Math.max(0,A.vig-dt*1.6);
+  if(ADV.frozen)return;
+  if(A.hit>0){A.hit-=dt;return}                         // a split-second freeze sells the impact
+  if(A.bannerT>0)A.bannerT-=dt;
+  A.mons.forEach(m=>{m.born=Math.min(1,m.born+dt*1.6);m.flash=Math.max(0,m.flash-dt*3);m.lunge=Math.max(0,m.lunge-dt*2);m.wind=Math.max(0,m.wind-dt*1.25);m.knock=Math.max(0,(m.knock||0)-dt*3);if(m.ghost>m.hp)m.ghost=Math.max(m.hp,m.ghost-m.max*dt*.5);if(m.die)m.die=Math.min(1,m.die+dt*1.6)});
+  if(A.boss&&A.mons[0]){const u=$("#adv-boss u");if(u)u.style.width=A.mons[0].ghost/A.mons[0].max*100+"%"}
+  if(A.over)return;
+  if(A.orb){if(!ADV.judging){A.orb.t+=dt;if(A.orb.t>=A.orb.dur&&!A.orb.done){const q=A.orb.q;$("#adv-qp").querySelectorAll(".adv-qw button,input,textarea").forEach(x=>x.disabled=true);arenaMiss(q,null)}}return}
+  if(A.wait===Infinity)return;
+  A.wait-=dt;if(A.wait>0)return;
+  if(!alive().length){
+    if(ADV.fx.some(f=>f.type==="bolt"))return;
+    if(A.boss)return advVictory();
+    A.wait=Infinity;arenaPanel();
+    return arenaBoon(()=>A.wave>=A.waves?arenaBoss():arenaWave())
+  }
+  arenaAttack()
+}
+
+/* ================= victory ================= */
+function advVictory(){
+  const A=ADV.A;A.over=true;ADV.frozen=true;arenaPanel();SFX.win();confetti();advClearSave();
+  const v=advGet(ADV.nbId),st=v.ch[ADV.ci],replay=!!st.done,run=ADV.run;
+  const tries=Object.values(run.first),right=tries.filter(Boolean).length,acc=tries.length?right/tries.length:0;
+  const now=chapterStages(v,ADV.ci),mastered=now.filter(c=>c.stage===4),understood=now.filter(c=>c.stage===3),weak=now.filter(c=>c.stage<3);
+  // XP follows what was actually learned: first-try correct answers and concepts that moved up, never time or clicks
+  let gain=0;for(const c of now){const before=(run.start||{})[c.name]||0;if(c.stage>=3&&before<3)gain+=20;if(c.stage===4&&before<4)gain+=40}
+  const xp=Math.round((right*5+gain+(replay?0:60))*(replay?.35:1)*(.5+acc/2));
+  const gold=gainGold(replay?20:60+Math.round(acc*60));
+  const fresh=mastered.filter(c=>((run.start||{})[c.name]||0)<4).length;
+  S.st.advChapters=(S.st.advChapters||0)+(replay?0:1);S.st.advMastered=(S.st.advMastered||0)+fresh;if(!A.lost)S.st.advFlawless=(S.st.advFlawless||0)+1;
+  S.st.bosses++;questProg("boss",1);gainXP(xp);checkAch();save();
+  const chs=advChapters(ADV.nb),nextOpen=ADV.ci+1<chs.length;
+  advPut(ADV.nbId,a=>{const c=a.ch[ADV.ci];c.done=true;c.phase="";c.solved=[];delete c.run;delete c.arena;c.best=Math.max(c.best||0,Math.round(acc*100));a.open=Math.max(a.open,Math.min(chs.length-1,ADV.ci+1))});
+  const list=(t,l,i)=>l.length?`<p><b>${i} ${t}</b><br>${l.map(c=>esc(c.name)).join(" · ")}</p>`:"";
+  const el=advModal(`<div class="adv-name">Victory</div><h2 class="adv-ok-t">The ${esc(A.mons[0].name.replace(/^The /,""))} is defeated!</h2>
+   <div class="adv-stats"><div><b>+${xp}</b><span>XP</span></div><div><b>+${gold}</b><span>gold</span></div><div><b>${Math.round(acc*100)}%</b><span>first-try accuracy</span></div></div>
+   ${list("Mastered",mastered,"🔮")}${list("Understood",understood,"💡")}${list("Still practising",weak,"✍️")}
+   <p class="mu">${weak.length?"Mastery needs several correct answers of different kinds — replay the chapter or review these cards. ":""}${nextOpen&&!replay?"🗺️ A new area is unlocked.":nextOpen?"":"You have cleared the last chapter of this notebook."}</p>
+   <button class="gold" data-next="1">Back to the map ▶</button>`);
+  el.querySelector("button").onclick=advLeave
+}
+
+/* ================= drawing ================= */
+const playerPos=()=>ADV.mode==="arena"?arenaLayout().p:[ADV.world.px,ADV.world.py];
+function arenaLayout(){const W=ADV.W,H=ADV.H,wide=W>=900,fw=wide?W-Math.min(470,W*.4):W,floor=wide?H*.72:H*.34;return{fw,floor,p:[fw*.15+10,floor]}}
+function spark(x,y,color,n){if(!ADV)return;n=Math.round(n*(FXL()==="calm"?.35:FXL()==="hype"?1.5:1));for(let i=0;i<n;i++){const a=Math.random()*6.283,s=40+Math.random()*190;ADV.fx.push({type:"p",x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-60,l:1,c:color,r:2+Math.random()*4})}}
+function floatTxt(x,y,t,c){ADV&&ADV.floats.push({x,y,t,c,l:1.3})}
+const oval=(x,cx,cy,rx,ry,fill)=>{x.beginPath();x.ellipse(cx,cy,rx,ry,0,0,7);x.fillStyle=fill;x.fill()};
+const poly=(x,pts,fill)=>{x.beginPath();pts.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.closePath();x.fillStyle=fill;x.fill()};
+/* Sage: tall starry hat, long white beard, violet robe, glowing staff. Origin at the feet. */
+function drawSage(x,t){
+  const bob=Math.sin(t*2)*1.2;
+  oval(x,0,1,14,4,"#0006");
+  x.save();x.translate(0,bob*.4);
+  x.strokeStyle="#8a5a2b";x.lineWidth=2.6;x.beginPath();x.moveTo(15,0);x.lineTo(17,-34);x.stroke();
+  const g=x.createRadialGradient(17,-37,1,17,-37,9);g.addColorStop(0,"#fff");g.addColorStop(.4,"#7fe8ff");g.addColorStop(1,"#7fe8ff00");oval(x,17,-37,9+Math.sin(t*4),9+Math.sin(t*4),g);
+  poly(x,[[-13,0],[-7,-24],[7,-24],[13,0]],"#5a37c4");poly(x,[[-4,0],[0,-20],[4,0]],"#7a55e8");
+  oval(x,0,-28,7,7.5,"#f1c9a0");
+  poly(x,[[-7,-27],[7,-27],[4,-16],[0,-8],[-4,-16]],"#eef0f8");
+  oval(x,-2.6,-30,1.1,1.3,"#22243a");oval(x,2.6,-30,1.1,1.3,"#22243a");
+  oval(x,0,-33,13,3.4,"#3d2496");
+  poly(x,[[-8,-34],[-1,-52],[8,-56],[5,-48],[8,-34]],"#4a2cb0");
+  x.fillStyle="#ffd75e";x.fillRect(-7.5,-37,15,2.4);
+  x.font="7px serif";x.textAlign="center";x.fillText("★",0,-43);
+  x.restore()
+}
+function drawHero(x,walk,face,cast,hurt,dir="side",t=0){
+  const step=walk?Math.sin(walk)*5:0,bob=walk?Math.abs(Math.cos(walk))*2:Math.sin(t*2.2)*.8;
+  oval(x,0,1,12,4,"#0006");
+  x.save();if(dir==="side")x.scale(face<0?-1:1,1);
+  x.fillStyle="#3a2c55";x.fillRect(-7,-8,5,8+step*.45);x.fillRect(2,-8,5,8-step*.45);
+  x.translate(0,-bob);
+  const cape=()=>poly(x,dir==="up"?[[-10,-21],[10,-21],[12+step*.3,-3],[-12+step*.3,-3]]:[[-8,-21],[-15,-5+step*.5],[-6,-9]],"#c3385a");
+  if(dir!=="up")cape();
+  poly(x,[[-10,-6],[-7,-22],[7,-22],[10,-6]],hurt>.4?"#ff5470":"#2f7fd8");
+  x.fillStyle="#ffc83d";x.fillRect(-8,-12,16,2.5);
+  if(dir==="up")cape();
+  oval(x,0,-29,7.5,7.5,hurt>.4?"#ffb0b0":"#f3cda8");
+  if(dir==="up")oval(x,0,-30,8.2,8,"#5b3a1e");
+  else{poly(x,[[-8,-30],[-5,-39],[6,-38],[9,-31],[3,-34],[-3,-33]],"#5b3a1e");
+    if(dir==="down"){oval(x,-2.6,-29,1.1,1.4,"#22243a");oval(x,2.6,-29,1.1,1.4,"#22243a")}else{oval(x,2,-29,1.1,1.4,"#22243a");oval(x,5.6,-29,1.1,1.4,"#22243a")}}
+  x.save();x.translate(9,-16);x.rotate((walk?Math.sin(walk)*.18:0)+.5-cast*1.7);x.fillStyle="#dfe6ff";x.fillRect(-1.5,-20,3,20);x.fillStyle="#ffc83d";x.fillRect(-5,-2,10,3);x.restore();
+  x.restore()
+}
+function drawTile(x,c,px,py,tx,ty,t,W){
+  const h=((tx*73)^(ty*151))&15,q=tx<W.wallX?W.land(tx,ty):-1;
+  const GROUND=[["#245a3b","#215335"],["#3b7d47","#377643"],["#2d6a5a","#2a6254"],["#56614a","#505a44"]][q<0?0:q];
+  x.fillStyle=c===","?(h&1?"#8a7453":"#836e4e"):GROUND[h&1];x.fillRect(px,py,TS+1,TS+1);
+  if(c!==","&&h<5){const sw=Math.sin(t*1.8+tx+ty*.7)*2;x.strokeStyle=q===3?"#7d8a63":"#5aa06a";x.lineWidth=2;x.beginPath();for(const o of[0,5,10]){x.moveTo(px+8+h*5+o,py+20+h*3);x.lineTo(px+8+h*5+o+sw,py+13+h*3)}x.stroke()}
+  if(c===","&&h<3){oval(x,px+10+h*9,py+14+h*7,3,2,"#9c8560")}
+  if(c==="F"){for(let i=0;i<3;i++){const fx=px+10+i*12,fy=py+14+((h+i*5)%18);oval(x,fx,fy,3,3,["#ff8fb0","#ffe066","#b9a3ff"][i]);oval(x,fx,fy,1.2,1.2,"#fff")}}
+  if(c==="#"){x.fillStyle="#4b4f6b";x.fillRect(px,py,TS,TS);x.fillStyle="#5d628a";x.fillRect(px+2,py+2,TS-4,TS/2-4);x.fillRect(px+(ty&1?TS/2:2),py+TS/2,TS/2-4,TS/2-3);x.fillStyle="#31344a";x.fillRect(px,py+TS-4,TS,4)}
+  if(c==="~"){x.fillStyle="#2563a8";x.fillRect(px,py,TS+1,TS+1);x.strokeStyle="#8fd3ff88";x.lineWidth=2;x.beginPath();const o=Math.sin(t*2+tx+ty)*4;x.moveTo(px+6+o,py+16);x.quadraticCurveTo(px+22+o,py+9,px+36+o,py+17);x.stroke()}
+  if(c==="T"){oval(x,px+TS/2,py+TS-6,16,6,"#0004");x.fillStyle="#6b4527";x.fillRect(px+18,py+20,8,20);const s=Math.sin(t+tx)*1.5;oval(x,px+22+s,py+12,19,17,"#1f5136");oval(x,px+14+s,py+18,12,11,"#276343");oval(x,px+28+s,py+6,12,11,"#33794f")}
+  if(c==="P"){oval(x,px+22,py+38,15,5,"#0004");const tall=12+h;x.fillStyle="#8d8a9e";x.fillRect(px+13,py+38-tall-14,18,tall+14);x.fillStyle="#a9a6bb";x.fillRect(px+10,py+38-tall-18,24,7);x.fillRect(px+10,py+33,24,6);x.fillStyle="#6c6980";x.fillRect(px+19,py+38-tall-10,3,tall)}
+  if(c==="R"){oval(x,px+22,py+34,17,6,"#0004");poly(x,[[px+6,py+34],[px+12,py+14],[px+26,py+8],[px+38,py+20],[px+38,py+34]],"#7b809b");poly(x,[[px+12,py+14],[px+26,py+8],[px+22,py+22]],"#9aa0bd")}
+  if(c==="G"){const o=W.open;x.fillStyle="#1b1420";x.fillRect(px,py,TS,TS);const lift=o*TS;x.save();x.beginPath();x.rect(px,py,TS,TS);x.clip();x.fillStyle="#7d5a2e";for(let i=0;i<4;i++)x.fillRect(px+5+i*10,py-lift,5,TS);x.fillStyle="#c79a45";x.fillRect(px,py+10-lift,TS,4);x.fillRect(px,py+32-lift,TS,4);x.restore();
+    if(o>0){x.fillStyle=`rgba(255,120,80,${.25*o+Math.sin(t*4)*.05})`;x.fillRect(px,py,TS,TS)}}
+}
+function drawWorld(x,dt){
+  const W=ADV.world,vw=ADV.W,vh=ADV.H,sh=ADV.shake>0?(Math.random()-.5)*ADV.shake*10:0;
+  const clamp=(fx,fy)=>({x:vw>=MW*TS?(MW*TS-vw)/2:Math.max(0,Math.min(MW*TS-vw,fx-vw/2)),y:vh>=MH*TS?(MH*TS-vh)/2:Math.max(-70,Math.min(MH*TS-vh+120,fy-vh/2))});
+  // the camera follows with a little lag, and swings across to watch the gate open
+  const goal=W.cine>0?clamp(W.wallX*TS,W.gateY*TS):clamp(W.px+W.vx*.25,W.py+W.vy*.25);
+  const k=1-Math.exp(-dt*(W.cine>0?3.5:9));ADV.cam=ADV.cam?{x:ADV.cam.x+(goal.x-ADV.cam.x)*k,y:ADV.cam.y+(goal.y-ADV.cam.y)*k}:goal;const cam=ADV.cam;
+  x.fillStyle="#0b0d1c";x.fillRect(0,0,vw,vh);x.save();x.translate(-cam.x+sh,-cam.y+sh);
+  const x0=Math.max(0,cam.x/TS|0),x1=Math.min(MW,((cam.x+vw)/TS|0)+2),y0=Math.max(0,cam.y/TS|0),y1=Math.min(MH,((cam.y+vh)/TS|0)+2);
+  for(let ty=y0;ty<y1;ty++)for(let tx=x0;tx<x1;tx++)drawTile(x,W.g[ty][tx],tx*TS,ty*TS,tx,ty,ADV.t,W);
+  for(let ty=1;ty<MH-1;ty++)for(let tx=W.wallX+1;tx<MW-1;tx++){x.fillStyle=(tx+ty)&1?"#3a2432":"#33202d";x.fillRect(tx*TS,ty*TS,TS,TS)}
+  if(W.burst){const gx=W.wallX*TS,g=x.createLinearGradient(gx-TS*3,0,gx+TS,0);g.addColorStop(0,"#ffd75e00");g.addColorStop(1,"#ffd75e55");x.fillStyle=g;x.fillRect(gx-TS*3,(W.gateY-1)*TS,TS*4,TS*3)}
+  for(const[tx,ty]of[[W.wallX,W.gateY-2],[W.wallX,W.gateY+2],[2,2],[2,MH-3]]){const fx=tx*TS+TS/2,fy=ty*TS+8;const gl=x.createRadialGradient(fx,fy,2,fx,fy,46);gl.addColorStop(0,"#ffb34755");gl.addColorStop(1,"#ffb34700");oval(x,fx,fy,46,46,gl);oval(x,fx,fy,5,8+Math.sin(ADV.t*9+tx)*2,"#ffb347");oval(x,fx,fy+2,2.5,4,"#fff3b0")}
+  const near=ADV.frozen?null:worldNear();
+  if(near){const[cx,cy]=center(near);x.strokeStyle="#ffd75e";x.lineWidth=2.5;x.setLineDash([7,6]);x.lineDashOffset=-ADV.t*22;x.beginPath();x.ellipse(cx,cy+13,24,10,0,0,7);x.stroke();x.setLineDash([])}
+  const ents=W.items.map(it=>({y:it.y*TS+TS-6,f:()=>{
+    const cx=it.x*TS+TS/2,cy=it.y*TS+TS-8;x.save();x.translate(cx,cy);
+    if(it.ch==="S"){const on=it.wake||0,f=Math.sin(ADV.t*2.5+it.x)*3*on,col=it.done?"#4fe39a":"#7fe8ff";oval(x,0,2,14,5,"#0006");x.fillStyle="#5d628a";x.fillRect(-10,-8,20,10);
+      if(on){const R=30+Math.sin(ADV.t*3+it.y)*4,gl=x.createRadialGradient(0,-24+f,2,0,-24+f,R);gl.addColorStop(0,col+"99");gl.addColorStop(1,col+"00");x.globalAlpha=on;oval(x,0,-24+f,R,R,gl);x.globalAlpha=1;
+        if(!it.done)for(let i=0;i<3;i++){const a=ADV.t*1.7+i*2.1;oval(x,Math.cos(a)*17,-24+f+Math.sin(a)*7,1.8,1.8,"#fff")}}
+      const lift=8*on;poly(x,[[0,-32-lift+f],[9,-19-lift*.7+f],[0,-6-lift*.4+f],[-9,-19-lift*.7+f]],on>.5?col:"#4a5578");poly(x,[[0,-32-lift+f],[9,-19-lift*.7+f],[0,-19-lift*.7+f]],on>.5?"#ffffffaa":"#ffffff22");
+      x.fillStyle="#fff";x.font="bold 14px sans-serif";x.textAlign="center";if(on>.5)x.fillText(it.done?"✓":"?",0,-46+f);else{x.fillStyle="#cfd6ff99";x.fillText("z",8+Math.sin(ADV.t+it.x)*2,-36-((ADV.t*6+it.y*5)%10))}}
+    else if(it.ch==="C"){oval(x,0,2,15,5,"#0006");x.fillStyle="#8a5a2b";x.fillRect(-13,-14,26,16);x.fillStyle="#c79a45";x.fillRect(-13,-9,26,3);x.fillRect(-2,-11,4,7);if(it.open){x.fillStyle="#6b4527";x.fillRect(-13,-24,26,7);x.fillStyle="#2a1b10";x.fillRect(-11,-17,22,3)}else{poly(x,[[-13,-14],[-10,-22],[10,-22],[13,-14]],"#a06c35");if((ADV.t+it.x)%3<.4)oval(x,7,-20,2,2,"#fff")}}
+    else if(it.ch==="N"){oval(x,0,2,13,5,"#0006");poly(x,[[-11,2],[-11,-24],[0,-32],[11,-24],[11,2]],"#6b7090");x.fillStyle=`rgba(185,163,255,${.6+Math.sin(ADV.t*3+it.y)*.4})`;x.font="bold 15px serif";x.textAlign="center";x.fillText("ᚱ",0,-10)}
+    else if(it.ch==="B"){oval(x,0,2,17,5,"#0006");const w=near===it?Math.sin(ADV.t*14)*1.5:0;oval(x,-8+w,-8,11,10,"#2c6b3f");oval(x,8-w,-8,11,10,"#2c6b3f");oval(x,w,-15,13,11,"#37834d");if(!it.shaken)for(const[a,b]of[[-7,-12],[6,-17],[9,-6],[-1,-7]])oval(x,a+w,b,2.6,2.6,"#ff6f8b")}
+    else if(it.ch==="H"){oval(x,0,2,18,6,"#0006");const gl=x.createRadialGradient(0,-8,2,0,-8,54);gl.addColorStop(0,"#ffb34766");gl.addColorStop(1,"#ffb34700");oval(x,0,-8,54,54,gl);x.strokeStyle="#6b4527";x.lineWidth=5;x.beginPath();x.moveTo(-12,0);x.lineTo(12,-6);x.moveTo(12,0);x.lineTo(-12,-6);x.stroke();poly(x,[[-9,-4],[0,-26-Math.sin(ADV.t*9)*4],[9,-4]],"#ff8a3a");poly(x,[[-5,-4],[0,-17-Math.cos(ADV.t*11)*3],[5,-4]],"#ffe066")}
+    else if(it.ch==="M"){x.scale(1.1,1.1);drawSage(x,ADV.t)}
+    x.restore()}}));
+  ents.push({y:W.py+12,f:()=>{x.save();x.translate(W.px,W.py+12);drawHero(x,W.walk,W.face,0,0,W.dir,ADV.t);const p=curPet();if(p){x.font="18px serif";x.textAlign="center";x.fillText(petEmoji(p.d,p.o),-W.face*24,-4+Math.sin(ADV.t*4)*3)}x.restore()}});
+  ents.sort((a,b)=>a.y-b.y).forEach(e=>e.f());
+  // butterflies and fireflies
+  if(FXL()!=="calm")for(const f of W.flies){const fx=f.x+Math.sin(ADV.t*.7+f.p)*40,fy=f.y+Math.cos(ADV.t*.9+f.p*2)*28,w=Math.abs(Math.sin(ADV.t*9+f.p))*4+1;x.fillStyle=f.c;x.globalAlpha=.85;x.fillRect(fx-w,fy,w,3);x.fillRect(fx+1,fy,w,3);x.globalAlpha=1}
+  drawFx(x,dt);
+  if(near){const[cx,cy]=center(near),t="E · "+useLabel(near);x.font="800 12px Inter,sans-serif";const w=x.measureText(t).width+16;x.fillStyle="#0d0b24ee";x.fillRect(cx-w/2,cy-66,w,21);x.strokeStyle="#ffd75e88";x.lineWidth=1;x.strokeRect(cx-w/2,cy-66,w,21);x.fillStyle="#fff";x.textAlign="center";x.fillText(t,cx,cy-51)}
+  x.restore();
+  drawCompass(x,cam,vw,vh)
+}
+/* an arrow to the nearest unsolved crystal, and a small map of what you've found */
+function drawCompass(x,cam,vw,vh){
+  const W=ADV.world;if(W.cine>0||ADV.ui.querySelector("[data-modal]"))return;
+  const open=W.open>=1,targets=open?[{x:W.wallX+1,y:W.gateY}]:W.items.filter(i=>i.ch==="S"&&!i.done);
+  let best=null,bd=1e9;for(const t of targets){const d=Math.hypot(t.x*TS-W.px,t.y*TS-W.py);if(d<bd){bd=d;best=t}}
+  if(best){const sx=best.x*TS+TS/2-cam.x,sy=best.y*TS+TS/2-cam.y;
+    if(sx<20||sx>vw-20||sy<90||sy>vh-30){const px=W.px-cam.x,py=W.py-cam.y,a=Math.atan2(sy-py,sx-px),r=74;x.save();x.translate(px+Math.cos(a)*r,py+Math.sin(a)*r);x.rotate(a);x.globalAlpha=.7+Math.sin(ADV.t*4)*.3;poly(x,[[14,0],[-7,-9],[-3,0],[-7,9]],open?"#ffd75e":"#7fe8ff");x.restore()}}
+  const s=Math.max(2.4,Math.min(4,vw/300)),mw=MW*s,mh=MH*s,ox=vw-mw-10,oy=vw<760?112:66;
+  x.fillStyle="#0d0b24cc";x.fillRect(ox-3,oy-3,mw+6,mh+6);x.strokeStyle="#c79a4588";x.lineWidth=1;x.strokeRect(ox-3,oy-3,mw+6,mh+6);
+  for(let ty=0;ty<MH;ty++)for(let tx=0;tx<MW;tx++){const c=W.g[ty][tx];const col=c==="#"?"#4b4f6b":c===","?"#8a7453":c==="~"?"#2563a8":c==="G"?(open?"#ffd75e":"#7d5a2e"):null;if(col){x.fillStyle=col;x.fillRect(ox+tx*s,oy+ty*s,s+.4,s+.4)}}
+  for(const it of W.items){if(it.ch!=="S"&&it.ch!=="M")continue;x.fillStyle=it.ch==="M"?"#b9a3ff":it.done?"#4fe39a":it.seen?"#7fe8ff":"#6a7190";x.fillRect(ox+it.x*s-1,oy+it.y*s-1,s+2,s+2)}
+  x.fillStyle="#fff";x.fillRect(ox+W.px/TS*s-2,oy+W.py/TS*s-2,4,4)
+}
+function drawMonster(x,m,r,t){
+  const s=m.seed;
+  if(m.kind==="eye"){const y=-r*1.05+Math.sin(t*2.2+s)*r*.14;for(let i=0;i<6;i++){const a=i/6*6.283+t*.5;x.strokeStyle="#c2457f";x.lineWidth=r*.12;x.beginPath();x.moveTo(Math.cos(a)*r*.6,y+Math.sin(a)*r*.6);x.quadraticCurveTo(Math.cos(a+.5)*r,y+Math.sin(a+.5)*r,Math.cos(a)*r*1.15,y+Math.sin(a)*r*1.15+Math.sin(t*5+i)*4);x.stroke()}oval(x,0,y,r*.72,r*.72,"#ff6fb0");oval(x,0,y,r*.46,r*.46,"#fff");oval(x,Math.sin(t+s)*r*.1,y,r*.22,r*.22,"#3a0d2a");return}
+  if(m.kind==="spider"){const b=Math.sin(t*5+s)*r*.05;x.strokeStyle="#2f6b55";x.lineWidth=r*.11;for(const d of[-1,1])for(let i=0;i<4;i++){x.beginPath();x.moveTo(d*r*.3,-r*.55+i*r*.09+b);x.lineTo(d*r*(.85+i*.1),-r*(1.05-i*.28)+Math.sin(t*7+i)*3);x.lineTo(d*r*(1.15+i*.08),-r*.02);x.stroke()}oval(x,0,-r*.55+b,r*.55,r*.48,"#4aa884");oval(x,0,-r*.98+b,r*.34,r*.3,"#62c29c");eyes(x,r*.13,-r*1+b,r*.09,"#ff5470");return}
+  if(m.kind==="knight"){const b=Math.sin(t*1.7+s)*r*.04;x.fillStyle="#3c4a78";x.fillRect(-r*.45,-r*.45,r*.32,r*.45);x.fillRect(r*.13,-r*.45,r*.32,r*.45);poly(x,[[-r*.7,-r*.4],[-r*.55,-r*1.35+b],[r*.55,-r*1.35+b],[r*.7,-r*.4]],"#6f86c9");oval(x,0,-r*1.6+b,r*.36,r*.38,"#8fa6e6");x.fillStyle="#10162e";x.fillRect(-r*.28,-r*1.68+b,r*.56,r*.11);oval(x,-r*.12,-r*1.62+b,r*.05,r*.05,"#ffe066");oval(x,r*.12,-r*1.62+b,r*.05,r*.05,"#ffe066");poly(x,[[0,-r*2.2+b],[r*.12,-r*1.93+b],[-r*.12,-r*1.93+b]],"#ff6a8a");x.save();x.translate(-r*.85,-r*.9+b);x.rotate(-.35+Math.sin(t*2)*.08);x.fillStyle="#dfe6ff";x.fillRect(-r*.07,-r*1.1,r*.14,r*1.1);x.fillStyle="#c79a45";x.fillRect(-r*.25,0,r*.5,r*.1);x.restore();return}
+  if(m.kind==="slime"){const sq=Math.sin(t*3+s)*.08;oval(x,0,-r*.62*(1+sq),r*(1-sq),r*.7*(1+sq),"#5fd36a");oval(x,-r*.3,-r*.95,r*.22,r*.12,"#c9ffd0");eyes(x,r*.34,-r*.62,r*.16)}
+  else if(m.kind==="bat"){const f=Math.sin(t*9+s),y=-r*1.2+Math.sin(t*3+s)*r*.15;for(const d of[-1,1])poly(x,[[d*r*.3,y],[d*r*1.5,y-r*.7*f-r*.2],[d*r*1.2,y+r*.1],[d*r*.9,y-r*.05],[d*r*.7,y+r*.35],[d*r*.3,y+r*.3]],"#6d4bb5");oval(x,0,y,r*.5,r*.55,"#8b64d8");poly(x,[[-r*.4,y-r*.35],[-r*.3,y-r*.85],[-r*.1,y-r*.5]],"#8b64d8");poly(x,[[r*.4,y-r*.35],[r*.3,y-r*.85],[r*.1,y-r*.5]],"#8b64d8");eyes(x,r*.2,y-r*.05,r*.11,"#ff5470")}
+  else if(m.kind==="golem"){const b=Math.sin(t*2+s)*r*.04;x.fillStyle="#8a8fa8";x.fillRect(-r*.7,-r*1.35+b,r*1.4,r*1.1);x.fillStyle="#a7acc6";x.fillRect(-r*.45,-r*1.8+b,r*.9,r*.5);x.fillStyle="#6f7490";x.fillRect(-r*1.1,-r*1.2+b,r*.36,r*.95);x.fillRect(r*.74,-r*1.2+b,r*.36,r*.95);x.fillRect(-r*.55,-r*.28,r*.42,r*.28);x.fillRect(r*.13,-r*.28,r*.42,r*.28);eyes(x,r*.2,-r*1.56+b,r*.1,"#ffc83d");x.strokeStyle="#ffc83d";x.lineWidth=2;x.beginPath();x.moveTo(-r*.2,-r);x.lineTo(r*.1,-r*.75);x.lineTo(-r*.05,-r*.5);x.stroke()}
+  else if(m.kind==="wraith"){const y=-r*.25+Math.sin(t*2.4+s)*r*.14;x.globalAlpha*=.92;x.beginPath();x.moveTo(-r*.75,y);x.quadraticCurveTo(-r*.8,y-r*1.8,0,y-r*1.8);x.quadraticCurveTo(r*.8,y-r*1.8,r*.75,y);for(let i=0;i<4;i++){const a=r*.75-i*r*.375;x.quadraticCurveTo(a-r*.09,y-r*.35+Math.sin(t*6+i)*r*.12,a-r*.375,y)}x.fillStyle="#cfd6ff";x.fill();eyes(x,r*.26,y-r*1.15,r*.15,"#2a2150");oval(x,0,y-r*.72,r*.14,r*.2,"#2a2150")}
+  else if(m.kind==="imp"){const h=Math.abs(Math.sin(t*4+s))*r*.18;oval(x,0,-r*.75-h,r*.6,r*.68,"#e0524a");for(const d of[-1,1]){poly(x,[[d*r*.25,-r*1.3-h],[d*r*.65,-r*1.85-h],[d*r*.55,-r*1.2-h]],"#ffd9a0");oval(x,d*r*.3,-r*.1-h,r*.18,r*.12,"#8e2a2a")}eyes(x,r*.23,-r*.85-h,r*.14,"#ffe066");x.strokeStyle="#5a1414";x.lineWidth=3;x.beginPath();x.arc(0,-r*.62-h,r*.3,.2,2.9);x.stroke()}
+  else drawBoss(x,r,t)
+}
+function eyes(x,d,y,r,col="#16182c"){for(const s of[-1,1]){oval(x,s*d,y,r,r*1.15,"#fff");oval(x,s*d-r*.2,y+r*.15,r*.55,r*.65,col)}}
+function drawBoss(x,r,t){
+  const b=Math.sin(t*1.8)*r*.05,f=Math.sin(t*2.6);
+  const gl=x.createRadialGradient(0,-r,r*.2,0,-r,r*1.9);gl.addColorStop(0,"#ff3d7755");gl.addColorStop(1,"#ff3d7700");oval(x,0,-r,r*1.9,r*1.9,gl);
+  for(const d of[-1,1])poly(x,[[d*r*.4,-r*1.3+b],[d*r*1.85,-r*2.05-f*r*.25],[d*r*1.6,-r*1.35],[d*r*1.75,-r*.85],[d*r*1.25,-r*1.05],[d*r*1.05,-r*.6],[d*r*.5,-r*.8+b]],"#5b1f74");
+  poly(x,[[-r*.75,0],[-r*.6,-r*1.25+b],[0,-r*1.6+b],[r*.6,-r*1.25+b],[r*.75,0]],"#8d2f9e");
+  poly(x,[[-r*.35,0],[0,-r*.95+b],[r*.35,0]],"#e8a3f0");
+  oval(x,0,-r*1.62+b,r*.55,r*.45,"#a23cb4");
+  for(const d of[-1,1])poly(x,[[d*r*.25,-r*1.95+b],[d*r*.8,-r*2.45+b],[d*r*.55,-r*1.75+b]],"#ffd9a0");
+  for(const d of[-1,1]){oval(x,d*r*.22,-r*1.68+b,r*.12,r*.08,"#ffe066");oval(x,d*r*.22,-r*1.68+b,r*.04,r*.07,"#200")}
+  x.fillStyle="#1a0524";x.beginPath();x.ellipse(0,-r*1.4+b,r*.28,r*.1+Math.max(0,f)*r*.06,0,0,7);x.fill();
+  for(let i=-2;i<=2;i++)poly(x,[[i*r*.1-r*.04,-r*1.48+b],[i*r*.1+r*.04,-r*1.48+b],[i*r*.1,-r*1.38+b]],"#fff")
+}
+function drawArena(x,dt){
+  const A=ADV.A,W=ADV.W,H=ADV.H,L=arenaLayout(),sh=ADV.shake>0?(Math.random()-.5)*ADV.shake*14:0;
+  x.save();x.translate(sh,sh*.6);
+  const sky=x.createLinearGradient(0,0,0,H);sky.addColorStop(0,A&&A.boss?"#2b0620":"#161a44");sky.addColorStop(.6,A&&A.boss?"#54122f":"#2d2466");sky.addColorStop(1,"#0b0918");x.fillStyle=sky;x.fillRect(-20,-20,W+40,H+40);
+  oval(x,L.fw*.78,H*.14,34,34,A&&A.boss?"#ff6a6a":"#f4f0ff");
+  for(let i=0;i<9;i++){const cx=(i+.5)*W/9,h=60+((i*47)%70);poly(x,[[cx-70,L.floor-26],[cx-70,L.floor-26-h],[cx-52,L.floor-44-h],[cx-34,L.floor-26-h],[cx-34,L.floor-26]],"#0000003d")}
+  x.fillStyle="#3b2e4e";x.fillRect(-20,L.floor-26,W+40,H);x.strokeStyle="#ffffff14";x.lineWidth=1;for(let i=0;i<7;i++){const y=L.floor-26+i*i*6+i*8;x.beginPath();x.moveTo(-20,y);x.lineTo(W+20,y);x.stroke()}
+  for(const fx of[L.fw*.04,L.fw*.96]){x.fillStyle="#4b4f6b";x.fillRect(fx-7,L.floor-96,14,80);const gl=x.createRadialGradient(fx,L.floor-104,2,fx,L.floor-104,60);gl.addColorStop(0,"#ffb34766");gl.addColorStop(1,"#ffb34700");oval(x,fx,L.floor-104,60,60,gl);oval(x,fx,L.floor-104,7,13+Math.sin(ADV.t*10+fx)*3,"#ffb347")}
+  if(!A){x.restore();return}
+  const[px,py]=L.p,scale=Math.max(.9,Math.min(2.1,Math.min(L.fw/420,H/420)));
+  x.save();x.translate(px-(A.hurt>0?A.hurt*12:0),py);x.scale(scale,scale);drawHero(x,0,1,A.cast,A.hurt);const pet=curPet();if(pet){x.font="18px serif";x.textAlign="center";x.fillText(petEmoji(pet.d,pet.o),-24,-6+Math.sin(ADV.t*4)*3)}x.restore();
+  if(A.shield){x.strokeStyle="#7fe8ffaa";x.lineWidth=3;x.beginPath();x.ellipse(px,py-22*scale,26*scale,32*scale,0,0,7);x.stroke()}
+  const n=A.mons.length,left=L.fw*.34,right=L.fw*.93;
+  A.mons.forEach((m,i)=>{
+    const r=m.kind==="boss"?Math.min(L.fw*.14,H*.11):Math.max(22,Math.min(46,(right-left)/(n*2.6)));
+    const cx=n===1?L.fw*.64:left+(right-left)*(i+.5)/n,cy=L.floor-(n>2&&i%2?r*.5:0);
+    const lx=cx-m.lunge*42+(m.knock||0)*16+(m.wind||0)*14,appear=Math.max(0,Math.min(1,m.born));
+    m.pos={x:lx,y:cy-r,r};
+    if(appear<=0||m.die>=1)return;
+    x.save();x.translate(lx,cy);oval(x,0,2,r,r*.25,"#0007");
+    x.globalAlpha=appear*(1-m.die);x.scale((.4+.6*appear)*(1+m.die*.4),(.4+.6*appear)*(1-m.die*.7));
+    if(m.flash>0)x.translate((Math.random()-.5)*10*m.flash,0);
+    if(m.wind>0){const w=Math.sin((1-m.wind)*Math.PI);x.scale(1+w*.16,1-w*.12);const col=MK[m.kind]?MK[m.kind].col:"#ff5fd0";x.strokeStyle=col;x.lineWidth=3;x.globalAlpha*=w;x.beginPath();x.arc(0,-r,r*(1.9-w*.7),0,7);x.stroke();x.globalAlpha=appear*(1-m.die)}
+    drawMonster(x,m,r,ADV.t);x.restore();
+    if(m.flash>0){x.globalAlpha=m.flash*.6;oval(x,lx,cy-r,r*1.1,r*1.2,"#fff");x.globalAlpha=1}
+    if(m.hp>0){
+      const top=cy-r*(m.kind==="boss"?2.6:2.15);
+      if(m.kind!=="boss"){x.fillStyle="#000a";x.fillRect(lx-r,top,r*2,8);x.fillStyle="#fff";x.fillRect(lx-r+1,top+1,(r*2-2)*(m.ghost||0)/m.max,6);x.fillStyle=m.hp/m.max>.5?"#4fe39a":"#ff5470";x.fillRect(lx-r+1,top+1,(r*2-2)*m.hp/m.max,6);x.fillStyle="#fff";x.font="11px sans-serif";x.textAlign="center";if(L.fw>560)x.fillText(m.name,lx,top-4)}
+      if(i===A.target){x.strokeStyle="#ffc83d";x.lineWidth=3;x.beginPath();x.ellipse(lx,cy+2,r*1.15,r*.34,0,0,7);x.stroke();poly(x,[[lx-8,top-22],[lx+8,top-22],[lx,top-12]],"#ffc83d")}
+    }
+  });
+  // the question flying at you: its position IS the timer
+  const o=A.orb,m=A.mons[A.attacker];
+  if(o&&m&&m.pos&&o.t>=0){
+    const k=Math.min(1,o.t/o.dur),ox=m.pos.x+(px-m.pos.x)*k,oy=m.pos.y+(py-24*scale-m.pos.y)*k-Math.sin(k*Math.PI)*70;
+    const kind=MK[m.kind]||{col:"#ff5fd0",shot:"boss"},rr=(A.boss?17:11)+Math.sin(ADV.t*10)*2+k*5,col=k>.75?"#ff3d5a":kind.col;
+    const gl=x.createRadialGradient(ox,oy,2,ox,oy,rr*2.6);gl.addColorStop(0,"#fff");gl.addColorStop(.3,col);gl.addColorStop(1,col+"00");oval(x,ox,oy,rr*2.6,rr*2.6,gl);
+    x.save();x.translate(ox,oy);x.strokeStyle=col;x.lineWidth=2.5;
+    if(kind.shot==="rings")for(let i=1;i<=3;i++){x.beginPath();x.arc(0,0,rr*(.5+((ADV.t*2+i/3)%1)*1.6),2.4,3.9);x.stroke()}
+    else if(kind.shot==="rock"){x.rotate(ADV.t*4);poly(x,[[-rr,-rr*.4],[0,-rr],[rr,-rr*.2],[rr*.5,rr*.9],[-rr*.7,rr*.7]],col)}
+    else if(kind.shot==="blade"){x.rotate(-ADV.t*9);x.fillStyle="#fff";x.fillRect(-2,-rr*1.6,4,rr*3.2);x.fillRect(-rr*1.6,-2,rr*3.2,4)}
+    else if(kind.shot==="web"){x.rotate(ADV.t);for(let i=0;i<6;i++){x.rotate(1.047);x.beginPath();x.moveTo(0,0);x.lineTo(rr*1.7,0);x.stroke()}x.beginPath();x.arc(0,0,rr,0,7);x.stroke()}
+    else if(kind.shot==="beam"){x.globalAlpha=.45;x.lineWidth=5;x.beginPath();x.moveTo(0,0);x.lineTo(m.pos.x-ox,m.pos.y-oy);x.stroke();x.globalAlpha=1}
+    else if(kind.shot==="boss")for(let i=0;i<5;i++){const a=ADV.t*4+i*1.257;oval(x,Math.cos(a)*rr*1.8,Math.sin(a)*rr*1.8,4,4,"#fff")}
+    x.restore();
+    x.fillStyle="#fff";x.font=`bold ${rr|0}px sans-serif`;x.textAlign="center";x.textBaseline="middle";x.fillText("?",ox,oy);x.textBaseline="alphabetic";
+    x.font="900 13px sans-serif";x.lineWidth=3;x.strokeStyle="#000a";const left=Math.ceil(o.dur-o.t)+"s";x.strokeText(left,ox,oy-rr-10);x.fillText(left,ox,oy-rr-10);
+    if(Math.random()<.5)ADV.fx.push({type:"p",x:ox,y:oy,vx:(Math.random()-.5)*40,vy:(Math.random()-.5)*40+(kind.shot==="fire"?-50:kind.shot==="blob"?50:0),l:.6,c:col,r:3})
+  }
+  drawFx(x,dt);
+  if(A.vig>0){const g=x.createRadialGradient(W/2,H/2,Math.min(W,H)*.3,W/2,H/2,Math.max(W,H)*.72);g.addColorStop(0,"#ff003300");g.addColorStop(1,`rgba(255,30,60,${A.vig*.65})`);x.fillStyle=g;x.fillRect(-20,-20,W+40,H+40)}
+  if(A.bannerT>0){const a=Math.min(1,A.bannerT*2);x.globalAlpha=a;x.fillStyle="#000a";x.fillRect(0,L.floor*.42-34,L.fw,62);x.fillStyle=A.boss?"#ff6a8a":"#ffd75e";x.font=`900 ${Math.min(30,L.fw/15)}px Rajdhani,sans-serif`;x.textAlign="center";x.fillText(A.banner,L.fw/2,L.floor*.42+6);x.globalAlpha=1}
+  x.restore()
+}
+function drawFx(x,dt){
+  for(const f of ADV.fx){
+    if(f.type==="p"){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=260*dt;f.l-=dt*1.4;x.globalAlpha=Math.max(0,Math.min(1,f.l));x.fillStyle=f.c;x.fillRect(f.x,f.y,f.r,f.r)}
+    else{f.t+=dt*3.2;const k=Math.min(1,f.t),to=f.to.pos||{x:f.x,y:f.y},bx=f.x+(to.x-f.x)*k,by=f.y+(to.y-f.y)*k-Math.sin(k*Math.PI)*40,rr=f.big?15:9,col=f.big?"#ffc83d":"#7fe8ff";
+      const gl=x.createRadialGradient(bx,by,1,bx,by,rr*2.4);gl.addColorStop(0,"#fff");gl.addColorStop(.35,col);gl.addColorStop(1,col+"00");x.globalAlpha=1;oval(x,bx,by,rr*2.4,rr*2.4,gl);
+      if(k>=1&&!f.landed){f.landed=true;f.hit()}}
+  }
+  x.globalAlpha=1;ADV.fx=ADV.fx.filter(f=>f.type==="p"?f.l>0:!f.landed);
+  for(const f of ADV.floats){f.y-=34*dt;f.l-=dt;x.globalAlpha=Math.max(0,Math.min(1,f.l*1.6));x.font="900 20px Rajdhani,sans-serif";x.textAlign="center";x.lineWidth=4;x.strokeStyle="#000c";x.strokeText(f.t,f.x,f.y);x.fillStyle=f.c;x.fillText(f.t,f.x,f.y)}
+  x.globalAlpha=1;ADV.floats=ADV.floats.filter(f=>f.l>0)
+}
+function advDraw(dt){
+  const x=ADV.cx;ADV.shake=Math.max(0,ADV.shake-dt*2.2);
+  if((ADV.mode==="explore"||ADV.mode==="gate")&&ADV.world)drawWorld(x,dt);
+  else if(ADV.mode==="arena")drawArena(x,dt);
+  else{const g=x.createLinearGradient(0,0,0,ADV.H);g.addColorStop(0,"#1b1650");g.addColorStop(1,"#07061a");x.fillStyle=g;x.fillRect(0,0,ADV.W,ADV.H);for(let i=0;i<40;i++){const sx=(i*197)%ADV.W,sy=(i*113)%ADV.H;x.globalAlpha=.3+Math.abs(Math.sin(ADV.t+i))*.5;x.fillStyle="#cfd6ff";x.fillRect(sx,sy,2,2)}x.globalAlpha=1}
+}
 </script>
 </body>
 </html>
