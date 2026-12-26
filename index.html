@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="sq-version" content="1.2.1">
+<meta name="sq-version" content="1.3.0">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Study Quest — Exam Prep RPG</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -661,6 +661,21 @@ body.fx-calm #adv .adv-wizard{animation:none}
 .adv-stick i{position:absolute;left:38px;top:38px;width:56px;height:56px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#b9a3ff,#4b2fc4);box-shadow:0 4px 14px #000a;pointer-events:none}
 .adv-use{font-size:12px;line-height:1.1}.adv-use.ready{animation:advPulse .8s infinite alternate}@keyframes advPulse{to{transform:scale(1.08);box-shadow:0 0 22px #ffd75e}}
 .adv-flag{font-size:11px;text-transform:none;letter-spacing:0}
+/* one notebook mode 1.3.0 */
+.adv-stop{margin-top:20px;max-width:340px}.adv-stop .adv-chips{justify-content:center}.adv-stopbtns{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+.adv-qpanel{border:1px solid #ffffff2e;border-top:4px solid #ffc83d;background:linear-gradient(180deg,#221d52f5,#0f0c26f7);bottom:18px}
+.adv-qhead{display:flex;gap:12px;align-items:center}.adv-qhead canvas{width:56px;height:56px;border-radius:16px;background:radial-gradient(circle at 50% 35%,#3b3486,#141033);border:1px solid #ffffff26;flex:none}
+.adv-qhead>div{flex:1;min-width:0;display:grid;justify-items:start;gap:4px}.adv-qhead b{color:#ffd75e;letter-spacing:.06em;text-transform:uppercase;font-size:13px}.adv-qhead .adv-kind{margin:0}
+.adv-timer{height:8px;border-radius:8px;background:#0009;overflow:hidden;margin:10px 0 12px}.adv-timer i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#4fe39a,#ffd75e)}.adv-timer.late i{background:linear-gradient(90deg,#ff5470,#ff9a5c)}
+.adv-inv{bottom:18px;padding:6px;border-radius:20px;background:#0b0820b8;border:1px solid #ffffff1f}
+.adv-inv .adv-skill{width:66px;background:linear-gradient(180deg,#5b3fd0,#2c1c78)}.adv-inv .adv-skill.ready{box-shadow:0 0 18px #b9a3ff;animation:advPulse .8s infinite alternate}
+.adv-nrg{display:flex;gap:4px;margin-top:5px}.adv-nrg i{flex:1;height:5px;border-radius:5px;background:#ffffff1f}.adv-nrg i.on{background:linear-gradient(90deg,#b9a3ff,#7fe8ff);box-shadow:0 0 8px #7fe8ff}
+.adv-pill.gold{border-color:#ffc83d;color:#ffd75e}.adv-pill.hot{border-color:#ff9a5c}
+#adv.fever{box-shadow:inset 0 0 0 3px #ff7a2a}#adv.fever .adv-pill.hot{animation:advPulse .5s infinite alternate}
+.adv-stars{font-size:44px;letter-spacing:6px;text-align:center;color:#3a3566}.adv-stars span{display:inline-block}.adv-stars span.on{color:#ffc83d;text-shadow:0 0 18px #ffc83d;animation:advStar .5s both}@keyframes advStar{from{transform:scale(0) rotate(-90deg)}}
+#adv .qte{z-index:8;pointer-events:auto}
+@media(max-width:899px){.adv-qpanel{bottom:8px}.adv-inv{bottom:auto;top:calc(46vh - 66px);left:4px;right:4px;gap:3px;padding:3px;overflow-x:auto}.adv-inv button,.adv-inv .adv-skill{width:44px;flex:none}.adv-qhead canvas{width:40px;height:40px}}
+@media(min-width:900px){.adv-bosshp{left:12px!important;right:calc(min(450px,39vw) + 24px)!important;width:auto!important;max-width:620px;margin:0 auto;transform:none!important}}
 </style>
 </head>
 <body>
@@ -824,7 +839,7 @@ const weakest=n=>decks().flatMap(d=>ucards(d).map(c=>({d,c}))).map(x=>({x,s:box(
 function trackHTML(){const l=lvl();let h='<div class="track" id="track">';for(let n=2;n<=Math.max(12,l+6);n++){const r=reward(n),got=S.claimed[n],can=n<=l&&!got;h+=`<div class="rw ${got?"got":can?"can":n<=l?"":"lock"}" ${can?`onclick="claimReward(${n})"`:""}><small>LVL ${n}</small><div class="re">${r.gold?ICO.coin:r.e}</div><b>${r.t}</b><i>${got?"CLAIMED":can?"CLAIM":"🔒"}</i></div>`}return h+"</div>"}
 function vMap(){
   const dl=daysLeft(),t=target(),pc=Math.min(100,Math.round(S.daily.right/t*100)),ds=decks();
-  const prog=d=>{const st=stagesOf(d);return{n:st.length,won:st.filter((_,k)=>(S.stars[d.id]||{})[k]>0).length}};
+  const prog=d=>{if(typeof advUnified==="function"&&advUnified(d))return advProg(d);const st=stagesOf(d);return{n:st.length,won:st.filter((_,k)=>(S.stars[d.id]||{})[k]>0).length}};
   const last=ds.find(d=>d.id===S.last)||ds.find(d=>d.type!=="spellbook"&&mastery(d)<100)||ds[0],lp=prog(last);
   const mine=id=>NBS().some(x=>x.id===id),trophies=ACH.filter(a=>S.ach[a[0]]).slice(-8),rk=rank(),nr=nextRank(),claimable=Object.keys(Array.from({length:lvl()+1})).filter(n=>n>=2&&!S.claimed[n]).length;
   app.innerHTML=`
@@ -861,7 +876,8 @@ function vMap(){
 function stagesOf(d){const order=[...new Set(d.cards.map(c=>c.topic||""))];const sorted=order.flatMap(t=>d.cards.filter(c=>(c.topic||"")===t));const out=[];for(let i=0;i<sorted.length;i+=5)out.push(sorted.slice(i,i+5));return out}
 function vRegion(){
   const d=deck(arg);if(!d)return go("map");
-  if(!d.cards.length){app.innerHTML=`<section class="realm-banner"><button class="alt" onclick="go('map')">←</button><div class="rb-art">${d.emoji||"📘"}</div><div style="flex:1"><div class="eyebrow">REALM</div><h1>${esc(d.name)}</h1></div></section><div class="glass center" style="margin-top:14px">${UPG&&UPG.id===d.id?"<div class='big'>✨</div><b>Sage is writing your cards…</b><div class='mu'>They'll appear here in a moment — no need to wait on this screen.</div>":"<b>No cards yet</b><div class='mu'>Add notes or write your own cards in the notebook.</div><button class='alt' style='margin-top:10px' onclick=\"staged=[];go('nb','"+d.id+"')\">Open notebook</button>"}</div>`;return}const st=stagesOf(d),stars=S.stars[d.id]||{};
+  if(!d.cards.length){app.innerHTML=`<section class="realm-banner"><button class="alt" onclick="go('map')">←</button><div class="rb-art">${d.emoji||"📘"}</div><div style="flex:1"><div class="eyebrow">REALM</div><h1>${esc(d.name)}</h1></div></section><div class="glass center" style="margin-top:14px">${UPG&&UPG.id===d.id?"<div class='big'>✨</div><b>Sage is writing your cards…</b><div class='mu'>They'll appear here in a moment — no need to wait on this screen.</div>":"<b>No cards yet</b><div class='mu'>Add notes or write your own cards in the notebook.</div><button class='alt' style='margin-top:10px' onclick=\"staged=[];go('nb','"+d.id+"')\">Open notebook</button>"}</div>`;return}if(typeof advUnified==="function"&&advUnified(d))return advRealm(d);
+  const st=stagesOf(d),stars=S.stars[d.id]||{};
   const bossOpen=st.every((_,k)=>stars[k]>0);let cur=st.findIndex((_,k)=>!(stars[k]>0));
   if(S.last!==d.id){S.last=d.id;save()}
   const wonN=st.filter((_,k)=>stars[k]>0).length;
@@ -869,8 +885,7 @@ function vRegion(){
   st.forEach((cs,k)=>{const open=k===0||stars[k-1]>0,s=stars[k]||0,topic=cs[0].topic||"Stage "+(k+1);
     html+=`<div class="node ${open?"":"lock"} ${k===cur?"cur":""}" ${k===cur?`data-av="${avatar()}"`:""} ${open?`onclick="startBattle('${d.id}',${k})"`:""}>${open?MONS[(k+hueOf(d.id))%MONS.length][1]:"🔒"}<small>${"⭐".repeat(s)}${"☆".repeat(3-s)}</small></div><div class="mu center" style="margin-top:20px;max-width:200px">${esc(topic)}<br><span class="sm-m">${Math.round(cs.reduce((n,c)=>n+Math.min(box(d,c),4),0)/(cs.length*4)*100)}% mastered</span></div><div class="link"></div>`});
   const bs=stars.boss||0;html+=`<div class="node boss ${bossOpen?"":"lock"} ${bossOpen&&!bs?"cur":""}" ${bossOpen&&!bs?`data-av="${avatar()}"`:""} ${bossOpen?`onclick="startBattle('${d.id}','boss')"`:""}>${bossOpen?BOSSES[hueOf(d.id)%BOSSES.length][1]:"🔒"}<small>${"⭐".repeat(bs)}${"☆".repeat(3-bs)}</small></div><div class="mu center" style="margin-top:20px">${bossOpen?BOSSES[hueOf(d.id)%BOSSES.length][0]:"Clear every stage to face the boss"}</div></div>`;
-  const advB=typeof advBanner==="function"?advBanner(d):"";const advI=html.indexOf("</section>")+10;
-  app.innerHTML=html.slice(0,advI)+advB+html.slice(advI)+(d.type==="spellbook"?"":joyPanel(d))+papersHTML(d);if(advB)advFaces();
+  app.innerHTML=html+(d.type==="spellbook"?"":joyPanel(d))+papersHTML(d);
 }
 
 /* ================= question builders ================= */
@@ -1133,6 +1148,7 @@ function useItem(k){
   else if(k==="skip"){S.items.skip--;B.queue.push({d:B.cur.d,c:B.cur.c});clearInterval(B.timer);next();return save()}
   else if(k==="shield"){if(B.guard>=3)return;S.items.shield--;B.guard++}
   else if(k==="time"){S.items.time--;B.t=Math.min(B.tmax+10,B.t+10);B.tmax+=10}
+  else if(k==="potion"){if(B.hearts>=B.maxHearts)return toast("Hearts are already full");S.items.potion--;B.hearts++}
   else if(k==="double"){if(B.double)return;S.items.double--;B.double=true;toast("⚡ Next hit x2")}
   SFX.coin();save();hud();
 }
@@ -5063,7 +5079,7 @@ function advFill(list,nb,ch,n,bad,boss){   // top up with card questions so ther
 /* ---------- the chapter's content, cached so it is only written once ---------- */
 async function advContent(nbId,ci,force){
   const nb=NBS().find(d=>d.id===nbId),ch=advChapters(nb)[ci],st=advGet(nbId).ch[ci]||{},sig=advSig(ch),old=st.content;
-  if(!force&&old&&old.v===ADV_V&&old.sig===sig&&(old.lesson.ai||!(await advAI())))return old;
+  if(!force&&old&&old.v===ADV_V&&old.sig===sig&&(old.lesson.ai||st.arena||st.phase==="explore"||st.phase==="arena"||!(await advAI())))return old;
   let lesson=null;
   if(await advAI()){
     try{busy("🧙 Sage is reading the whole chapter and planning your lessons…");
@@ -5074,7 +5090,7 @@ async function advContent(nbId,ci,force){
     catch(e){lesson=null;aiLog("Adventure lesson failed: "+e.message);toast("⚠️ Sage couldn't write the lesson ("+e.message.slice(0,80)+") — using your notes directly")}
     busy()
   }
-  if(!lesson)lesson=advOfflineLesson(nb,ch);
+  if(!lesson){if(!force&&old&&old.v===ADV_V&&old.sig===sig)return old;lesson=advOfflineLesson(nb,ch)}
   const content={v:ADV_V,sig,lesson,practice:null,boss:null};
   advPut(nbId,a=>{a.ch[ci]={done:(a.ch[ci]||{}).done,best:(a.ch[ci]||{}).best,content,lessonAt:0,passed:{},solved:[],phase:"lesson"}});
   return content
@@ -5135,37 +5151,53 @@ function advStop(){
   removeEventListener("keydown",ADV.kd,true);removeEventListener("keyup",ADV.ku,true);removeEventListener("blur",ADV.blur);removeEventListener("resize",ADV.rs);
   ADV.root.remove();ADV=null;document.body.classList.remove("inadv")
 }
-function advOpen(nbId){go("adventure",nbId)}
-function advBanner(d){
-  if(d.type==="spellbook"||!advReadyNB(d))return"";
-  const v=advGet(d.id),n=advChapters(d).length,done=Object.values(v.ch).filter(c=>c.done).length;
-  return`<section class="adv-banner" onclick="advOpen('${d.id}')"><canvas width="96" height="96" class="adv-face" data-sage="1"></canvas><div><div class="eyebrow">NOTEBOOK ADVENTURE</div><b>Sage is waiting at the gate</b><div class="mu">Learn the chapter · explore · survive the arena · face the boss — ${done}/${n} chapter${n>1?"s":""} cleared</div></div><button class="gold">${done||v.ch[0]?"Continue":"Enter"} ▶</button></section>`
+function advOpen(nbId){go("region",nbId)}
+/* ================= one notebook mode =================
+   The realm path (stages, stars, a boss at the end) IS the adventure: each stop on the path is a chapter that is
+   taught, explored and fought. Everything the old battles had lives on in the arena. Spellbooks keep their own path. */
+ITEMS.potion={e:"🧪",n:"Potion",d:"Heal during a fight",p:50};
+if(S.items.potion==null)S.items.potion=1;
+const advUnified=d=>!!d&&d.type!=="spellbook"&&advReadyNB(d);
+function advOpenTo(d,chs,v){          // chapters already won in the old stage mode stay won-through, nobody starts again
+  const old=stagesOf(d),s=S.stars[d.id]||{},won=old.filter((_,k)=>s[k]>0).length;
+  return Math.min(chs.length-1,Math.max(v.open,old.length?Math.floor(won/old.length*chs.length):0))
 }
+function advProg(d){const nb=NBS().find(x=>x.id===d.id),v=advGet(d.id),chs=advChapters(nb);return{n:chs.length,won:chs.filter((_,i)=>(v.ch[i]||{}).done).length}}
+function advBanner(d){return`<div class="adv-say"><canvas width="96" height="96" data-sage="1" class="adv-face"></canvas><div><b>Sage</b><p>${Object.keys(advGet(d.id).ch).length?`Back again, ${esc(S.name)}. Your next fight is waiting on the path.`:`Welcome, ${esc(S.name)}. Tap a stop on the path: I teach it first, then you explore it and fight for it.`}</p></div></div>`}
 function advFaces(){document.querySelectorAll("canvas[data-sage]").forEach(c=>{const x=c.getContext("2d");x.clearRect(0,0,c.width,c.height);x.save();x.translate(c.width/2,c.height*.93);x.scale(c.width/64,c.width/64);drawSage(x,0);x.restore()})}
-
-/* chapter map: the hub */
-function vAdventure(){
+function advRealm(d){
   if(ADV)return;                       // a stray re-render must never tear down a game in progress
-  const nb=NBS().find(d=>d.id===arg);if(!advReadyNB(nb)){toast("This notebook needs a few more notes before it can become an adventure");return go(nb?"region":"map",arg)}
-  const chs=advChapters(nb),v=advGet(nb.id);
+  const nb=NBS().find(x=>x.id===d.id),chs=advChapters(nb),v=advGet(d.id),open=advOpenTo(d,chs,v),stars=S.stars[d.id]||{};
+  if(open>v.open)advPut(d.id,a=>a.open=open);
+  if(S.last!==d.id){S.last=d.id;save()}
+  const won=chs.filter((_,i)=>(v.ch[i]||{}).done).length,all=won===chs.length,cur=chs.findIndex((_,i)=>!(v.ch[i]||{}).done);
   const chips=i=>{const l=chapterStages(v,i);return l.length?`<div class="adv-chips">${l.map(c=>`<span class="s${c.stage}" title="${STAGES[c.stage]}">${STAGEI[c.stage]} ${esc(c.name)}</span>`).join("")}</div>`:""};
-  app.innerHTML=`<div class="row"><button class="alt" onclick="go('region','${nb.id}')">←</button><h2 style="margin:0">🧭 ${esc(nb.name)} — the Adventure</h2><span></span></div>
-  <div class="adv-say"><canvas width="96" height="96" data-sage="1" class="adv-face"></canvas><div><b>Sage</b><p>${v.ch[0]?`Back again, ${esc(S.name)}! Pick up where you left off.`:`Welcome, ${esc(S.name)}. I have read your scrolls. I'll teach you each chapter first — only then do we fight.`}</p></div></div>
-  <div class="glass"><b>Adventure settings</b><div class="row" style="justify-content:flex-start;margin-top:8px;flex-wrap:wrap">
-    <label class="mu">Stations to open the gate <select onchange="advPut('${nb.id}',a=>a.need=+this.value)">${[3,5,8].map(n=>`<option ${v.need===n?"selected":""}>${n}</option>`).join("")}</select></label>
-    <label class="mu">Monster waves <select onchange="advPut('${nb.id}',a=>a.waves=+this.value)">${[2,3,4].map(n=>`<option ${v.waves===n?"selected":""}>${n}</option>`).join("")}</select></label></div></div>
-  <div class="adv-map">${chs.map((c,i)=>{const st=v.ch[i]||{},open=i<=v.open;return`<div class="adv-node ${st.done?"done":""} ${open?"":"lock"}">
-    <div class="adv-orb">${st.done?"★":open?i+1:"🔒"}</div><div style="flex:1;min-width:0"><b>${esc((st.content&&st.content.lesson.title)||c.title)}</b><div class="mu">${st.done?`Cleared · ${chapterStages(v,i).filter(c=>c.stage===4).length} of ${chapterStages(v,i).length} concepts mastered`:open?(st.arena?(st.arena.boss?"Paused at the boss":"Paused in wave "+st.arena.wave):({lesson:"Sage's lesson in progress",explore:"Exploring — "+(st.solved||[]).length+" crystal(s) solved",arena:"At the arena gate"})[st.phase]||"Ready to begin"):"Clear the chapter before this one"}</div>${chips(i)}</div>
-    ${open?`<div style="display:grid;gap:6px"><button class="${st.done?"alt":"gold"}" onclick="advPlay('${nb.id}',${i})">${st.done?"Replay":st.phase?"Resume":"Begin"}</button>${st.content?`<button class="alt sm" onclick="advRewrite('${nb.id}',${i})">↻ New content</button>`:""}</div>`:""}</div>`}).join("")}</div>
-  <div class="mu" style="margin-top:8px">👀 introduced · ✍️ practised · 💡 understood · 🔮 mastered (several correct answers of different kinds, including under pressure)</div>
-  <div class="mu" style="margin-top:8px">${aiReady()?"Sage writes each chapter from your notes the first time, then remembers it.":"🔒 Sage's full lessons need your AI keys (or a local model). Without them, lessons and questions are built straight from your notebook's cards."}</div>`;
+  const star=n=>"⭐".repeat(n)+"☆".repeat(3-n);
+  let path="";
+  chs.forEach((c,i)=>{
+    const st=v.ch[i]||{},can=i<=open,s=stars["c"+i]||0;
+    const state=!can?"Clear the stop before this one":st.arena?(st.arena.boss?"Paused at the boss":"Paused in wave "+st.arena.wave):st.done?"Cleared — replay for more stars":({lesson:"Sage's lesson in progress",explore:"Exploring · "+(st.solved||[]).length+" crystal(s) solved",arena:"At the arena gate"})[st.phase]||"Learn · explore · fight · boss";
+    path+=`<div class="node ${can?"":"lock"} ${i===cur?"cur":""}" ${i===cur?`data-av="${avatar()}"`:""} ${can?`onclick="advPlay('${d.id}',${i})"`:""}>${can?MONS[(i+hueOf(d.id))%MONS.length][1]:"🔒"}<small>${star(s)}</small></div>
+      <div class="mu center adv-stop"><b>${esc((st.content&&st.content.lesson.title)||c.title)}</b><br><span class="sm-m">${state}</span>${chips(i)}
+      ${can?`<div class="adv-stopbtns"><button class="gold sm" onclick="advPlay('${d.id}',${i})">${st.arena||st.phase?"Resume":st.done?"Replay":"▶ Play"}</button><button class="alt sm" onclick="advQuick('${d.id}',${i})" title="Skip the lesson and fight straight away">⚡ Quick battle</button>${st.content?`<button class="alt sm" onclick="advRewrite('${d.id}',${i})" title="Have Sage write this stop again">↻</button>`:""}</div>`:""}</div><div class="link"></div>`});
+  const bs=stars.boss||0,B_=BOSSES[hueOf(d.id)%BOSSES.length];
+  path+=`<div class="node boss ${all?"":"lock"} ${all&&!bs?"cur":""}" ${all&&!bs?`data-av="${avatar()}"`:""} ${all?`onclick="advRealmBoss('${d.id}')"`:""}>${all?B_[1]:"🔒"}<small>${star(bs)}</small></div><div class="mu center" style="margin-top:20px">${all?esc(B_[0])+" — the whole notebook":"Clear every stop to face the realm boss"}</div>`;
+  app.innerHTML=`<section class="realm-banner"><button class="alt" onclick="go('map')">←</button><div class="rb-art">${d.emoji||"📘"}</div><div style="flex:1;min-width:0"><div class="eyebrow">REALM</div><h1>${esc(d.name)}</h1><div class="mu">${won}/${chs.length} stops cleared · ${d.cards.length} cards · ${mastery(d)}% mastered</div><div class="bar" style="margin-top:8px"><i style="width:${mastery(d)}%"></i></div><div class="row" style="justify-content:flex-start;margin-top:8px"><button class="alt sm" onclick="staged=[];go('nb','${d.id}')">📄 Handouts</button><button class="alt sm" onclick="go('train','${d.id}')">🃏 Flashcards</button></div></div></section>
+  ${advBanner(d)}<div class="path">${path}</div>
+  <div class="mu center">👀 introduced · ✍️ practised · 💡 understood · 🔮 mastered</div>
+  <details class="glass"><summary><b>Game settings</b></summary><div class="row" style="justify-content:flex-start;margin-top:8px;flex-wrap:wrap">
+    <label class="mu">Crystals to open the gate <select onchange="advPut('${d.id}',a=>a.need=+this.value)">${[3,5,8].map(n=>`<option ${v.need===n?"selected":""}>${n}</option>`).join("")}</select></label>
+    <label class="mu">Monster waves <select onchange="advPut('${d.id}',a=>a.waves=+this.value)">${[2,3,4].map(n=>`<option ${v.waves===n?"selected":""}>${n}</option>`).join("")}</select></label></div>
+    <div class="mu" style="margin-top:6px">${aiReady()?"Sage writes each stop from your notes the first time, then remembers it.":"🔒 Sage's full lessons need your AI keys (or a local model). Without them, lessons and questions come straight from your cards."}</div></details>
+  ${joyPanel(d)}${papersHTML(d)}`;
   advFaces()
 }
-function advRewrite(nbId,ci){if(!confirm("Throw away this chapter's lesson and questions and have them written again? Your XP and mastery stay."))return;advPut(nbId,a=>{const c=a.ch[ci];if(c){delete c.content;delete c.arena;delete c.run;c.phase="";c.solved=[];c.lessonAt=0;c.passed={}}a.bad=[]});vAdventure()}
+function vAdventure(){if(ADV)return;go("region",arg)}
+function advRewrite(nbId,ci){if(!confirm("Throw away this stop's lesson and questions and have them written again? Your XP, stars and mastery stay."))return;advPut(nbId,a=>{const c=a.ch[ci];if(c){delete c.content;delete c.arena;delete c.run;c.phase="";c.solved=[];c.lessonAt=0;c.passed={}}a.bad=[]});vRegion()}
 
 async function advPlay(nbId,ci){
   const content=await advContent(nbId,ci);
-  if(view!=="adventure"||arg!==nbId)return;
+  if(view!=="region"||arg!==nbId)return;
   const st=advGet(nbId).ch[ci];
   if(st.done&&!st.arena&&!st.run)advPut(nbId,a=>{Object.assign(a.ch[ci],{phase:"lesson",solved:[],lessonAt:0,passed:{}})});
   advStart(nbId,ci,content);
@@ -5174,15 +5206,36 @@ async function advPlay(nbId,ci){
   if(now.phase==="explore"||now.phase==="arena"){advExplore();advPrepare(nbId,ci).catch(e=>aiLog("Adventure questions: "+e.message));return}
   advLessonUI()
 }
+/* straight into the fight: uses the questions already written for this stop, or your cards — no waiting */
+function advQuick(nbId,ci){
+  const nb=NBS().find(d=>d.id===nbId),ch=advChapters(nb)[ci],st=advGet(nbId).ch[ci]||{},c=st.content;
+  const practice=c&&c.practice&&c.practice.length>=6?c.practice.slice():advFill([],nb,ch,14,advGet(nbId).bad);
+  if(!practice.length)return toast("No questions here yet — press Play so Sage can write some");
+  advPut(nbId,a=>a.ch[ci]=a.ch[ci]||{});
+  advStart(nbId,ci,{lesson:c?c.lesson:{concepts:[],ai:false},practice,boss:[]});
+  ADV.quick=true;ADV.run={first:{},start:ADV.run.start};advArena()
+}
+/* the last stop: one boss asking about the whole notebook */
+function advRealmBoss(nbId){
+  const nb=NBS().find(d=>d.id===nbId),chs=advChapters(nb),v=advGet(nbId);
+  let boss=[];chs.forEach((_,i)=>{const c=(v.ch[i]||{}).content;if(c&&c.boss)boss.push(...shuffle(c.boss).slice(0,3).map(q=>({...q,ci:i})))});
+  boss=shuffle(boss).slice(0,8);
+  const have=new Set(boss.map(qKey));
+  for(const x of weakest(400).filter(x=>x.d.id===nbId)){if(boss.length>=12)break;const q=advCardQ(nb,x.c,true);if(!have.has(qKey(q))){have.add(qKey(q));boss.push(q)}}
+  if(!boss.length)return toast("No questions yet — clear a stop first");
+  advPut(nbId,a=>a.ch.realm=a.ch.realm||{});
+  advStart(nbId,"realm",{lesson:{concepts:[],ai:false},practice:boss,boss});
+  ADV.realm=true;ADV.run={first:{},start:{}};advArena()
+}
 function advStart(nbId,ci,content){
   advStop();
   const root=document.createElement("div");root.id="adv";
   root.innerHTML=`<canvas id="adv-cv"></canvas><div id="adv-hud"></div><div id="adv-ui"></div>`;
   document.body.appendChild(root);document.body.classList.add("inadv");$("#nav").innerHTML="";const fab=$("#calcfab");fab&&fab.remove();
-  const nb=NBS().find(d=>d.id===nbId),st=advGet(nbId).ch[ci];
+  const nb=NBS().find(d=>d.id===nbId),st=advGet(nbId).ch[ci]||{};
   ADV={nbId,ci,nb,content,root,cv:root.querySelector("#adv-cv"),hud:root.querySelector("#adv-hud"),ui:root.querySelector("#adv-ui"),
     mode:"lesson",at:st.lessonAt||0,solved:(st.solved||[]).slice(),keys:new Set(),stick:null,t:0,fx:[],floats:[],shake:0,undo:{},run:st.run||{first:{},start:Object.fromEntries(chapterStages(advGet(nbId),ci).map(c=>[c.name,c.stage]))},
-    inv:{potion:1,shield:0,power:0,hint:1,time:0},missed:new Map()};
+    inv:advInv(),missed:new Map()};
   ADV.cx=ADV.cv.getContext("2d");
   ADV.rs=()=>{const r=devicePixelRatio||1;ADV.W=innerWidth;ADV.H=innerHeight;ADV.cv.width=ADV.W*r;ADV.cv.height=ADV.H*r;ADV.cx.setTransform(r,0,0,r,0,0)};
   ADV.rs();addEventListener("resize",ADV.rs);
@@ -5194,6 +5247,9 @@ function advStart(nbId,ci,content){
     advDraw(dt);ADV.raf=requestAnimationFrame(frame)};
   ADV.raf=requestAnimationFrame(frame)
 }
+/* one backpack for the whole game: what you buy in the shop or win in a fight is what you carry */
+const BAG={potion:"potion",shield:"shield",power:"double",hint:"fifty",time:"time",skip:"skip"};
+const advInv=()=>Object.defineProperties({},Object.fromEntries(Object.entries(BAG).map(([k,item])=>[k,{enumerable:true,get:()=>S.items[item]|0,set:v=>{S.items[item]=v;save()}}])));
 const advTyping=e=>{const t=e.target;return t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))};
 function advKeyDown(e){
   if(!ADV)return;
@@ -5213,17 +5269,19 @@ function advKeyDown(e){
     if(/^[1-4]$/.test(k)){const b=ADV.ui.querySelector(`[data-opt="${+k-1}"]`);if(b&&!b.disabled)b.click()}
     if(k==="tab"){e.preventDefault();arenaCycle()}
     if(k==="enter"){const b=ADV.ui.querySelector("[data-next]");if(b){e.preventDefault();b.click()}}
-    const P={z:"potion",x:"shield",c:"power",v:"hint",b:"time"}[k];if(P)arenaUse(P)
-    if(k==="q")advAskBox()
+    const P={z:"potion",x:"shield",c:"power",v:"hint",b:"time",n:"skip"}[k];if(P)arenaUse(P)
+    if(k==="q")arenaSkill();if(k==="h")advAskBox()
   }
 }
-function advLeave(){const id=ADV&&ADV.nbId;if(ADV&&ADV.mode==="arena"&&ADV.A&&!ADV.A.over&&!ADV.A.orb)arenaSave();advStop();go("adventure",id)}
+function advLeave(){const id=ADV&&ADV.nbId;if(ADV&&ADV.mode==="arena"&&ADV.A&&!ADV.A.over&&!ADV.A.orb)arenaSave();advStop();go("region",id)}
 function advPause(){
   if(!ADV||ADV.ui.querySelector("[data-pause]"))return;
   if(ADV.mode==="lesson")return advLeave();
-  const was=ADV.frozen;ADV.frozen=true;const el=document.createElement("div");el.className="adv-dim";el.dataset.pause="1";el.dataset.modal="1";
-  el.innerHTML=`<div class="adv-box center"><h2>⏸ Paused</h2><p class="mu">${ADV.mode==="arena"?"Your fight is saved — you can resume it later.":"Your progress is saved."}</p><div class="row" style="justify-content:center"><button data-next="1" class="gold">Keep playing</button><button class="alt">Leave adventure</button></div></div>`;
-  ADV.ui.appendChild(el);const[a,b]=el.querySelectorAll("button");a.onclick=()=>{el.remove();ADV.frozen=was};b.onclick=advLeave
+  if(ADV.ui.querySelector(".qte"))return;
+  const was=ADV.frozen,pot=ADV.mode==="arena"&&ADV.A&&!ADV.A.over?Math.floor(ADV.A.pot/2):0;ADV.frozen=true;const el=document.createElement("div");el.className="adv-dim";el.dataset.pause="1";el.dataset.modal="1";
+  el.innerHTML=`<div class="adv-box center"><h2>⏸ Paused</h2><p class="mu">${ADV.quick||ADV.realm?"A quick or realm fight is not saved if you leave.":ADV.mode==="arena"?"Your fight is saved — you can resume it later.":"Your progress is saved."}</p><div class="row" style="justify-content:center"><button data-next="1" class="gold">Keep playing</button><button class="alt">${ADV.quick||ADV.realm?"Leave the fight":"Leave adventure"}</button>${pot?`<button class="alt" data-a="flee">🏃 Flee with ${pot} 🪙</button>`:""}</div></div>`;
+  ADV.ui.appendChild(el);const[a,b]=el.querySelectorAll("button");a.onclick=()=>{el.remove();ADV.frozen=was};b.onclick=advLeave;
+  const f=el.querySelector('[data-a="flee"]');if(f)f.onclick=()=>{const g=gainGold(pot);ADV.A.over=true;advClearSave();save();toast(`🏃 You slipped away with ${g} gold`);advLeave()}
 }
 
 /* ================= Sage's lesson ================= */
@@ -5240,13 +5298,13 @@ function advLab(host,lab){
   host.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{const i=+b.dataset.l,l=lab.levels[i];tried.add(i);b.classList.add("on");host.querySelector(`[data-b="${i}"]`).style.width=Math.max(3,l.result/max*100)+"%";host.querySelector(`[data-v="${i}"]`).textContent=l.result;
     host.querySelector(".adv-labn").innerHTML=mf(l.note)+(tried.size>=2&&lab.conclusion?`<div class="adv-ok">What it shows: ${mf(lab.conclusion)}</div>`:"");tone(400+i*120,.12,"triangle",.05)})
 }
-const advContentNow=()=>((advGet(ADV.nbId).ch[ADV.ci]||{}).content)||ADV.content;
+const advContentNow=()=>ADV.quick||ADV.realm?ADV.content:((advGet(ADV.nbId).ch[ADV.ci]||{}).content)||ADV.content;
 function advLessonUI(){
   ADV.mode="lesson";ADV.hud.innerHTML="";ADV.content=advContentNow();
   const L=ADV.content.lesson,n=L.concepts.length,i=ADV.at;
   if(i>=n)return advLessonDone();
   const c=L.concepts[i],st=advGet(ADV.nbId).ch[ADV.ci]||{},passed=(st.passed||{})[i]||0;
-  const top=`<div class="adv-top"><button class="alt" onclick="advLeave()">← Map</button><div class="adv-dots">${L.concepts.map((x,k)=>`<i class="${(st.passed||{})[k]>=Math.max(1,(x.checks||[]).length)?"done":k===i?"on":""}" title="${esc(x.name)}" data-d="${k}"></i>`).join("")}</div><span class="mu">${i+1}/${n}</span></div>`;
+  const top=`<div class="adv-top"><button class="alt" onclick="advLeave()">← Path</button><div class="adv-dots">${L.concepts.map((x,k)=>`<i class="${(st.passed||{})[k]>=Math.max(1,(x.checks||[]).length)?"done":k===i?"on":""}" title="${esc(x.name)}" data-d="${k}"></i>`).join("")}</div><span class="mu">${i+1}/${n}</span></div>`;
   if(!c.ready){
     ADV.ui.innerHTML=`<div class="adv-lesson">${top}<div class="adv-scene"><canvas width="220" height="240" data-sage="1" class="adv-wizard"></canvas><div class="adv-speech"><div class="adv-name">Sage</div><h2>${mf(c.name)}</h2><p id="adv-wait">🧙 <i>One moment, I'm preparing this lesson…</i></p></div></div></div>`;
     advFaces();const at=ADV;
@@ -5386,7 +5444,7 @@ function advAskQ(host,q,{onRight,onWrong,onAnswer,lock=false}={}){
     const inp=wrap.querySelector("input,textarea"),btn=wrap.querySelector(".adv-ask button");
     const submit=async()=>{
       const v=inp.value.trim();if(!v||done||busyNow)return;
-      let ok=q.type==="fill"?judgeLocal(v,q.answer).ok:false,judged=ok;
+      let ok=q.type==="fill"?judgeLocal(v,q.answer).ok||((S.alts||{})[advAltKey(q)]||[]).includes(norm(v)):false,judged=ok;
       if(!ok&&v.length>1){busyNow=true;btn.textContent="🧙 Checking…";ADV&&(ADV.judging=true);
         if(await advAI())try{
           if(q.type==="open"){const r=await advGradeOpen(q,v);if(r){ok=r.correct;judged=true;feedback=[r.good,r.missing&&"Missing: "+r.missing].filter(Boolean).join(" ")}}
@@ -5404,26 +5462,28 @@ function advAskQ(host,q,{onRight,onWrong,onAnswer,lock=false}={}){
   }
   return wrap
 }
+const advAltKey=q=>(ADV?ADV.nbId:"")+"::"+(q.card||q.q);
 /* every answer is logged against its concept; only the FIRST try at a question counts towards XP */
 function advRecord(q,ok,phase){
   const k=qKey(q),run=ADV.run;
   if(!(k in run.first)){run.first[k]=ok;S.st.answered++;if(ok){S.st.correct++;S.daily.right++;questProg("ans",1)}touchStreak()}
   const names=q.concepts&&q.concepts.length?q.concepts:[q.concept];
-  advPut(ADV.nbId,a=>{for(const n of names){const c=advConcept(a,ADV.ci,n);c.h.push({qk:k,ok:!!ok,type:q.type,kind:q.kind||"concept",ph:phase,t:Date.now()});c.h=c.h.slice(-14)}const x=a.ch[ADV.ci];if(x)x.run=run});
+  const ci=q.ci??ADV.ci;
+  if(ci!=="realm")advPut(ADV.nbId,a=>{for(const n of names){const c=advConcept(a,ci,n);c.h.push({qk:k,ok:!!ok,type:q.type,kind:q.kind||"concept",ph:phase,t:Date.now()});c.h=c.h.slice(-14)}const x=a.ch[ADV.ci];if(x&&!ADV.quick&&!ADV.realm)x.run=run});
   if(q.card){const key=ADV.nbId+"::"+q.card;if(!(k in ADV.undo))ADV.undo[k]={key,box:S.box[key],miss:S.miss[key]};S.box[key]=ok?Math.min(5,(S.box[key]||0)+1):0;srs(key);if(!ok)S.miss[key]=(S.miss[key]||0)+1}
   else if(!ok&&(q.type==="mcq"||q.type==="fill")&&q.answer.length<=140)ADV.missed.set(q.q,q);
   save()
 }
 /* a reported question leaves no trace: not in mastery, XP, reviews or the chapter's question bank */
-function advReport(q){
+function advReport(q,keep){       // keep = only undo the mark, the question itself was fine
   const k=qKey(q),run=ADV.run;
   if(k in run.first){S.st.answered=Math.max(0,S.st.answered-1);if(run.first[k])S.st.correct=Math.max(0,S.st.correct-1);delete run.first[k]}
   const u=ADV.undo[k];if(u){if(u.box===undefined)delete S.box[u.key];else S.box[u.key]=u.box;if(u.miss===undefined)delete S.miss[u.key];else S.miss[u.key]=u.miss;delete ADV.undo[k]}
   ADV.missed.delete(q.q);
-  advPut(ADV.nbId,a=>{for(const c of Object.values(a.k||{}))c.h=(c.h||[]).filter(x=>x.qk!==k);a.bad=[...new Set([...(a.bad||[]),k])].slice(-200);
-    const x=a.ch[ADV.ci];if(x){x.run=run;if(x.content)for(const l of["practice","boss"])if(x.content[l])x.content[l]=x.content[l].filter(y=>qKey(y)!==k)}});
-  if(ADV.content)for(const l of["practice","boss"])if(ADV.content[l])ADV.content[l]=ADV.content[l].filter(y=>qKey(y)!==k);
-  save();aiLog("Adventure question reported: "+q.q.slice(0,100))
+  advPut(ADV.nbId,a=>{for(const c of Object.values(a.k||{}))c.h=(c.h||[]).filter(x=>x.qk!==k);if(!keep)a.bad=[...new Set([...(a.bad||[]),k])].slice(-200);
+    const x=a.ch[ADV.ci];if(x&&!ADV.quick&&!ADV.realm){x.run=run;if(x.content&&!keep)for(const l of["practice","boss"])if(x.content[l])x.content[l]=x.content[l].filter(y=>qKey(y)!==k)}});
+  if(ADV.content&&!keep)for(const l of["practice","boss"])if(ADV.content[l])ADV.content[l]=ADV.content[l].filter(y=>qKey(y)!==k);
+  save();if(!keep)aiLog("Adventure question reported: "+q.q.slice(0,100))
 }
 /* questions you got wrong become notebook cards, so they come back in battles and reviews */
 function advFlushMissed(){
@@ -5572,7 +5632,7 @@ function advExplain(host,q,given){
 }
 
 /* ================= arena: waves, then the boss ================= */
-const POW={potion:{e:"🧪",n:"Healing potion",d:"+45 health",k:"Z"},shield:{e:"🛡️",n:"Ward",d:"Blocks the next 2 hits",k:"X"},power:{e:"⚡",n:"Power rune",d:"Double damage for 2 strikes",k:"C"},hint:{e:"💡",n:"Hint scroll",d:"Removes 2 wrong options and gives a hint",k:"V"},time:{e:"⏳",n:"Hourglass",d:"The spell slows: much more time",k:"B"}};
+const POW={potion:{e:"🧪",n:"Healing potion",d:"+45 health",k:"Z"},shield:{e:"🛡️",n:"Ward",d:"Blocks the next 2 hits",k:"X"},power:{e:"⚡",n:"Power rune",d:"Double damage for 2 strikes",k:"C"},hint:{e:"💡",n:"Hint scroll",d:"Removes 2 wrong options and gives a hint",k:"V"},time:{e:"⏳",n:"Hourglass",d:"The spell slows: much more time",k:"B"},skip:{e:"⏭",n:"Skip",d:"Dodge this spell (it returns later)",k:"N"}};
 const MK={
   slime:{n:"Muddle Slime",col:"#5fd36a",shot:"blob"},bat:{n:"Forget-Bat",col:"#b98cff",shot:"rings"},golem:{n:"Misconception Golem",col:"#c9a86a",shot:"rock"},
   wraith:{n:"Doubt Wraith",col:"#cfd6ff",shot:"wisp"},imp:{n:"Guesswork Imp",col:"#ff8a4a",shot:"fire"},eye:{n:"Staring Riddle",col:"#ff6fb0",shot:"beam"},
@@ -5582,7 +5642,7 @@ const BOSSN=["The Exam Dragon","Archon of Confusion","The Syllabus Colossus","Wa
 function advArenaIntro(){
   advPut(ADV.nbId,a=>a.ch[ADV.ci].phase="arena");
   const sv=(advGet(ADV.nbId).ch[ADV.ci]||{}).arena;
-  const el=advModal(`<div class="adv-name">The arena gate</div><h2>Survive ${advGet(ADV.nbId).waves} waves, then the boss</h2><p>Monsters hurl their questions at you as <b>spells</b>. Answer before one lands to deflect it and strike. Click or tap a monster (or press Tab) to choose your target.</p><p class="mu">100 health · 3 lives · power-ups on Z X C V B · waves get harder: understand → apply → reason</p>
+  const el=advModal(`<div class="adv-name">The arena gate</div><h2>Survive ${advGet(ADV.nbId).waves} waves, then the boss</h2><p>Monsters hurl their questions at you as <b>spells</b>. Answer before one lands to deflect it and strike. Chain answers to charge your <b>${(SKILL[S.cls]||SKILL.mage).n}</b> and catch fire.</p><p class="mu">3 lives · Q skill · power-ups Z X C V B N · tap a monster (or Tab) to target it · the gold you build up is banked only if you win</p>
    <div class="row" style="justify-content:flex-start;flex-wrap:wrap;gap:8px">${sv?`<button class="gold" data-next="1">Resume ${sv.boss?"the boss fight":"wave "+sv.wave} ▶</button><button class="alt" data-a="new">Start over</button>`:`<button class="gold" data-next="1">Fight! ⚔️</button>`}<button class="alt" data-a="back">Not yet</button></div>`);
   el.querySelector("[data-next]").onclick=e=>{e.target.disabled=true;advArena(el,sv)};
   const fresh=el.querySelector('[data-a="new"]');if(fresh)fresh.onclick=()=>{fresh.disabled=true;advClearSave();advArena(el)};
@@ -5591,23 +5651,25 @@ function advArenaIntro(){
 const advClearSave=()=>advPut(ADV.nbId,a=>{if(a.ch[ADV.ci])delete a.ch[ADV.ci].arena});
 /* the fight is saved after every exchange, so closing the app or leaving doesn't throw it away */
 function arenaSave(){
-  const A=ADV&&ADV.A;if(!A||A.over)return;
-  const s={wave:A.wave,boss:A.boss,hp:A.hp,lives:A.lives,lost:A.lost,shield:A.shield,power:A.power,streak:A.streak,target:A.target,inv:{...ADV.inv},mons:A.mons.map(m=>({kind:m.kind,name:m.name,hp:m.hp,max:m.max})),used:A.used.slice(-60),retry:A.retry.map(qKey),t:Date.now()};
+  const A=ADV&&ADV.A;if(!A||A.over||ADV.quick||ADV.realm)return;
+  const s={wave:A.wave,boss:A.boss,hp:A.hp,lives:A.lives,lost:A.lost,shield:A.shield,power:A.power,streak:A.streak,target:A.target,energy:A.energy,pot:A.pot,best:A.best,right:A.right,wrong:A.wrong,free:A.free,mons:A.mons.map(m=>({kind:m.kind,name:m.name,hp:m.hp,max:m.max})),used:A.used.slice(-60),retry:A.retry.map(qKey),t:Date.now()};
   advPut(ADV.nbId,a=>{const x=a.ch[ADV.ci];if(x){x.arena=s;x.run=ADV.run;x.phase="arena"}})
 }
 async function advArena(intro,resume){
-  const at=ADV;
-  if(!((advContentNow().boss)||[]).length)busy("⚔️ The monsters are gathering — Sage is writing and checking their questions…");
-  let c;try{c=await advPrepare(ADV.nbId,ADV.ci)}catch(e){busy();intro&&advClose(intro);return toast("⚠️ "+e.message)}
+  const at=ADV,solo=ADV.quick||ADV.realm;
+  if(!solo&&!((advContentNow().boss)||[]).length)busy("⚔️ The monsters are gathering — Sage is writing and checking their questions…");
+  let c;try{c=solo?ADV.content:await advPrepare(ADV.nbId,ADV.ci)}catch(e){busy();intro&&advClose(intro);return toast("⚠️ "+e.message)}
   busy();if(ADV!==at)return;
-  ADV.content=advContentNow();
-  ADV.mode="arena";ADV.frozen=false;ADV.fx=[];ADV.floats=[];ADV.ui.innerHTML=`<div class="adv-qpanel" id="adv-qp"></div>`;ADV.cv.onpointerdown=arenaTap;
-  const v=advGet(ADV.nbId);
-  const A=ADV.A={hp:100,max:100,lives:3,lost:0,wave:0,waves:v.waves,mons:[],target:0,attacker:-1,orb:null,shield:0,power:0,streak:0,boss:false,used:[],retry:[],over:false,wait:1.4,banner:"",bannerT:0,cast:0,hurt:0,vig:0,hit:0};
-  if(!resume)return arenaWave();
-  Object.assign(A,{hp:resume.hp,lives:resume.lives,lost:resume.lost,shield:resume.shield,power:resume.power,streak:resume.streak||0,wave:resume.wave,boss:resume.boss,used:resume.used||[],target:resume.target||0});
+  if(!solo)ADV.content=advContentNow();
+  ADV.mode="arena";ADV.frozen=false;ADV.fx=[];ADV.floats=[];ADV.ui.innerHTML=`<div class="adv-qpanel" id="adv-qp"></div>`;ADV.hud.innerHTML="";ADV.cv.onpointerdown=arenaTap;
+  const v=advGet(ADV.nbId),hp=S.cls==="knight"?120:100;
+  const A=ADV.A={hp,max:hp,lives:3,lost:0,wave:0,waves:ADV.realm?0:ADV.quick?2:v.waves,mons:[],target:0,attacker:-1,orb:null,shield:0,power:0,streak:0,boss:false,used:[],retry:[],over:false,wait:1.4,banner:"",bannerT:0,cast:0,hurt:0,vig:0,hit:0,
+    energy:0,armed:false,pot:0,best:0,right:0,wrong:0,free:S.cls==="mage"?1:0,fever:false,count:0,missed:[],tierUps:0,petXp:0,loot:[],art:arenaArt()};
+  if(!resume)return ADV.realm?arenaBoss():arenaWave();
+  Object.assign(A,{hp:resume.hp,lives:resume.lives,lost:resume.lost,shield:resume.shield,power:resume.power,streak:resume.streak||0,wave:resume.wave,boss:resume.boss,used:resume.used||[],target:resume.target||0,
+    energy:resume.energy||0,pot:resume.pot||0,best:resume.best||0,right:resume.right||0,wrong:resume.wrong||0,free:resume.free??A.free});
   const bank=c.practice.concat(c.boss);A.retry=(resume.retry||[]).map(k=>bank.find(q=>qKey(q)===k)).filter(Boolean);
-  Object.assign(ADV.inv,resume.inv||{});A.mons=resume.mons.map((m,i)=>arenaMon(m.kind,i,m.max,m.name,m.hp));
+  A.mons=resume.mons.map((m,i)=>arenaMon(m.kind,i,m.max,m.name,m.hp));
   if(!A.mons.some(m=>m.hp>0))return A.boss?advVictory():arenaWave();
   A.wait=1.8;arenaBanner(A.boss?"The boss awaits":"Back to wave "+A.wave);arenaHud();arenaPanel()
 }
@@ -5620,38 +5682,47 @@ function arenaWave(){
 }
 function arenaBoss(){
   const A=ADV.A;A.boss=true;const hp=Math.max(5,Math.min(7,(ADV.content.boss||[]).length))*60;
-  A.mons=[arenaMon("boss",0,hp,BOSSN[(ADV.ci+hueOf(ADV.nbId))%BOSSN.length])];A.mons[0].born=-1.6;
+  A.mons=[arenaMon("boss",0,hp,(ADV.realm?BOSSES[hueOf(ADV.nbId)%BOSSES.length][0]:BOSSN[((+ADV.ci||0)+hueOf(ADV.nbId))%BOSSN.length]))];A.mons[0].born=-1.6;
   A.target=0;A.attacker=-1;A.orb=null;A.wait=3.4;A.enraged=false;A.used=A.used.filter(k=>!(ADV.content.boss||[]).some(q=>qKey(q)===k));
   arenaBanner("☠ "+A.mons[0].name+" ☠",3.2);ADV.shake=1.4;
   tone(70,1.6,"sawtooth",.12,60);tone(52,1.8,"square",.08,30,.25);arenaHud();arenaPanel();arenaSave()
 }
 const alive=()=>ADV.A.mons.map((m,i)=>i).filter(i=>ADV.A.mons[i].hp>0);
 function arenaHud(){
-  const A=ADV.A;if(!A)return;const pct=A.hp;
+  const A=ADV.A;if(!A)return;const pct=A.hp/A.max*100,sk=SKILL[S.cls]||SKILL.mage;
   if(!$("#adv-hpfill")){
-    ADV.hud.innerHTML=`<div class="adv-bar"><button class="alt" id="adv-menu" title="Pause (Esc)">☰</button><div class="adv-hp"><div id="adv-who"></div><div class="adv-hpbar"><u id="adv-hpghost" style="width:${pct}%"></u><i id="adv-hpfill" style="width:${pct}%"></i><b id="adv-hpn"></b></div></div><span class="adv-pill" id="adv-wv"></span><span class="adv-pill" id="adv-streak"></span><button class="alt" id="adv-sage">🧙 Ask</button></div><div class="adv-bosshp" id="adv-boss"></div><div class="adv-inv" id="adv-inv"></div>`;
+    ADV.hud.innerHTML=`<div class="adv-bar"><button class="alt" id="adv-menu" title="Pause (Esc)">☰</button><div class="adv-hp"><div id="adv-who"></div><div class="adv-hpbar"><u id="adv-hpghost" style="width:${pct}%"></u><i id="adv-hpfill" style="width:${pct}%"></i><b id="adv-hpn"></b></div><div class="adv-nrg" id="adv-nrg"></div></div><span class="adv-pill" id="adv-wv"></span><span class="adv-pill hot" id="adv-streak"></span><span class="adv-pill gold" id="adv-pot"></span><button class="alt" id="adv-sage" title="Ask Sage (H)">🧙 Ask</button></div><div class="adv-bosshp" id="adv-boss"></div><div class="adv-inv" id="adv-inv"></div>`;
     $("#adv-menu").onclick=advPause;$("#adv-sage").onclick=advAskBox}
-  $("#adv-who").innerHTML=`<b>${esc(S.name)}</b> <span>${"❤️".repeat(A.lives)}${"🖤".repeat(Math.max(0,3-A.lives))}</span>${A.shield?` <span>🛡️×${A.shield}</span>`:""}${A.power?` <span>⚡×${A.power}</span>`:""}`;
-  $("#adv-hpfill").style.width=pct+"%";$("#adv-hpghost").style.width=pct+"%";$("#adv-hpn").textContent=Math.ceil(A.hp)+" / "+A.max;$("#adv-hpfill").parentNode.classList.toggle("low",A.hp<=35);
+  $("#adv-who").innerHTML=`<b>${esc(S.name)}</b> <span>${"❤️".repeat(A.lives)}${"🖤".repeat(Math.max(0,3-A.lives))}</span>${A.shield?` <span>🛡️×${A.shield}</span>`:""}${A.power?` <span>⚡×${A.power}</span>`:""}${A.armed?" <span>🗡️ armed</span>":""}`;
+  $("#adv-hpfill").style.width=pct+"%";$("#adv-hpghost").style.width=pct+"%";$("#adv-hpn").textContent=Math.ceil(A.hp)+" / "+A.max;$("#adv-hpfill").parentNode.classList.toggle("low",pct<=35);
+  $("#adv-nrg").innerHTML=Array.from({length:EMAX},(_,i)=>`<i class="${i<A.energy?"on":""}"></i>`).join("");
   $("#adv-wv").textContent=A.boss?"BOSS":"Wave "+A.wave+"/"+A.waves;
-  const s=$("#adv-streak");s.textContent=A.streak>=2?"🔥 "+A.streak+" in a row":"";s.style.display=A.streak>=2?"":"none";
+  const s=$("#adv-streak");s.textContent=A.streak>=2?(A.fever?"🔥 FEVER ×":"🔥 ×")+A.streak:"";s.style.display=A.streak>=2?"":"none";
+  const p=$("#adv-pot");p.textContent=A.pot?A.pot+" 🪙 at stake":"";p.style.display=A.pot?"":"none";
+  $("#adv").classList.toggle("fever",!!A.fever);
   const b=$("#adv-boss"),m=A.mons[0];b.style.display=A.boss&&m?"":"none";if(A.boss&&m){b.innerHTML=`<b>${esc(m.name)}${A.enraged?" — ENRAGED":""}</b><div class="adv-hpbar boss"><u style="width:${Math.max(0,(m.ghost)/m.max*100)}%"></u><i style="width:${Math.max(0,m.hp/m.max*100)}%"></i></div>`}
-  $("#adv-inv").innerHTML=Object.entries(POW).map(([k,p])=>`<button title="${p.n}: ${p.d} (${p.k})" data-p="${k}" ${ADV.inv[k]?"":"disabled"}><span>${p.e}</span><small>${p.k}·${ADV.inv[k]}</small></button>`).join("");
-  $("#adv-inv").querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>arenaUse(b.dataset.p))
+  const ready=A.energy>=sk.cost&&!A.armed;
+  $("#adv-inv").innerHTML=`<button class="adv-skill ${ready?"ready":""}" data-skill="1" title="${sk.n}: ${sk.d} (Q)" ${ready?"":"disabled"}><span>${sk.e}</span><small>Q · ${Math.min(A.energy,sk.cost)}/${sk.cost}</small></button>`
+    +Object.entries(POW).map(([k,p])=>{const n=ADV.inv[k]+(k==="hint"?A.free:0);return`<button title="${p.n}: ${p.d} (${p.k})" data-p="${k}" ${n?"":"disabled"}><span>${p.e}</span><small>${p.k}·${n}</small></button>`}).join("");
+  $("#adv-inv").querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>arenaUse(b.dataset.p));
+  $("#adv-inv [data-skill]").onclick=arenaSkill
 }
 function arenaPanel(html){const p=$("#adv-qp");if(!p)return;p.innerHTML=html||"";p.classList.toggle("on",!!html);p.scrollTop=0}
 function arenaUse(k){
-  const A=ADV.A;if(ADV.mode!=="arena"||!A||A.over||!ADV.inv[k]||ADV.ui.querySelector("[data-modal]"))return;
+  const A=ADV.A;if(ADV.mode!=="arena"||!A||A.over||ADV.ui.querySelector("[data-modal]"))return;
+  if(!(ADV.inv[k]+(k==="hint"?A.free:0)))return;
   if(k==="potion"){if(A.hp>=A.max)return toast("Health is already full");A.hp=Math.min(A.max,A.hp+45);floatTxt(...playerPos(),"+45","#4fe39a");tone(500,.3,"triangle",.08,500)}
   else if(k==="shield"){if(A.shield>=2)return toast("Your ward is already up");A.shield=2;tone(300,.3,"sine",.1,200)}
   else if(k==="power"){if(A.power)return toast("A power rune is already burning");A.power=2;SFX.crit()}
-  else if(k==="time"){if(!A.orb)return toast("Nothing is flying at you yet");A.orb.dur+=A.orb.dur*.8;floatTxt(...playerPos(),"Time slows","#cfd6ff");tone(900,.4,"sine",.08,-600)}
+  else if(k==="time"){if(!A.orb||A.orb.done)return toast("Nothing is flying at you yet");A.orb.dur+=A.orb.dur*.8;floatTxt(...playerPos(),"Time slows","#cfd6ff");tone(900,.4,"sine",.08,-600)}
+  else if(k==="skip"){const o=A.orb;if(!o||o.done)return toast("Use it while a spell is coming at you");A.retry.push({...o.q,after:3});A.orb=null;A.wait=.8;arenaPanel();floatTxt(...playerPos(),"Dodged!","#cfd6ff")}
   else if(k==="hint"){
     const o=A.orb,p=$("#adv-qp");if(!o||o.done)return toast("Use it while a spell is coming at you");if(o.hinted)return toast("You already used a hint on this one");o.hinted=true;const q=o.q;
     if(q.type==="mcq"){let n=2;p.querySelectorAll(".adv-opt").forEach(b=>{if(n&&!b._right&&!b.disabled){b.disabled=true;b.classList.add("gone");n--}})}
     const fb=p.querySelector(".adv-fb");if(fb)fb.innerHTML=`<div class="adv-note">💡 ${mf(q.hint||(q.type==="order"?"It starts with: "+q.steps[0]:q.type==="mcq"||q.type==="tf"?"Think about: "+q.concept:"Begins with: "+q.answer.slice(0,3)+"…"))}</div>`;
     tone(1100,.25,"triangle",.07)}
-  ADV.inv[k]--;spark(...playerPos(),"#ffd75e",18);arenaHud();if(!A.orb)arenaSave()
+  if(k==="hint"&&A.free)A.free--;else ADV.inv[k]--;
+  spark(...playerPos(),"#ffd75e",18);arenaHud();if(!A.orb)arenaSave()
 }
 function arenaTap(e){const A=ADV.A;if(!A)return;const x=e.clientX,y=e.clientY;A.mons.forEach((m,i)=>{if(m.hp>0&&m.pos&&Math.hypot(x-m.pos.x,y-m.pos.y)<m.pos.r*1.4)A.target=i})}
 function arenaCycle(){const l=alive(),A=ADV.A;if(l.length)A.target=l[(l.indexOf(A.target)+1)%l.length]}
@@ -5660,6 +5731,8 @@ function arenaNextQ(){
   const A=ADV.A,c=ADV.content,bank=A.boss?c.boss:c.practice,want=A.boss?3:Math.min(3,A.wave);
   if(A.retry.length&&(A.retry[0].after||0)<=0){const q=A.retry.shift();return q}
   A.retry.forEach(q=>q.after=(q.after||0)-1);
+  // every third spell comes from your own cards, weakest first, so old stages of memory keep levelling up
+  if(!A.boss&&A.count%3===2){const card=advWeakCard();if(card)return card}
   const seen=new Set(A.used),explored=new Set(Object.keys(ADV.run.first));
   const q=bank.map(x=>({x,s:(seen.has(qKey(x))?100+A.used.lastIndexOf(qKey(x)):0)+(explored.has(qKey(x))?5:0)+Math.abs((x.level||1)-want)*2+Math.random()})).sort((a,b)=>a.s-b.s)[0];
   return q?q.x:A.retry.shift()
@@ -5671,49 +5744,70 @@ function arenaAttack(){
   const m=A.mons[A.attacker];m.wind=1;tone(A.boss?110:220,.45,"sawtooth",.07,200);
   // generous reading time, a little less each wave; written answers get the most
   const dur=({mcq:30,tf:22,fill:36,order:50,open:100})[q.type]+(A.boss?18:0)-Math.min(4,A.wave-1)*2+Math.min(25,q.q.length/14);
-  const orb=A.orb={q,t:-.8,dur,done:false,snap:{hp:A.hp,shield:A.shield,lives:A.lives,streak:A.streak}};
-  arenaPanel(`<div class="adv-name">${esc(m.name)} attacks! <span class="adv-kind">${["","understand","apply","reason"][q.level||1]}</span><button class="adv-flag" title="Report: skips this question, nothing lost">⚠ Report</button></div><div class="adv-host"></div>`);
+  A.count++;
+  const scale={1:1.25,2:1,3:.75,4:.6}[S.pressure||2]||1;          // the same Steady / Tense / Brutal dial as before
+  const orb=A.orb={q,t:-.8,dur:Math.max(12,dur*scale),done:false,snap:{hp:A.hp,shield:A.shield,lives:A.lives,streak:A.streak}};
+  arenaPanel(`<div class="adv-qhead"><canvas width="112" height="112" class="adv-mon"></canvas><div><b>${esc(m.name)}</b><span class="adv-kind">${["","understand","apply","reason"][q.level||1]}</span></div><button class="adv-flag" title="Report: skips this question, nothing lost">⚠ Report</button></div><div class="adv-timer"><i></i></div><div class="adv-host"></div>`);
+  advPortrait($("#adv-qp .adv-mon"),m.kind);
   $("#adv-qp .adv-flag").onclick=()=>{if(orb.done)return;advReport(q);A.retry=A.retry.filter(x=>x!==q);A.orb=null;A.wait=.7;arenaPanel();toast("Question removed — no damage, no penalty")};
   advAskQ($("#adv-qp .adv-host"),q,{onAnswer:(ok,given,w,fb)=>{if(orb!==A.orb||orb.done)return;ok?arenaHit(q,fb):arenaMiss(q,given,fb)}})
 }
-function arenaHit(q,fb){
-  const A=ADV.A;A.orb.done=true;A.used.push(qKey(q));advRecord(q,true,A.boss?"boss":"arena");SFX.ok();A.streak++;
+async function arenaHit(q,fb){
+  const A=ADV.A,at=ADV,orb=A.orb;orb.done=true;A.used.push(qKey(q));
+  const key=q.card?ADV.nbId+"::"+q.card:null,before=key?S.box[key]||0:0;
+  advRecord(q,true,A.boss?"boss":"arena");SFX.ok();A.streak++;A.right++;A.best=Math.max(A.best,A.streak);A.energy=Math.min(EMAX,A.energy+1);
+  S.st.bestCombo=Math.max(S.st.bestCombo,A.streak);questProg("combo",A.streak,true);
+  A.pot+=6+Math.min(A.streak,10)*2;
   if(!A.mons[A.target]||A.mons[A.target].hp<=0)A.target=A.attacker;
-  const m=A.mons[A.target],big=A.power>0,surge=A.streak>=3&&!big,dmg=Math.round((A.boss?60:50)*(big?2:surge?1.5:1));if(big)A.power--;
-  A.cast=1;const[px,py]=playerPos();
-  ADV.fx.push({type:"bolt",x:px,y:py-20,to:m,t:0,big:big||surge,hit:()=>{m.hp=Math.max(0,m.hp-dmg);m.flash=1;m.knock=1;A.hit=.09;big||surge?SFX.crit():SFX.hit();ADV.shake=Math.max(ADV.shake,big?.9:surge?.65:.4);spark(m.pos.x,m.pos.y,big?"#ffc83d":surge?"#ff9a5c":"#9be4ff",big||surge?36:20);floatTxt(m.pos.x,m.pos.y-m.pos.r,(big?"POWER ":surge?"SURGE ":"")+"-"+dmg,big||surge?"#ffc83d":"#fff");
-    if(m.hp<=0){m.die=.001;SFX.coin();spark(m.pos.x,m.pos.y,MK[m.kind]?MK[m.kind].col:"#ff6fb0",40);if(!A.boss&&Math.random()<.35){const k=Object.keys(POW)[Math.random()*5|0];ADV.inv[k]++;floatTxt(m.pos.x,m.pos.y,"+1 "+POW[k].e,"#ffd75e")}const l=alive();if(l.length)A.target=l[0]}
-    else if(A.boss&&!A.enraged&&m.hp<=m.max/2){A.enraged=true;arenaBanner("The boss is enraged!",2);ADV.shake=1.2;tone(60,1,"sawtooth",.11,90)}
-    arenaHud();arenaSave()}});
+  const m=A.mons[A.target];let mult=1,tag="";
+  if(A.power>0){mult*=2;A.power--;tag="POWER "}
+  if(A.armed){A.armed=false;mult*=2.5;tag="BACKSTAB ";const g=gainGold(15);floatTxt(...playerPos(),"+"+g+" 🪙","#ffc83d")}
+  if(A.fever)mult*=1.25;
+  if(A.hp<=25){mult*=2;tag="LAST STAND "}
   const note=fb||q.explain;
   arenaPanel(`<div class="adv-ok">✓ Deflected!${note?" "+mf(note):""}</div><button class="alt sm" data-next="1">Continue ▶</button>`);
-  const nb=$("#adv-qp [data-next]");if(nb)nb.onclick=()=>{arenaPanel();A.wait=Math.min(A.wait,.4)};
+  const skipBtn=()=>{const b=$("#adv-qp [data-next]");if(b)b.onclick=()=>{arenaPanel();A.wait=Math.min(A.wait,.4)}};skipBtn();
+  // every third in a row: time your strike for a critical hit
+  if(A.streak>=3&&A.streak%3===0&&FXL()!=="calm"){A.wait=Infinity;const r=await advQTE();if(ADV!==at||ADV.A!==A)return;if(r!=="miss"){mult*=r==="perfect"?2:1.5;tag=r==="perfect"?"PERFECT ":"CRIT "}}
+  advJoy(q,before);
+  const big=mult>1,dmg=Math.round((A.boss?60:50)*mult);
+  A.cast=1;const[px,py]=playerPos();
+  ADV.fx.push({type:"bolt",x:px,y:py-20,to:m,t:0,big,hit:()=>{arenaDamage(m,dmg,big,tag)}});
   A.orb=null;A.wait=note&&note.length>90?3.4:2.2;arenaHud()
 }
 function arenaMiss(q,given,fb){
-  const A=ADV.A,orb=A.orb;orb.done=true;A.used.push(qKey(q));advRecord(q,false,A.boss?"boss":"arena");A.streak=0;
+  const A=ADV.A,orb=A.orb;orb.done=true;A.used.push(qKey(q));advRecord(q,false,A.boss?"boss":"arena");A.streak=0;A.wrong++;
+  if(A.fever){A.fever=false;toast("💔 Fever over — six in a row lights it again")}
+  A.missed=A.missed.filter(x=>qKey(x)!==qKey(q)).concat(q);
   const dmg=A.boss?34:25;A.cast=0;const[px,py]=playerPos();
   if(A.shield>0){A.shield--;floatTxt(px,py-50,"BLOCKED","#7fe8ff");tone(500,.2,"triangle",.1,300)}
-  else{A.hp=Math.max(0,A.hp-dmg);A.hurt=1;A.vig=1;A.hit=.12;ADV.shake=1;SFX.hurt();floatTxt(px,py-50,"-"+dmg,"#ff5470");spark(px,py-20,"#ff5470",26);navigator.vibrate&&navigator.vibrate(80)}
+  else{A.hp=Math.max(0,A.hp-dmg);A.hurt=1;A.vig=1;A.hit=.12;ADV.shake=1;SFX.hurt();floatTxt(px,py-50,"-"+dmg,"#ff5470");spark(px,py-20,"#ff5470",26);navigator.vibrate&&navigator.vibrate(80);
+    if(A.hp>0&&A.hp<=25)arenaBanner("LAST STAND — your hits do double",2)}
   const m=A.mons[A.attacker];if(m)m.lunge=1;
   const again={...q,after:2};A.retry=A.retry.filter(x=>qKey(x)!==qKey(q));A.retry.push(again);      // it comes back: try again once you've read why
   A.orb=null;A.wait=Infinity;arenaHud();arenaSave();
   const why=fb||(q.wrong&&q.wrong[given])||"";
-  arenaPanel(`<div class="adv-bad">${given==null?"⏰ The spell struck you!":"✗ The spell hits you."}</div><div class="adv-qt">${mf(q.q)}</div>${given!=null?`<div class="mu">You answered: ${mf(String(given))}</div>`:""}<div class="adv-ok">${q.type==="open"?"A strong answer: ":"Answer: "}${mf(q.answer)}</div>${why||q.explain?`<div class="adv-note">💡 ${why?mf(why)+" ":""}${why===q.explain||norm(q.explain)===norm(q.answer)?"":mf(q.explain)}</div>`:""}<div class="adv-exp"></div><div class="row" style="justify-content:space-between"><button class="gold" data-next="1">I understand — continue ▶</button><button class="alt sm" data-a="rep">This question was wrong</button></div>`);
+  const mine=given!=null&&(q.type==="fill"||q.type==="open");
+  arenaPanel(`<div class="adv-bad">${given==null?"⏰ The spell struck you!":"✗ The spell hits you."}</div><div class="adv-qt">${mf(q.q)}</div>${given!=null?`<div class="mu">You answered: ${mf(String(given))}</div>`:""}<div class="adv-ok">${q.type==="open"?"A strong answer: ":"Answer: "}${mf(q.answer)}</div>${(t=>t?`<div class="adv-note">💡 ${t}</div>`:"")([why&&why!==q.explain?mf(why):"",q.explain&&norm(q.explain)!==norm(q.answer)?mf(q.explain):""].filter(Boolean).join(" "))}<div class="adv-exp"></div>${mine?`<button class="alt sm" data-a="mine">✓ I was right — count it</button>`:""}<div class="row" style="justify-content:space-between"><button class="gold" data-next="1">I understand — continue ▶</button><button class="alt sm" data-a="rep">This question was wrong</button></div>`);
   const p=$("#adv-qp");advExplain(p,q,given==null?"(nothing)":given);
-  p.querySelector('[data-a="rep"]').onclick=()=>{advReport(q);A.retry=A.retry.filter(x=>qKey(x)!==qKey(q));Object.assign(A,{hp:orb.snap.hp,shield:orb.snap.shield,streak:orb.snap.streak});arenaHud();arenaPanel();A.wait=.7;arenaSave();toast("Removed — your health is restored")};
+  const restore=()=>{A.retry=A.retry.filter(x=>qKey(x)!==qKey(q));A.missed=A.missed.filter(x=>qKey(x)!==qKey(q));A.wrong=Math.max(0,A.wrong-1);Object.assign(A,{hp:orb.snap.hp,shield:orb.snap.shield,streak:orb.snap.streak});arenaHud();arenaPanel();A.wait=.7;arenaSave()};
+  p.querySelector('[data-a="rep"]').onclick=()=>{advReport(q);restore();toast("Removed — your health is restored")};
+  const mb=p.querySelector('[data-a="mine"]');if(mb)mb.onclick=()=>{
+    const k=advAltKey(q);S.alts=S.alts||{};S.alts[k]=[...new Set([...(S.alts[k]||[]),norm(String(given))])].slice(-8);
+    advReport(q,true);advRecord(q,true,A.boss?"boss":"arena");restore();toast("✓ Counted — that wording is accepted from now on")};
   p.querySelector("[data-next]").onclick=()=>{arenaPanel();if(A.hp<=0)arenaDown();else{A.wait=.8;arenaSave()}}
 }
 function arenaDown(){
   const A=ADV.A;A.lives--;A.lost++;SFX.lose();
   if(A.lives>0){A.hp=A.max;A.shield=1;A.wait=2;arenaBanner(`You rise again — ${A.lives} ${A.lives===1?"life":"lives"} left`);arenaHud();return arenaSave()}
-  A.over=true;advClearSave();arenaHud();
-  const shaky=chapterStages(advGet(ADV.nbId),ADV.ci).filter(c=>c.stage<3).map(c=>c.name);
-  const el=advModal(`<div class="adv-name">Defeat</div><h2 class="adv-bad-t">You fell in the arena</h2><p>Your lesson and crystals are safe. ${A.boss?"You reached the boss.":"You reached wave "+A.wave+"."}</p>${shaky.length?`<p class="mu"><b>Worth another look:</b> ${shaky.map(esc).join(" · ")}</p>`:""}<div class="row" style="justify-content:flex-start;flex-wrap:wrap"><button class="gold" data-next="1">${A.boss?"Challenge the boss again":"Retry the arena"}</button><button class="alt">Go over the lesson with Sage</button><button class="alt">Leave</button></div>`);
-  const[a,b,c]=el.querySelectorAll("button"),wasBoss=A.boss;
-  a.onclick=()=>{el.remove();ADV.frozen=false;ADV.inv.potion=Math.max(ADV.inv.potion,1);if(wasBoss){Object.assign(ADV.A,{over:false,lives:3,hp:100,streak:0,retry:[],used:[]});arenaBoss()}else advArena()};
-  b.onclick=()=>{ADV.world=null;ADV.A=null;ADV.frozen=false;ADV.at=0;advPut(ADV.nbId,x=>x.ch[ADV.ci].lessonAt=0);advLessonUI()};
-  c.onclick=advLeave
+  A.over=true;A.fever=false;const lostPot=A.pot;A.pot=0;if(!ADV.quick&&!ADV.realm)advClearSave();arenaHud();save();
+  const solo=ADV.quick||ADV.realm;
+  const shaky=solo?[]:chapterStages(advGet(ADV.nbId),ADV.ci).filter(c=>c.stage<3).map(c=>c.name);
+  const el=advModal(`<div class="adv-name">Defeat</div><h2 class="adv-bad-t">You fell in the arena</h2><p>${lostPot?`The <b>${lostPot} gold</b> you were carrying is gone. `:""}${solo?"":"Your lesson and crystals are safe. "}${A.boss?"You reached the boss.":"You reached wave "+A.wave+"."}</p>${shaky.length?`<p class="mu"><b>Worth another look:</b> ${shaky.map(esc).join(" · ")}</p>`:""}<div class="row" style="justify-content:flex-start;flex-wrap:wrap"><button class="gold" data-next="1">${A.boss?"Challenge the boss again":"Retry the arena"}</button>${solo?"":`<button class="alt" data-a="lesson">Go over the lesson with Sage</button>`}<button class="alt" data-a="leave">Leave</button></div>`);
+  const wasBoss=A.boss;
+  el.querySelector("[data-next]").onclick=()=>{el.remove();ADV.frozen=false;if(wasBoss){Object.assign(ADV.A,{over:false,lives:3,hp:ADV.A.max,streak:0,retry:[],used:[],missed:[],wrong:0,right:0});arenaBoss()}else advArena()};
+  const l=el.querySelector('[data-a="lesson"]');if(l)l.onclick=()=>{ADV.world=null;ADV.A=null;ADV.frozen=false;ADV.at=0;advPut(ADV.nbId,x=>x.ch[ADV.ci].lessonAt=0);advLessonUI()};
+  el.querySelector('[data-a="leave"]').onclick=advLeave
 }
 /* between waves you choose what to take with you */
 function arenaBoon(then){
@@ -5728,6 +5822,7 @@ function arenaStep(dt){
   if(A.hit>0){A.hit-=dt;return}                         // a split-second freeze sells the impact
   if(A.bannerT>0)A.bannerT-=dt;
   A.mons.forEach(m=>{m.born=Math.min(1,m.born+dt*1.6);m.flash=Math.max(0,m.flash-dt*3);m.lunge=Math.max(0,m.lunge-dt*2);m.wind=Math.max(0,m.wind-dt*1.25);m.knock=Math.max(0,(m.knock||0)-dt*3);if(m.ghost>m.hp)m.ghost=Math.max(m.hp,m.ghost-m.max*dt*.5);if(m.die)m.die=Math.min(1,m.die+dt*1.6)});
+  const tb=$("#adv-qp .adv-timer i");if(tb&&A.orb){const left=1-Math.max(0,A.orb.t)/A.orb.dur;tb.style.width=left*100+"%";tb.parentNode.classList.toggle("late",left<.25)}
   if(A.boss&&A.mons[0]){const u=$("#adv-boss u");if(u)u.style.width=A.mons[0].ghost/A.mons[0].max*100+"%"}
   if(A.over)return;
   if(A.orb){if(!ADV.judging){A.orb.t+=dt;if(A.orb.t>=A.orb.dur&&!A.orb.done){const q=A.orb.q;$("#adv-qp").querySelectorAll(".adv-qw button,input,textarea").forEach(x=>x.disabled=true);arenaMiss(q,null)}}return}
@@ -5737,38 +5832,100 @@ function arenaStep(dt){
     if(ADV.fx.some(f=>f.type==="bolt"))return;
     if(A.boss)return advVictory();
     A.wait=Infinity;arenaPanel();
-    return arenaBoon(()=>A.wave>=A.waves?arenaBoss():arenaWave())
+    return arenaBoon(()=>A.wave<A.waves?arenaWave():ADV.quick?advVictory():arenaBoss())
   }
   arenaAttack()
 }
 
 /* ================= victory ================= */
 function advVictory(){
-  const A=ADV.A;A.over=true;ADV.frozen=true;arenaPanel();SFX.win();confetti();advClearSave();
-  const v=advGet(ADV.nbId),st=v.ch[ADV.ci],replay=!!st.done,run=ADV.run;
+  const A=ADV.A;A.over=true;ADV.frozen=true;A.fever=false;arenaPanel();SFX.win();confetti();
+  const quick=ADV.quick,realm=ADV.realm,id=ADV.nbId,ci=ADV.ci;if(!quick&&!realm)advClearSave();
+  const v=advGet(id),st=v.ch[ci]||{},run=ADV.run;
   const tries=Object.values(run.first),right=tries.filter(Boolean).length,acc=tries.length?right/tries.length:0;
-  const now=chapterStages(v,ADV.ci),mastered=now.filter(c=>c.stage===4),understood=now.filter(c=>c.stage===3),weak=now.filter(c=>c.stage<3);
+  const now=quick||realm?[]:chapterStages(v,ci),mastered=now.filter(c=>c.stage===4),understood=now.filter(c=>c.stage===3),weak=now.filter(c=>c.stage<3);
+  const stars=A.lost===0&&acc>=.85?3:A.lost<=1&&acc>=.6?2:1,slot=realm?"boss":"c"+ci;
+  S.stars[id]=S.stars[id]||{};const had=S.stars[id][slot]||0;S.stars[id][slot]=Math.max(had,stars);const replay=had>0;
   // XP follows what was actually learned: first-try correct answers and concepts that moved up, never time or clicks
   let gain=0;for(const c of now){const before=(run.start||{})[c.name]||0;if(c.stage>=3&&before<3)gain+=20;if(c.stage===4&&before<4)gain+=40}
-  const xp=Math.round((right*5+gain+(replay?0:60))*(replay?.35:1)*(.5+acc/2));
-  const gold=gainGold(replay?20:60+Math.round(acc*60));
+  const xp=Math.round((right*5+gain+(replay?0:quick?25:realm?160:60))*(replay?.5:1)*(.5+acc/2)*(1+perkOf("xp")));
+  const base=quick?10+stars*6:20+stars*12+(realm?100:0);
+  const gold=gainGold(Math.round(((replay?base*.5:base)+A.pot)*(1+perkOf("gold"))));
+  const chest=realm||Math.random()<.4?openChest():null;
   const fresh=mastered.filter(c=>((run.start||{})[c.name]||0)<4).length;
-  S.st.advChapters=(S.st.advChapters||0)+(replay?0:1);S.st.advMastered=(S.st.advMastered||0)+fresh;if(!A.lost)S.st.advFlawless=(S.st.advFlawless||0)+1;
-  S.st.bosses++;questProg("boss",1);gainXP(xp);checkAch();save();
-  const chs=advChapters(ADV.nb),nextOpen=ADV.ci+1<chs.length;
-  advPut(ADV.nbId,a=>{const c=a.ch[ADV.ci];c.done=true;c.phase="";c.solved=[];delete c.run;delete c.arena;c.best=Math.max(c.best||0,Math.round(acc*100));a.open=Math.max(a.open,Math.min(chs.length-1,ADV.ci+1))});
+  if(!quick){S.st.advChapters=(S.st.advChapters||0)+(replay||realm?0:1);S.st.advMastered=(S.st.advMastered||0)+fresh;if(!A.lost)S.st.advFlawless=(S.st.advFlawless||0)+1;S.st.bosses++;questProg("boss",1)}
+  S.st.wins++;questProg("win",1);gainXP(xp);checkAch();save();
+  const chs=advChapters(ADV.nb),next=!quick&&!realm&&+ci+1<chs.length?+ci+1:null;
+  if(!quick&&!realm)advPut(id,a=>{const c=a.ch[ci];c.done=true;c.phase="";c.solved=[];delete c.run;delete c.arena;c.best=Math.max(c.best||0,Math.round(acc*100));a.open=Math.max(a.open,Math.min(chs.length-1,+ci+1))});
   const list=(t,l,i)=>l.length?`<p><b>${i} ${t}</b><br>${l.map(c=>esc(c.name)).join(" · ")}</p>`:"";
-  const el=advModal(`<div class="adv-name">Victory</div><h2 class="adv-ok-t">The ${esc(A.mons[0].name.replace(/^The /,""))} is defeated!</h2>
-   <div class="adv-stats"><div><b>+${xp}</b><span>XP</span></div><div><b>+${gold}</b><span>gold</span></div><div><b>${Math.round(acc*100)}%</b><span>first-try accuracy</span></div></div>
+  const P=PS_(),missed=A.missed.slice();
+  const el=advModal(`<div class="adv-name">Victory</div><h2 class="adv-ok-t">${realm?"The realm is yours!":quick?"Battle won!":"The "+esc(A.mons[0].name.replace(/^The /,""))+" is defeated!"}</h2>
+   <div class="adv-stars">${[1,2,3].map(i=>`<span class="${i<=stars?"on":""}" style="animation-delay:${.2+i*.25}s">★</span>`).join("")}</div>
+   <div class="adv-stats"><div><b>+${xp}</b><span>XP</span></div><div><b>+${gold}</b><span>gold</span></div><div><b>×${A.best}</b><span>best streak</span></div><div><b>${Math.round(acc*100)}%</b><span>first try</span></div></div>
+   <p class="mu">${[A.tierUps&&`↑ ${A.tierUps} card tier-up${A.tierUps>1?"s":""}`,A.petXp&&`🐾 +${A.petXp} pet XP`,`🥚 egg ${P.egg.p}/${P.egg.need}`,...A.loot].filter(Boolean).map(esc).join(" · ")}</p>
+   ${chest?`<p>🎁 <b>Chest:</b> ${esc(chest)}</p>`:""}
    ${list("Mastered",mastered,"🔮")}${list("Understood",understood,"💡")}${list("Still practising",weak,"✍️")}
-   <p class="mu">${weak.length?"Mastery needs several correct answers of different kinds — replay the chapter or review these cards. ":""}${nextOpen&&!replay?"🗺️ A new area is unlocked.":nextOpen?"":"You have cleared the last chapter of this notebook."}</p>
-   <button class="gold" data-next="1">Back to the map ▶</button>`);
-  el.querySelector("button").onclick=advLeave
+   ${missed.length?`<details><summary>🧠 ${missed.length} to remember</summary>${missed.map(q=>`<p class="mu">${mf(q.q)}<br><b>${mf(q.answer)}</b></p>`).join("")}<button class="alt sm" data-a="drill">🔁 Drill these now</button></details>`:""}
+   <div class="row" style="justify-content:flex-start;flex-wrap:wrap">${next!==null?`<button class="gold" data-next="1">Next stop ▶</button><button class="alt" data-a="back">Back to the path</button>`:`<button class="gold" data-next="1">Back to the path ▶</button>`}</div>`);
+  for(let i=0;i<stars;i++)setTimeout(()=>tone(500+i*170,.2,"triangle",.07),450+i*250);
+  el.querySelector("[data-next]").onclick=()=>{advLeave();if(next!==null)advPlay(id,next)};
+  const back=el.querySelector('[data-a="back"]');if(back)back.onclick=advLeave;
+  const drill=el.querySelector('[data-a="drill"]');if(drill)drill.onclick=()=>{const d=deck(id);window.QP=missed.map(q=>({d,c:(q.card&&d.cards.find(c=>c.q===q.card))||{q:q.q,a:q.answer,topic:q.concept,note:q.explain}}));advStop();startBattle(null,"quick")}
 }
-
+/* ---------- what the old battles had, now part of this one ---------- */
+function arenaDamage(m,dmg,big,tag){
+  const A=ADV.A;if(!A||m.hp<=0)return;
+  m.hp=Math.max(0,m.hp-dmg);m.flash=1;m.knock=1;A.hit=.09;big?SFX.crit():SFX.hit();ADV.shake=Math.max(ADV.shake,big?.9:.4);
+  spark(m.pos.x,m.pos.y,big?"#ffc83d":"#9be4ff",big?36:20);floatTxt(m.pos.x,m.pos.y-m.pos.r,tag+"-"+dmg,big?"#ffc83d":"#fff");
+  if(m.hp<=0){m.die=.001;SFX.coin();spark(m.pos.x,m.pos.y,MK[m.kind]?MK[m.kind].col:"#ff6fb0",40);if(!A.boss&&Math.random()<.3){const k=Object.keys(POW)[Math.random()*Object.keys(POW).length|0];ADV.inv[k]++;floatTxt(m.pos.x,m.pos.y,"+1 "+POW[k].e,"#ffd75e")}const l=alive();if(l.length)A.target=l[0]}
+  else if(A.boss&&!A.enraged&&m.hp<=m.max/2){A.enraged=true;arenaBanner("The boss is enraged!",2);ADV.shake=1.2;tone(60,1,"sawtooth",.11,90)}
+  arenaHud();arenaSave()
+}
+function arenaSkill(){
+  const A=ADV&&ADV.A,sk=SKILL[S.cls]||SKILL.mage;
+  if(!A||ADV.mode!=="arena"||A.over||A.armed||A.energy<sk.cost||ADV.ui.querySelector("[data-modal]"))return;
+  A.energy-=sk.cost;SFX.crit();const[px,py]=playerPos();
+  if(S.cls==="knight"){A.shield=Math.min(3,A.shield+2);A.hp=Math.min(A.max,A.hp+25);floatTxt(px,py-50,"Shield Wall","#4cc9ff");spark(px,py-20,"#4cc9ff",34)}
+  else if(S.cls==="rogue"){A.armed=true;floatTxt(px,py-50,"Backstab ready","#ffc83d")}
+  else{const l=alive();if(!l.length)return;const i=l.includes(A.target)?A.target:l[0],m=A.mons[i];A.cast=1;arenaBanner("ARCANE BURST",1);
+    ADV.fx.push({type:"bolt",x:px,y:py-20,to:m,t:0,big:true,hit:()=>{arenaDamage(m,60,true,"✨ ");
+      if(m.hp<=0&&A.orb&&!A.orb.done&&A.attacker===i){A.orb=null;A.wait=1;arenaPanel()}}})}          // its spell dies with it
+  arenaHud()
+}
+/* one tap-timing window: tap (or press Space) when the closing ring meets the circle */
+function advQTE(){
+  return new Promise(res=>{
+    const el=document.createElement("div");el.className="qte";el.dataset.modal="1";el.innerHTML='<div class="qr"></div><div class="qc">TAP</div>';ADV.ui.appendChild(el);
+    const t0=performance.now(),D=900;let done=false;
+    const end=r=>{if(done)return;done=true;removeEventListener("keydown",kh,true);el.remove();res(r)};
+    const hit=()=>{const p=(performance.now()-t0)/D;end(p>=.72&&p<=1.08?"perfect":p>=.5&&p<=1.25?"good":"miss")};
+    const kh=e=>{if(e.code==="Space"||e.key==="Enter"){e.preventDefault();e.stopPropagation();hit()}};
+    el.addEventListener("pointerdown",hit);addEventListener("keydown",kh,true);setTimeout(()=>end("miss"),D*1.3)
+  })
+}
+/* companions, egg, card tiers, fever and surprise rewards — still only ever paid out for a correct answer */
+function advJoy(q,before){
+  const A=ADV.A,P=PS_(),st=JS_(),pet=curPet();
+  if(q.card){const nb=S.box[ADV.nbId+"::"+q.card]||0;if(nb>before){A.tierUps++;st.tierUps++;const t=TIERS[nb];floatTxt(...playerPos(),"↑ "+t.e+" "+t.n,t.c);if(nb===5){st.diamonds++;A.loot.push("💎 Mastered a card");joyPop({e:"💎",t:"MASTERED",s:"Diamond card",c:t.c,imp:true})}}}
+  if(A.streak>=6&&!A.fever){A.fever=true;joyPop({e:"🔥",t:"FEVER MODE",s:"harder hits — don't break the streak",c:"#ff7a2a",imp:true});tone(520,.1,"sawtooth",.05);tone(780,.14,"sawtooth",.05,0,.09)}
+  if(A.fever){st.fever++;A.pot+=4}
+  if(pet){const g=A.fever?2:1,b4=petStage(pet.o);pet.o.xp+=g;A.petXp+=g;if(petStage(pet.o)>b4){joyPop({e:petEmoji(pet.d,pet.o),t:pet.d.n+" EVOLVED!",s:"your companion grew stronger",c:RAR[pet.d.r].c,imp:true});confetti();SFX.win()}}
+  P.egg.p++;
+  if(Math.random()<.08+perkOf("lucky")){const g=gainGold(Math.round((10+A.streak*2)*(1+perkOf("gold"))));P.egg.p+=2;st.lucky++;A.loot.push("🍀 Lucky strike +"+g);joyPop({e:"🍀",t:"LUCKY STRIKE",s:"+"+g+" 🪙 · +2 🥚",c:"#4fe39a"});SFX.coin()}
+  if([10,15,20].includes(A.streak)){const ch=openChest();A.loot.push("🎁 Streak ×"+A.streak+": "+ch);joyPop({e:"🎁",t:"STREAK ×"+A.streak,s:ch,c:"#ffc83d",imp:true})}
+  if(P.egg.p>=P.egg.need)hatchEgg();
+  save()
+}
+/* your weakest card from this part of the notebook, as a question */
+function advWeakCard(){
+  const A=ADV.A,d=deck(ADV.nbId),cards=ADV.realm?d.cards:((advChapters(ADV.nb)[+ADV.ci]||{}).cards||[]),used=new Set(A.used),bad=new Set(advGet(ADV.nbId).bad||[]);
+  const pool=cards.map(c=>({c,s:box(d,c)+Math.random()*.8})).sort((a,b)=>a.s-b.s);
+  for(const{c}of pool){const q=advCardQ(ADV.nb,c,box(d,c)>=3),k=qKey(q);if(used.has(k)||bad.has(k))continue;
+    const L=ADV.content.lesson;return L.concepts.length?advFit({...q,level:Math.min(3,A.wave)},L):q}
+  return null
+}
 /* ================= drawing ================= */
 const playerPos=()=>ADV.mode==="arena"?arenaLayout().p:[ADV.world.px,ADV.world.py];
-function arenaLayout(){const W=ADV.W,H=ADV.H,wide=W>=900,fw=wide?W-Math.min(470,W*.4):W,floor=wide?H*.72:H*.34;return{fw,floor,p:[fw*.15+10,floor]}}
 function spark(x,y,color,n){if(!ADV)return;n=Math.round(n*(FXL()==="calm"?.35:FXL()==="hype"?1.5:1));for(let i=0;i<n;i++){const a=Math.random()*6.283,s=40+Math.random()*190;ADV.fx.push({type:"p",x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-60,l:1,c:color,r:2+Math.random()*4})}}
 function floatTxt(x,y,t,c){ADV&&ADV.floats.push({x,y,t,c,l:1.3})}
 const oval=(x,cx,cy,rx,ry,fill)=>{x.beginPath();x.ellipse(cx,cy,rx,ry,0,0,7);x.fillStyle=fill;x.fill()};
@@ -5872,83 +6029,175 @@ function drawCompass(x,cam,vw,vh){
   for(const it of W.items){if(it.ch!=="S"&&it.ch!=="M")continue;x.fillStyle=it.ch==="M"?"#b9a3ff":it.done?"#4fe39a":it.seen?"#7fe8ff":"#6a7190";x.fillRect(ox+it.x*s-1,oy+it.y*s-1,s+2,s+2)}
   x.fillStyle="#fff";x.fillRect(ox+W.px/TS*s-2,oy+W.py/TS*s-2,4,4)
 }
+/* ---------- shading helpers: light from the upper left, inked outlines on anything alive ---------- */
+const tint=(hex,a)=>{const n=parseInt(hex.slice(1),16),t=a>0?255:0,k=Math.abs(a),f=v=>Math.round(v+(t-v)*k);return`rgb(${f(n>>16)},${f(n>>8&255)},${f(n&255)})`};
+const ink=(x,w=2.4)=>{x.lineWidth=w;x.strokeStyle="#120b26";x.lineJoin="round";x.stroke()};
+function ball(x,cx,cy,rx,ry,col,line=2.4){
+  const g=x.createRadialGradient(cx-rx*.4,cy-ry*.5,Math.min(rx,ry)*.08,cx,cy,Math.max(rx,ry)*1.2);g.addColorStop(0,tint(col,.5));g.addColorStop(.5,col);g.addColorStop(1,tint(col,-.45));
+  oval(x,cx,cy,rx,ry,g);if(line)ink(x,line);oval(x,cx-rx*.38,cy-ry*.52,rx*.2,ry*.11,"#ffffff66")
+}
+function solid(x,pts,col,line=2.4){
+  const ys=pts.map(p=>p[1]),g=x.createLinearGradient(0,Math.min(...ys),0,Math.max(...ys));g.addColorStop(0,tint(col,.28));g.addColorStop(1,tint(col,-.35));
+  poly(x,pts,g);if(line)ink(x,line)
+}
+function box3(x,l,t,w,h,col,rad=4){const g=x.createLinearGradient(l,t,l+w,t+h);g.addColorStop(0,tint(col,.3));g.addColorStop(1,tint(col,-.35));x.beginPath();x.roundRect(l,t,w,h,rad);x.fillStyle=g;x.fill();ink(x)}
+function eyes(x,d,y,r,col="#16182c"){for(const s of[-1,1]){oval(x,s*d,y,r,r*1.15,"#fff");ink(x,1.6);oval(x,s*d-r*.18,y+r*.15,r*.58,r*.68,col);oval(x,s*d-r*.36,y-r*.2,r*.2,r*.22,"#fff")}}
+
 function drawMonster(x,m,r,t){
   const s=m.seed;
-  if(m.kind==="eye"){const y=-r*1.05+Math.sin(t*2.2+s)*r*.14;for(let i=0;i<6;i++){const a=i/6*6.283+t*.5;x.strokeStyle="#c2457f";x.lineWidth=r*.12;x.beginPath();x.moveTo(Math.cos(a)*r*.6,y+Math.sin(a)*r*.6);x.quadraticCurveTo(Math.cos(a+.5)*r,y+Math.sin(a+.5)*r,Math.cos(a)*r*1.15,y+Math.sin(a)*r*1.15+Math.sin(t*5+i)*4);x.stroke()}oval(x,0,y,r*.72,r*.72,"#ff6fb0");oval(x,0,y,r*.46,r*.46,"#fff");oval(x,Math.sin(t+s)*r*.1,y,r*.22,r*.22,"#3a0d2a");return}
-  if(m.kind==="spider"){const b=Math.sin(t*5+s)*r*.05;x.strokeStyle="#2f6b55";x.lineWidth=r*.11;for(const d of[-1,1])for(let i=0;i<4;i++){x.beginPath();x.moveTo(d*r*.3,-r*.55+i*r*.09+b);x.lineTo(d*r*(.85+i*.1),-r*(1.05-i*.28)+Math.sin(t*7+i)*3);x.lineTo(d*r*(1.15+i*.08),-r*.02);x.stroke()}oval(x,0,-r*.55+b,r*.55,r*.48,"#4aa884");oval(x,0,-r*.98+b,r*.34,r*.3,"#62c29c");eyes(x,r*.13,-r*1+b,r*.09,"#ff5470");return}
-  if(m.kind==="knight"){const b=Math.sin(t*1.7+s)*r*.04;x.fillStyle="#3c4a78";x.fillRect(-r*.45,-r*.45,r*.32,r*.45);x.fillRect(r*.13,-r*.45,r*.32,r*.45);poly(x,[[-r*.7,-r*.4],[-r*.55,-r*1.35+b],[r*.55,-r*1.35+b],[r*.7,-r*.4]],"#6f86c9");oval(x,0,-r*1.6+b,r*.36,r*.38,"#8fa6e6");x.fillStyle="#10162e";x.fillRect(-r*.28,-r*1.68+b,r*.56,r*.11);oval(x,-r*.12,-r*1.62+b,r*.05,r*.05,"#ffe066");oval(x,r*.12,-r*1.62+b,r*.05,r*.05,"#ffe066");poly(x,[[0,-r*2.2+b],[r*.12,-r*1.93+b],[-r*.12,-r*1.93+b]],"#ff6a8a");x.save();x.translate(-r*.85,-r*.9+b);x.rotate(-.35+Math.sin(t*2)*.08);x.fillStyle="#dfe6ff";x.fillRect(-r*.07,-r*1.1,r*.14,r*1.1);x.fillStyle="#c79a45";x.fillRect(-r*.25,0,r*.5,r*.1);x.restore();return}
-  if(m.kind==="slime"){const sq=Math.sin(t*3+s)*.08;oval(x,0,-r*.62*(1+sq),r*(1-sq),r*.7*(1+sq),"#5fd36a");oval(x,-r*.3,-r*.95,r*.22,r*.12,"#c9ffd0");eyes(x,r*.34,-r*.62,r*.16)}
-  else if(m.kind==="bat"){const f=Math.sin(t*9+s),y=-r*1.2+Math.sin(t*3+s)*r*.15;for(const d of[-1,1])poly(x,[[d*r*.3,y],[d*r*1.5,y-r*.7*f-r*.2],[d*r*1.2,y+r*.1],[d*r*.9,y-r*.05],[d*r*.7,y+r*.35],[d*r*.3,y+r*.3]],"#6d4bb5");oval(x,0,y,r*.5,r*.55,"#8b64d8");poly(x,[[-r*.4,y-r*.35],[-r*.3,y-r*.85],[-r*.1,y-r*.5]],"#8b64d8");poly(x,[[r*.4,y-r*.35],[r*.3,y-r*.85],[r*.1,y-r*.5]],"#8b64d8");eyes(x,r*.2,y-r*.05,r*.11,"#ff5470")}
-  else if(m.kind==="golem"){const b=Math.sin(t*2+s)*r*.04;x.fillStyle="#8a8fa8";x.fillRect(-r*.7,-r*1.35+b,r*1.4,r*1.1);x.fillStyle="#a7acc6";x.fillRect(-r*.45,-r*1.8+b,r*.9,r*.5);x.fillStyle="#6f7490";x.fillRect(-r*1.1,-r*1.2+b,r*.36,r*.95);x.fillRect(r*.74,-r*1.2+b,r*.36,r*.95);x.fillRect(-r*.55,-r*.28,r*.42,r*.28);x.fillRect(r*.13,-r*.28,r*.42,r*.28);eyes(x,r*.2,-r*1.56+b,r*.1,"#ffc83d");x.strokeStyle="#ffc83d";x.lineWidth=2;x.beginPath();x.moveTo(-r*.2,-r);x.lineTo(r*.1,-r*.75);x.lineTo(-r*.05,-r*.5);x.stroke()}
-  else if(m.kind==="wraith"){const y=-r*.25+Math.sin(t*2.4+s)*r*.14;x.globalAlpha*=.92;x.beginPath();x.moveTo(-r*.75,y);x.quadraticCurveTo(-r*.8,y-r*1.8,0,y-r*1.8);x.quadraticCurveTo(r*.8,y-r*1.8,r*.75,y);for(let i=0;i<4;i++){const a=r*.75-i*r*.375;x.quadraticCurveTo(a-r*.09,y-r*.35+Math.sin(t*6+i)*r*.12,a-r*.375,y)}x.fillStyle="#cfd6ff";x.fill();eyes(x,r*.26,y-r*1.15,r*.15,"#2a2150");oval(x,0,y-r*.72,r*.14,r*.2,"#2a2150")}
-  else if(m.kind==="imp"){const h=Math.abs(Math.sin(t*4+s))*r*.18;oval(x,0,-r*.75-h,r*.6,r*.68,"#e0524a");for(const d of[-1,1]){poly(x,[[d*r*.25,-r*1.3-h],[d*r*.65,-r*1.85-h],[d*r*.55,-r*1.2-h]],"#ffd9a0");oval(x,d*r*.3,-r*.1-h,r*.18,r*.12,"#8e2a2a")}eyes(x,r*.23,-r*.85-h,r*.14,"#ffe066");x.strokeStyle="#5a1414";x.lineWidth=3;x.beginPath();x.arc(0,-r*.62-h,r*.3,.2,2.9);x.stroke()}
+  if(m.kind==="slime"){const sq=Math.sin(t*3+s)*.07,w=r*(1.05-sq),h=r*1.35*(1+sq);
+    x.beginPath();x.moveTo(-w,0);x.bezierCurveTo(-w*1.12,-h*.62,-w*.55,-h,0,-h);x.bezierCurveTo(w*.55,-h,w*1.12,-h*.62,w,0);x.quadraticCurveTo(0,r*.18,-w,0);
+    const g=x.createRadialGradient(-r*.35,-h*.72,r*.1,0,-h*.45,r*1.3);g.addColorStop(0,"#e4ffe8");g.addColorStop(.35,"#62e07c");g.addColorStop(1,"#14663a");x.fillStyle=g;x.fill();ink(x,2.6);
+    oval(x,-w*.42,-h*.76,r*.2,r*.1,"#ffffffaa");for(let i=0;i<3;i++){const b=(t*.35+i*.37+s)%1;oval(x,(i-1)*r*.42,-h*.12-b*h*.5,r*.07,r*.07,`rgba(220,255,225,${.5*(1-b)})`)}
+    eyes(x,r*.34,-h*.5,r*.19);x.beginPath();x.arc(0,-h*.27,r*.2,.2,2.94);ink(x,2.6)}
+  else if(m.kind==="bat"){const f=Math.sin(t*9+s),y=-r*1.35+Math.sin(t*3+s)*r*.16;
+    for(const d of[-1,1]){solid(x,[[d*r*.3,y-r*.1],[d*r*1.05,y-r*(.75+.35*f)],[d*r*1.75,y-r*(.3+.6*f)],[d*r*1.42,y+r*.08],[d*r*1.15,y-r*.08],[d*r*.92,y+r*.3],[d*r*.66,y+r*.12],[d*r*.34,y+r*.34]],"#6d46c4");x.beginPath();x.moveTo(d*r*.3,y-r*.1);x.lineTo(d*r*1.05,y-r*(.75+.35*f));x.lineTo(d*r*.92,y+r*.3);x.strokeStyle="#c9a8ff66";x.lineWidth=1.5;x.stroke()}
+    for(const d of[-1,1])solid(x,[[d*r*.46,y-r*.3],[d*r*.38,y-r*.98],[d*r*.08,y-r*.5]],"#8b5ce0");ball(x,0,y,r*.55,r*.6,"#8b5ce0");eyes(x,r*.22,y-r*.08,r*.13,"#ff3d6b");
+    for(const d of[-1,1])poly(x,[[d*r*.18,y+r*.2],[d*r*.08,y+r*.2],[d*r*.13,y+r*.36]],"#fff")}
+  else if(m.kind==="golem"){const b=Math.sin(t*2+s)*r*.04;
+    for(const d of[-1,1]){box3(x,d*r*.3-r*.22,-r*.42,r*.44,r*.42,"#6d7298");box3(x,d*r*1.02-r*.22,-r*1.3+b,r*.44,r*.8,"#7d82a8",9);box3(x,d*r*1.02-r*.28,-r*.56+b,r*.56,r*.42,"#959ac0",9)}
+    box3(x,-r*.74,-r*1.42+b,r*1.48,r*1.08,"#9297ba",12);box3(x,-r*.46,-r*1.9+b,r*.92,r*.56,"#aab0d0",10);
+    const p=.6+Math.sin(t*3)*.4;x.beginPath();x.moveTo(-r*.22,-r*1.18+b);x.lineTo(r*.12,-r*.9+b);x.lineTo(-r*.06,-r*.82+b);x.lineTo(r*.16,-r*.52+b);x.strokeStyle=`rgba(255,196,61,${p})`;x.lineWidth=4;x.stroke();
+    for(const d of[-1,1]){oval(x,d*r*.2,-r*1.64+b,r*.11,r*.08,"#ffd75e");oval(x,d*r*.2,-r*1.64+b,r*.22,r*.16,"#ffc83d33")}
+    for(const[a,c]of[[-.5,-1.2],[.42,-.62],[.3,-1.28]])oval(x,a*r,c*r+b,r*.07,r*.05,"#5f6488")}
+  else if(m.kind==="wraith"){const y=-r*.3+Math.sin(t*2.4+s)*r*.14;x.globalAlpha*=.94;
+    x.beginPath();x.moveTo(-r*.8,y);x.bezierCurveTo(-r*.95,y-r*1.25,-r*.6,y-r*1.95,0,y-r*1.95);x.bezierCurveTo(r*.6,y-r*1.95,r*.95,y-r*1.25,r*.8,y);for(let i=0;i<4;i++){const a=r*.8-i*r*.4;x.quadraticCurveTo(a-r*.1,y-r*.4+Math.sin(t*6+i)*r*.14,a-r*.4,y)}
+    const g=x.createLinearGradient(0,y-r*2,0,y);g.addColorStop(0,"#f4f6ff");g.addColorStop(.6,"#a9b4f5");g.addColorStop(1,"#5c66b855");x.fillStyle=g;x.fill();ink(x,2);
+    for(const d of[-1,1]){oval(x,d*r*.27,y-r*1.25,r*.17,r*.23,"#1d1442");oval(x,d*r*.27,y-r*1.22,r*.06,r*.08,"#7fe8ff")}oval(x,0,y-r*.74,r*.13,r*.2+Math.sin(t*4)*r*.04,"#1d1442")}
+  else if(m.kind==="imp"){const h=Math.abs(Math.sin(t*4+s))*r*.18;
+    x.beginPath();x.moveTo(r*.4,-r*.35-h);x.quadraticCurveTo(r*1.25,-r*.2-h,r*1.1,-r*.95-h+Math.sin(t*5)*r*.1);x.strokeStyle="#b0342f";x.lineWidth=r*.12;x.stroke();solid(x,[[r*1.1,-r*1.2-h],[r*1.27,-r*.88-h],[r*.93,-r*.9-h]],"#e0524a",1.6);
+    for(const d of[-1,1])solid(x,[[d*r*.22,-r*1.32-h],[d*r*.72,-r*1.98-h],[d*r*.62,-r*1.16-h]],"#ffd9a0");ball(x,0,-r*.8-h,r*.64,r*.72,"#ec5a4c");for(const d of[-1,1])ball(x,d*r*.34,-r*.1-h,r*.2,r*.13,"#a82f2c",2);
+    eyes(x,r*.24,-r*.94-h,r*.15,"#c98a00");x.beginPath();x.arc(0,-r*.68-h,r*.32,.15,2.99);x.closePath();x.fillStyle="#3a0a12";x.fill();ink(x,1.8);for(const d of[-1,1])poly(x,[[d*r*.22,-r*.63-h],[d*r*.1,-r*.63-h],[d*r*.16,-r*.5-h]],"#fff")}
+  else if(m.kind==="eye"){const y=-r*1.15+Math.sin(t*2.2+s)*r*.14;
+    for(let i=0;i<7;i++){const a=i/7*6.283+t*.45,ex=Math.cos(a)*r*1.3,ey=y+Math.sin(a)*r*1.3+Math.sin(t*5+i)*5;x.beginPath();x.moveTo(Math.cos(a)*r*.6,y+Math.sin(a)*r*.6);x.quadraticCurveTo(Math.cos(a+.55)*r*1.15,y+Math.sin(a+.55)*r*1.15,ex,ey);x.strokeStyle="#120b26";x.lineWidth=r*.2;x.lineCap="round";x.stroke();x.strokeStyle="#d94d93";x.lineWidth=r*.12;x.stroke();oval(x,ex,ey,r*.09,r*.09,"#ff9ccb")}
+    ball(x,0,y,r*.8,r*.8,"#ff6fb0");ball(x,0,y,r*.52,r*.52,"#f2ecff",1.8);const ix=Math.sin(t+s)*r*.12;ball(x,ix,y,r*.28,r*.28,"#7a2bbd",0);oval(x,ix,y,r*.12,r*.16,"#14041f");oval(x,ix-r*.12,y-r*.14,r*.08,r*.08,"#fff")}
+  else if(m.kind==="spider"){const b=Math.sin(t*5+s)*r*.05;
+    for(const d of[-1,1])for(let i=0;i<4;i++){x.beginPath();x.moveTo(d*r*.3,-r*.62+i*r*.09+b);x.lineTo(d*r*(.9+i*.12),-r*(1.18-i*.3)+Math.sin(t*7+i)*3);x.lineTo(d*r*(1.22+i*.1),-r*.02);x.strokeStyle="#120b26";x.lineWidth=r*.17;x.lineCap="round";x.lineJoin="round";x.stroke();x.strokeStyle="#3f8f74";x.lineWidth=r*.09;x.stroke()}
+    ball(x,0,-r*.6+b,r*.64,r*.55,"#46b38d");ball(x,0,-r*1.12+b,r*.4,r*.36,"#66cfa6");eyes(x,r*.15,-r*1.15+b,r*.11,"#ff3d6b");for(const d of[-1,1])oval(x,d*r*.3,-r*1.3+b,r*.06,r*.06,"#ff3d6b");poly(x,[[-r*.16,-r*.36+b],[0,-r*.72+b],[r*.16,-r*.36+b],[0,-r*.5+b]],"#e8fff4")}
+  else if(m.kind==="knight"){const b=Math.sin(t*1.7+s)*r*.04;
+    solid(x,[[-r*.62,-r*1.4+b],[-r*1.02,-r*.1],[r*1.02,-r*.1],[r*.62,-r*1.4+b]],"#6b2450");for(const d of[-1,1])box3(x,d*r*.28-r*.17,-r*.52,r*.34,r*.52,"#46568c");
+    solid(x,[[-r*.62,-r*.42],[-r*.66,-r*1.38+b],[0,-r*1.52+b],[r*.66,-r*1.38+b],[r*.62,-r*.42]],"#7490da");solid(x,[[-r*.2,-r*1.22+b],[r*.2,-r*1.22+b],[0,-r*.72+b]],"#ffc83d",1.8);for(const d of[-1,1])ball(x,d*r*.66,-r*1.3+b,r*.26,r*.22,"#9db0f0");
+    ball(x,0,-r*1.78+b,r*.4,r*.42,"#8fa6e6");x.fillStyle="#0a0f22";x.beginPath();x.roundRect(-r*.3,-r*1.87+b,r*.6,r*.14,4);x.fill();for(const d of[-1,1])oval(x,d*r*.13,-r*1.8+b,r*.055,r*.05,"#ffe066");
+    solid(x,[[-r*.06,-r*2.14+b],[r*.05,-r*2.55+b],[r*.34,-r*2.3+b],[r*.08,-r*2.12+b]],"#ff5c85");
+    x.save();x.translate(-r*.95,-r*.95+b);x.rotate(-.35+Math.sin(t*2)*.08);solid(x,[[-r*.09,0],[-r*.09,-r*1.05],[0,-r*1.28],[r*.09,-r*1.05],[r*.09,0]],"#dfe6ff",1.8);box3(x,-r*.28,0,r*.56,r*.11,"#c79a45");box3(x,-r*.06,r*.1,r*.12,r*.28,"#6b4527");x.restore()}
   else drawBoss(x,r,t)
 }
-function eyes(x,d,y,r,col="#16182c"){for(const s of[-1,1]){oval(x,s*d,y,r,r*1.15,"#fff");oval(x,s*d-r*.2,y+r*.15,r*.55,r*.65,col)}}
 function drawBoss(x,r,t){
   const b=Math.sin(t*1.8)*r*.05,f=Math.sin(t*2.6);
-  const gl=x.createRadialGradient(0,-r,r*.2,0,-r,r*1.9);gl.addColorStop(0,"#ff3d7755");gl.addColorStop(1,"#ff3d7700");oval(x,0,-r,r*1.9,r*1.9,gl);
-  for(const d of[-1,1])poly(x,[[d*r*.4,-r*1.3+b],[d*r*1.85,-r*2.05-f*r*.25],[d*r*1.6,-r*1.35],[d*r*1.75,-r*.85],[d*r*1.25,-r*1.05],[d*r*1.05,-r*.6],[d*r*.5,-r*.8+b]],"#5b1f74");
-  poly(x,[[-r*.75,0],[-r*.6,-r*1.25+b],[0,-r*1.6+b],[r*.6,-r*1.25+b],[r*.75,0]],"#8d2f9e");
-  poly(x,[[-r*.35,0],[0,-r*.95+b],[r*.35,0]],"#e8a3f0");
-  oval(x,0,-r*1.62+b,r*.55,r*.45,"#a23cb4");
-  for(const d of[-1,1])poly(x,[[d*r*.25,-r*1.95+b],[d*r*.8,-r*2.45+b],[d*r*.55,-r*1.75+b]],"#ffd9a0");
-  for(const d of[-1,1]){oval(x,d*r*.22,-r*1.68+b,r*.12,r*.08,"#ffe066");oval(x,d*r*.22,-r*1.68+b,r*.04,r*.07,"#200")}
-  x.fillStyle="#1a0524";x.beginPath();x.ellipse(0,-r*1.4+b,r*.28,r*.1+Math.max(0,f)*r*.06,0,0,7);x.fill();
-  for(let i=-2;i<=2;i++)poly(x,[[i*r*.1-r*.04,-r*1.48+b],[i*r*.1+r*.04,-r*1.48+b],[i*r*.1,-r*1.38+b]],"#fff")
+  const gl=x.createRadialGradient(0,-r,r*.2,0,-r,r*2.1);gl.addColorStop(0,"#ff3d7760");gl.addColorStop(1,"#ff3d7700");oval(x,0,-r,r*2.1,r*2.1,gl);
+  for(const d of[-1,1]){solid(x,[[d*r*.4,-r*1.35+b],[d*r*1.15,-r*2.15-f*r*.2],[d*r*2.1,-r*2.2-f*r*.3],[d*r*1.75,-r*1.5],[d*r*1.98,-r*.95],[d*r*1.45,-r*1.12],[d*r*1.3,-r*.6],[d*r*.5,-r*.8+b]],"#6a2490",3);
+    x.strokeStyle="#d58bff55";x.lineWidth=2.5;for(const[a,c]of[[2.1,2.2],[1.98,.95],[1.3,.6]]){x.beginPath();x.moveTo(d*r*.45,-r*1.3+b);x.lineTo(d*r*a,-r*c-(c>2?f*r*.3:0));x.stroke()}}
+  x.beginPath();x.moveTo(r*.45,-r*.2);x.bezierCurveTo(r*1.3,r*.1,r*1.6,-r*.5,r*1.2,-r*.75+f*r*.1);x.strokeStyle="#120b26";x.lineWidth=r*.26;x.lineCap="round";x.stroke();x.strokeStyle="#8d2f9e";x.lineWidth=r*.19;x.stroke();
+  solid(x,[[-r*.8,0],[-r*.66,-r*1.2+b],[-r*.3,-r*1.58+b],[r*.3,-r*1.58+b],[r*.66,-r*1.2+b],[r*.8,0]],"#9a33ac",3);
+  solid(x,[[-r*.38,-r*.02],[-r*.24,-r*.78+b],[0,-r*1.02+b],[r*.24,-r*.78+b],[r*.38,-r*.02]],"#e8a3f0",2);
+  x.strokeStyle="#a85bb8";x.lineWidth=2;for(let i=1;i<5;i++){x.beginPath();x.moveTo(-r*.3,-r*i*.18);x.quadraticCurveTo(0,-r*(i*.18+.08),r*.3,-r*i*.18);x.stroke()}
+  for(const d of[-1,1])ball(x,d*r*.55,-r*.1,r*.3,r*.18,"#7c2a90",3);
+  for(const d of[-1,1])solid(x,[[d*r*.24,-r*2+b],[d*r*.62,-r*2.42+b],[d*r*1.02,-r*2.66+b],[d*r*.82,-r*2.18+b],[d*r*.55,-r*1.78+b]],"#ffd9a0");
+  ball(x,0,-r*1.7+b,r*.62,r*.5,"#b142c4",3);
+  for(const d of[-1,1]){oval(x,d*r*.25,-r*1.78+b,r*.14,r*.09,"#ffe066");ink(x,2);oval(x,d*r*.25,-r*1.78+b,r*.035,r*.08,"#2a0300");x.beginPath();x.moveTo(d*r*.44,-r*1.97+b);x.lineTo(d*r*.1,-r*1.86+b);ink(x,4)}
+  x.beginPath();x.ellipse(0,-r*1.47+b,r*.32,r*.11+Math.max(0,f)*r*.07,0,0,7);x.fillStyle="#2a0524";x.fill();ink(x,2.4);
+  for(let i=-2;i<=2;i++)poly(x,[[i*r*.12-r*.045,-r*1.565+b],[i*r*.12+r*.045,-r*1.565+b],[i*r*.12,-r*1.43+b]],"#fff")
+}
+/* the arena hero: a proper little adventurer, standing side on */
+function drawChampion(x,t,cast,hurt,armed){
+  const b=Math.sin(t*2.2)*.9;oval(x,0,1,15,4.5,"#0007");
+  for(const[l,c]of[[-9,"#3a2c55"],[2,"#4a3a6b"]])box3(x,l,-12,7,12,c,2);for(const l of[-10,1])box3(x,l,-4,10,4,"#6b4527",2);
+  x.save();x.translate(0,-b);
+  solid(x,[[-7,-30],[-19-Math.sin(t*3)*2,-6],[-12,-9],[-9,-4],[-3,-12]],"#d13f66",1.6);
+  solid(x,[[-11,-10],[-9,-30],[8,-30],[11,-10]],hurt>.4?"#ff5470":"#3a8ee8",1.6);box3(x,-11,-16,22,4,"#ffc83d",1);solid(x,[[-4,-29],[4,-29],[0,-20]],"#ffd75e",1);ball(x,-8,-28,4.5,4,"#b9c3e8",1.4);
+  ball(x,.5,-39,9.5,9.5,hurt>.4?"#ffb0b0":"#f3cda8",1.6);
+  solid(x,[[-10,-40],[-8,-49],[0,-52],[9,-49],[11,-42],[5,-45],[-1,-43],[-5,-45]],"#6b4020",1.6);
+  for(const e of[2.5,7]){oval(x,e,-39,1.5,2,"#1c1b33");oval(x,e-.4,-39.7,.5,.6,"#fff")}x.beginPath();x.arc(5,-35,2.6,.3,2.4);ink(x,1.1);
+  x.save();x.translate(11,-20);x.rotate(.55-cast*1.9);
+  const gl=x.createLinearGradient(0,-30,0,0);gl.addColorStop(0,"#fff");gl.addColorStop(1,armed?"#ffc83d":"#a9c4ff");
+  if(cast>.1||armed){x.shadowColor=armed?"#ffc83d":"#7fe8ff";x.shadowBlur=16}
+  poly(x,[[-2.6,-3],[-2.6,-27],[0,-32],[2.6,-27],[2.6,-3]],gl);ink(x,1.4);x.shadowBlur=0;box3(x,-7,-3,14,3.5,"#ffc83d",1.5);box3(x,-2,0,4,7,"#6b4527",1.5);ball(x,0,8,2.6,2.6,"#ffc83d",1);x.restore();
+  ball(x,9,-19,3.6,3.6,"#f3cda8",1.2);
+  x.restore()
+}
+/* ---------- the arena itself: each notebook gets its own land ---------- */
+function arenaArt(){
+  const hue=hueOf(ADV.nbId),th=THEMES[Math.floor(hue/60)%THEMES.length],seed=hue+(+ADV.ci||0)*7;
+  const img=(col,d)=>{const i=new Image();i.src=silURI(th.kind,col,seed,d).slice(5,-2);return i};
+  return{th,far:img(th.far,"far"),mid:img(th.mid,"mid"),near:img(th.near,"near")}
+}
+function advPortrait(cv,kind){
+  if(!cv)return;const x=cv.getContext("2d"),boss=kind==="boss";x.clearRect(0,0,cv.width,cv.height);x.save();x.translate(cv.width/2,cv.height*(boss?.9:.84));
+  drawMonster(x,{kind,seed:1},boss?cv.width*.24:cv.width*.3,.4);x.restore()
+}
+function arenaLayout(){const W=ADV.W,H=ADV.H,wide=W>=900,fw=wide?W-Math.min(470,W*.4):W,floor=wide?H*.74:H*.34;return{fw,floor,p:[fw*.14+10,floor]}}
+function drawScene(x,L,A){
+  const W=ADV.W,H=ADV.H,t=ADV.t,art=A&&A.art,th=art?art.th:THEMES[4],boss=A&&A.boss,fl=L.floor-28;
+  const sky=x.createLinearGradient(0,0,0,fl);sky.addColorStop(0,boss?"#19030f":th.sky[2]);sky.addColorStop(.6,boss?"#5a1030":th.sky[1]);sky.addColorStop(1,boss?"#b0303a":th.sky[0]);x.fillStyle=sky;x.fillRect(-20,-20,W+40,H+40);
+  for(let i=0;i<60;i++){const sx=(i*167+31)%W,sy=(i*97+13)%(fl*.62);x.globalAlpha=.2+Math.abs(Math.sin(t*1.4+i))*.65;x.fillStyle="#fff";x.fillRect(sx,sy,i%7?1.6:2.8,i%7?1.6:2.8)}x.globalAlpha=1;
+  const mx=L.fw*.76,my=H*.15,mr=Math.min(44,W*.06),mc=boss?"#ff7a6a":"#fdf6dd";
+  const halo=x.createRadialGradient(mx,my,mr*.8,mx,my,mr*4);halo.addColorStop(0,boss?"#ff5a4a55":th.tint+"55");halo.addColorStop(1,"#00000000");oval(x,mx,my,mr*4,mr*4,halo);
+  oval(x,mx,my,mr,mr,mc);for(const[a,b,c]of[[-.3,-.2,.22],[.28,.3,.16],[.35,-.38,.1],[-.2,.45,.09]])oval(x,mx+a*mr,my+b*mr,c*mr,c*mr,"#0000001c");
+  for(let i=0;i<3;i++){const cx=((t*(5+i*3)+i*W*.41)%(W+360))-180,cy=H*(.1+i*.09);x.fillStyle="#ffffff10";for(const[dx,dy,r]of[[0,0,30],[34,-10,38],[74,2,28],[36,10,44]]){x.beginPath();x.arc(cx+dx,cy+dy,r,0,7);x.fill()}}
+  const layer=(im,h,y,a,par)=>{if(!im||!im.complete||!im.naturalWidth)return;const w=Math.max(W,760),off=Math.sin(t*.12)*par;x.globalAlpha=a;x.drawImage(im,-30+off,y-h,w+60,h);x.globalAlpha=1};
+  if(art){layer(art.far,H*.36,fl+4,.85,4);const haze=x.createLinearGradient(0,fl-H*.2,0,fl);haze.addColorStop(0,"#00000000");haze.addColorStop(1,(boss?"#ff5a4a":th.tint)+"33");x.fillStyle=haze;x.fillRect(-20,fl-H*.2,W+40,H*.2);layer(art.mid,H*.25,fl+6,1,8)}
+  const floor=x.createLinearGradient(0,fl,0,H);floor.addColorStop(0,boss?"#5a2038":"#514568");floor.addColorStop(.2,boss?"#34101f":"#2e2645");floor.addColorStop(1,"#0a0814");x.fillStyle=floor;x.fillRect(-20,fl,W+40,H-fl+30);
+  x.fillStyle=(boss?"#ff8a7a":th.tint)+"66";x.fillRect(-20,fl,W+40,2);
+  x.strokeStyle="#ffffff14";x.lineWidth=1.4;const vx=L.fw*.5;for(let i=-9;i<=9;i++){x.beginPath();x.moveTo(vx+i*L.fw*.06,fl);x.lineTo(vx+i*L.fw*.2,H+20);x.stroke()}for(let i=1;i<9;i++){const y=fl+i*i*4.6+i*7;x.beginPath();x.moveTo(-20,y);x.lineTo(W+20,y);x.stroke()}
+  const ring=x.createRadialGradient(L.fw*.5,L.floor,10,L.fw*.5,L.floor,L.fw*.55);ring.addColorStop(0,(boss?"#ff5a6a":th.tint)+"2e");ring.addColorStop(1,"#00000000");x.save();x.translate(L.fw*.5,L.floor);x.scale(1,.3);x.translate(-L.fw*.5,-L.floor);oval(x,L.fw*.5,L.floor,L.fw*.55,L.fw*.55,ring);x.restore();
+  for(const fx of[L.fw*.045,L.fw*.965]){box3(x,fx-9,L.floor-104,18,88,"#575c7e",3);box3(x,fx-15,L.floor-112,30,12,"#6d729a",3);box3(x,fx-14,L.floor-18,28,10,"#4a4e6e",3);
+    const gl=x.createRadialGradient(fx,L.floor-126,2,fx,L.floor-126,90);gl.addColorStop(0,"#ffb34777");gl.addColorStop(1,"#ffb34700");oval(x,fx,L.floor-126,90,90,gl);
+    for(const[w,h,c]of[[11,24,"#ff7a2a"],[7,17,"#ffc83d"],[3.5,9,"#fff3b0"]]){const s=Math.sin(t*11+fx+w)*3;x.beginPath();x.moveTo(fx-w,L.floor-113);x.quadraticCurveTo(fx-w,L.floor-113-h*.7,fx+s*.6,L.floor-113-h-s);x.quadraticCurveTo(fx+w,L.floor-113-h*.7,fx+w,L.floor-113);x.fillStyle=c;x.fill()}}
+  if(FXL()!=="calm"){const snow=th.amb==="snow",ember=th.amb==="ember"||boss;for(let i=0;i<26;i++){const p=(t*(ember?.09:.05)*(1+i%3*.4)+i*.137)%1,px=((i*211)%W)+Math.sin(t+i)*22,py=ember?fl+40-p*fl*.8:snow?p*(fl+60):fl-30-((i*61)%(fl*.45))+Math.sin(t*.9+i)*18;
+    x.globalAlpha=snow?.75:Math.max(0,Math.sin(p*3.14));oval(x,px,py,snow?2.4:2,snow?2.4:2,ember?"#ff9a4a":snow?"#fff":th.tint)}x.globalAlpha=1}
+  if(art){layer(art.near,H*.09,H+6,.75,14)}
 }
 function drawArena(x,dt){
   const A=ADV.A,W=ADV.W,H=ADV.H,L=arenaLayout(),sh=ADV.shake>0?(Math.random()-.5)*ADV.shake*14:0;
-  x.save();x.translate(sh,sh*.6);
-  const sky=x.createLinearGradient(0,0,0,H);sky.addColorStop(0,A&&A.boss?"#2b0620":"#161a44");sky.addColorStop(.6,A&&A.boss?"#54122f":"#2d2466");sky.addColorStop(1,"#0b0918");x.fillStyle=sky;x.fillRect(-20,-20,W+40,H+40);
-  oval(x,L.fw*.78,H*.14,34,34,A&&A.boss?"#ff6a6a":"#f4f0ff");
-  for(let i=0;i<9;i++){const cx=(i+.5)*W/9,h=60+((i*47)%70);poly(x,[[cx-70,L.floor-26],[cx-70,L.floor-26-h],[cx-52,L.floor-44-h],[cx-34,L.floor-26-h],[cx-34,L.floor-26]],"#0000003d")}
-  x.fillStyle="#3b2e4e";x.fillRect(-20,L.floor-26,W+40,H);x.strokeStyle="#ffffff14";x.lineWidth=1;for(let i=0;i<7;i++){const y=L.floor-26+i*i*6+i*8;x.beginPath();x.moveTo(-20,y);x.lineTo(W+20,y);x.stroke()}
-  for(const fx of[L.fw*.04,L.fw*.96]){x.fillStyle="#4b4f6b";x.fillRect(fx-7,L.floor-96,14,80);const gl=x.createRadialGradient(fx,L.floor-104,2,fx,L.floor-104,60);gl.addColorStop(0,"#ffb34766");gl.addColorStop(1,"#ffb34700");oval(x,fx,L.floor-104,60,60,gl);oval(x,fx,L.floor-104,7,13+Math.sin(ADV.t*10+fx)*3,"#ffb347")}
+  x.save();x.translate(sh,sh*.6);drawScene(x,L,A);
   if(!A){x.restore();return}
-  const[px,py]=L.p,scale=Math.max(.9,Math.min(2.1,Math.min(L.fw/420,H/420)));
-  x.save();x.translate(px-(A.hurt>0?A.hurt*12:0),py);x.scale(scale,scale);drawHero(x,0,1,A.cast,A.hurt);const pet=curPet();if(pet){x.font="18px serif";x.textAlign="center";x.fillText(petEmoji(pet.d,pet.o),-24,-6+Math.sin(ADV.t*4)*3)}x.restore();
-  if(A.shield){x.strokeStyle="#7fe8ffaa";x.lineWidth=3;x.beginPath();x.ellipse(px,py-22*scale,26*scale,32*scale,0,0,7);x.stroke()}
-  const n=A.mons.length,left=L.fw*.34,right=L.fw*.93;
+  const[px,py]=L.p,scale=Math.max(1,Math.min(2.3,Math.min(L.fw/390,H/370)));
+  x.save();x.translate(px-(A.hurt>0?A.hurt*12:0),py);x.scale(scale,scale);drawChampion(x,ADV.t,A.cast,A.hurt,A.armed);
+  if(A.fever)for(let i=0;i<8;i++){const p=(ADV.t*1.3+i/8)%1;oval(x,Math.sin(i*2.4+ADV.t*3)*15,-p*55,2.4*(1-p)+.6,3.4*(1-p)+.8,i%2?"#ffc83d":"#ff7a2a")}
+  const pet=curPet();if(pet){x.font="19px serif";x.textAlign="center";x.fillText(petEmoji(pet.d,pet.o),-27,-4+Math.sin(ADV.t*4)*3)}x.restore();
+  if(A.shield){x.strokeStyle="#7fe8ffcc";x.lineWidth=3;x.beginPath();x.ellipse(px,py-27*scale,27*scale,36*scale,0,0,7);x.stroke();x.fillStyle="#7fe8ff1f";x.fill()}
+  const n=A.mons.length,left=L.fw*.3,right=L.fw*.92;
   A.mons.forEach((m,i)=>{
-    const r=m.kind==="boss"?Math.min(L.fw*.14,H*.11):Math.max(22,Math.min(46,(right-left)/(n*2.6)));
-    const cx=n===1?L.fw*.64:left+(right-left)*(i+.5)/n,cy=L.floor-(n>2&&i%2?r*.5:0);
+    const r=m.kind==="boss"?Math.min(L.fw*.15,H*.13):Math.max(24,Math.min(62,(right-left)/(n*2.7),H*.085));
+    const cx=n===1?L.fw*.62:left+(right-left)*(i+.5)/n,cy=L.floor+(n>2&&i%2?-r*.55:r*.05);
     const lx=cx-m.lunge*42+(m.knock||0)*16+(m.wind||0)*14,appear=Math.max(0,Math.min(1,m.born));
     m.pos={x:lx,y:cy-r,r};
     if(appear<=0||m.die>=1)return;
-    x.save();x.translate(lx,cy);oval(x,0,2,r,r*.25,"#0007");
+    x.save();x.translate(lx,cy);oval(x,0,3,r*1.05,r*.27,"#0008");
     x.globalAlpha=appear*(1-m.die);x.scale((.4+.6*appear)*(1+m.die*.4),(.4+.6*appear)*(1-m.die*.7));
     if(m.flash>0)x.translate((Math.random()-.5)*10*m.flash,0);
     if(m.wind>0){const w=Math.sin((1-m.wind)*Math.PI);x.scale(1+w*.16,1-w*.12);const col=MK[m.kind]?MK[m.kind].col:"#ff5fd0";x.strokeStyle=col;x.lineWidth=3;x.globalAlpha*=w;x.beginPath();x.arc(0,-r,r*(1.9-w*.7),0,7);x.stroke();x.globalAlpha=appear*(1-m.die)}
     drawMonster(x,m,r,ADV.t);x.restore();
     if(m.flash>0){x.globalAlpha=m.flash*.6;oval(x,lx,cy-r,r*1.1,r*1.2,"#fff");x.globalAlpha=1}
     if(m.hp>0){
-      const top=cy-r*(m.kind==="boss"?2.6:2.15);
-      if(m.kind!=="boss"){x.fillStyle="#000a";x.fillRect(lx-r,top,r*2,8);x.fillStyle="#fff";x.fillRect(lx-r+1,top+1,(r*2-2)*(m.ghost||0)/m.max,6);x.fillStyle=m.hp/m.max>.5?"#4fe39a":"#ff5470";x.fillRect(lx-r+1,top+1,(r*2-2)*m.hp/m.max,6);x.fillStyle="#fff";x.font="11px sans-serif";x.textAlign="center";if(L.fw>560)x.fillText(m.name,lx,top-4)}
-      if(i===A.target){x.strokeStyle="#ffc83d";x.lineWidth=3;x.beginPath();x.ellipse(lx,cy+2,r*1.15,r*.34,0,0,7);x.stroke();poly(x,[[lx-8,top-22],[lx+8,top-22],[lx,top-12]],"#ffc83d")}
+      const top=cy-r*(m.kind==="boss"?2.8:2.3);
+      if(m.kind!=="boss"){const w=Math.max(r*2,64),bl=lx-w/2;
+        x.fillStyle="#0b0820d9";x.beginPath();x.roundRect(bl-3,top-3,w+6,13,7);x.fill();x.strokeStyle=i===A.target?"#ffc83d":"#ffffff33";x.lineWidth=1.4;x.stroke();
+        x.fillStyle="#fff";x.fillRect(bl+2,top+1,(w-4)*(m.ghost||0)/m.max,5);x.fillStyle=m.hp/m.max>.5?"#4fe39a":"#ff5470";x.fillRect(bl+2,top+1,(w-4)*m.hp/m.max,5);
+        if(L.fw>560){x.font="800 12px Inter,system-ui,sans-serif";x.textAlign="center";x.lineWidth=3;x.strokeStyle="#000b";x.strokeText(m.name,lx,top-8);x.fillStyle="#fff";x.fillText(m.name,lx,top-8)}}
+      if(i===A.target){x.strokeStyle="#ffc83d";x.lineWidth=3;x.setLineDash([10,6]);x.lineDashOffset=-ADV.t*26;x.beginPath();x.ellipse(lx,cy+3,r*1.2,r*.36,0,0,7);x.stroke();x.setLineDash([]);const by=top-(m.kind!=="boss"&&L.fw>560?30:14)+Math.sin(ADV.t*5)*3;poly(x,[[lx-9,by-9],[lx+9,by-9],[lx,by+3]],"#ffc83d");ink(x,1.6)}
     }
   });
   // the question flying at you: its position IS the timer
   const o=A.orb,m=A.mons[A.attacker];
   if(o&&m&&m.pos&&o.t>=0){
-    const k=Math.min(1,o.t/o.dur),ox=m.pos.x+(px-m.pos.x)*k,oy=m.pos.y+(py-24*scale-m.pos.y)*k-Math.sin(k*Math.PI)*70;
-    const kind=MK[m.kind]||{col:"#ff5fd0",shot:"boss"},rr=(A.boss?17:11)+Math.sin(ADV.t*10)*2+k*5,col=k>.75?"#ff3d5a":kind.col;
+    const k=Math.min(1,o.t/o.dur),ox=m.pos.x+(px-m.pos.x)*k,oy=m.pos.y+(py-27*scale-m.pos.y)*k-Math.sin(k*Math.PI)*80;
+    const kind=MK[m.kind]||{col:"#ff5fd0",shot:"boss"},rr=(A.boss?18:12)+Math.sin(ADV.t*10)*2+k*5,col=k>.75?"#ff3d5a":kind.col;
     const gl=x.createRadialGradient(ox,oy,2,ox,oy,rr*2.6);gl.addColorStop(0,"#fff");gl.addColorStop(.3,col);gl.addColorStop(1,col+"00");oval(x,ox,oy,rr*2.6,rr*2.6,gl);
     x.save();x.translate(ox,oy);x.strokeStyle=col;x.lineWidth=2.5;
     if(kind.shot==="rings")for(let i=1;i<=3;i++){x.beginPath();x.arc(0,0,rr*(.5+((ADV.t*2+i/3)%1)*1.6),2.4,3.9);x.stroke()}
-    else if(kind.shot==="rock"){x.rotate(ADV.t*4);poly(x,[[-rr,-rr*.4],[0,-rr],[rr,-rr*.2],[rr*.5,rr*.9],[-rr*.7,rr*.7]],col)}
+    else if(kind.shot==="rock"){x.rotate(ADV.t*4);solid(x,[[-rr,-rr*.4],[0,-rr],[rr,-rr*.2],[rr*.5,rr*.9],[-rr*.7,rr*.7]],"#c9a86a")}
     else if(kind.shot==="blade"){x.rotate(-ADV.t*9);x.fillStyle="#fff";x.fillRect(-2,-rr*1.6,4,rr*3.2);x.fillRect(-rr*1.6,-2,rr*3.2,4)}
     else if(kind.shot==="web"){x.rotate(ADV.t);for(let i=0;i<6;i++){x.rotate(1.047);x.beginPath();x.moveTo(0,0);x.lineTo(rr*1.7,0);x.stroke()}x.beginPath();x.arc(0,0,rr,0,7);x.stroke()}
     else if(kind.shot==="beam"){x.globalAlpha=.45;x.lineWidth=5;x.beginPath();x.moveTo(0,0);x.lineTo(m.pos.x-ox,m.pos.y-oy);x.stroke();x.globalAlpha=1}
     else if(kind.shot==="boss")for(let i=0;i<5;i++){const a=ADV.t*4+i*1.257;oval(x,Math.cos(a)*rr*1.8,Math.sin(a)*rr*1.8,4,4,"#fff")}
     x.restore();
     x.fillStyle="#fff";x.font=`bold ${rr|0}px sans-serif`;x.textAlign="center";x.textBaseline="middle";x.fillText("?",ox,oy);x.textBaseline="alphabetic";
-    x.font="900 13px sans-serif";x.lineWidth=3;x.strokeStyle="#000a";const left=Math.ceil(o.dur-o.t)+"s";x.strokeText(left,ox,oy-rr-10);x.fillText(left,ox,oy-rr-10);
-    if(Math.random()<.5)ADV.fx.push({type:"p",x:ox,y:oy,vx:(Math.random()-.5)*40,vy:(Math.random()-.5)*40+(kind.shot==="fire"?-50:kind.shot==="blob"?50:0),l:.6,c:col,r:3})
+    if(Math.random()<.6)ADV.fx.push({type:"p",x:ox,y:oy,vx:(Math.random()-.5)*40,vy:(Math.random()-.5)*40+(kind.shot==="fire"?-50:kind.shot==="blob"?50:0),l:.6,c:col,r:3})
   }
   drawFx(x,dt);
   if(A.vig>0){const g=x.createRadialGradient(W/2,H/2,Math.min(W,H)*.3,W/2,H/2,Math.max(W,H)*.72);g.addColorStop(0,"#ff003300");g.addColorStop(1,`rgba(255,30,60,${A.vig*.65})`);x.fillStyle=g;x.fillRect(-20,-20,W+40,H+40)}
-  if(A.bannerT>0){const a=Math.min(1,A.bannerT*2);x.globalAlpha=a;x.fillStyle="#000a";x.fillRect(0,L.floor*.42-34,L.fw,62);x.fillStyle=A.boss?"#ff6a8a":"#ffd75e";x.font=`900 ${Math.min(30,L.fw/15)}px Rajdhani,sans-serif`;x.textAlign="center";x.fillText(A.banner,L.fw/2,L.floor*.42+6);x.globalAlpha=1}
+  if(A.bannerT>0){const a=Math.min(1,A.bannerT*2),by=L.floor*.42;x.globalAlpha=a;const g=x.createLinearGradient(0,0,L.fw,0);g.addColorStop(0,"#00000000");g.addColorStop(.5,"#000000cc");g.addColorStop(1,"#00000000");x.fillStyle=g;x.fillRect(0,by-34,L.fw,62);x.fillStyle=A.boss?"#ff6a8a":"#ffd75e";x.font=`900 ${Math.min(32,L.fw/15)}px Rajdhani,sans-serif`;x.textAlign="center";x.fillText(A.banner,L.fw/2,by+7);x.globalAlpha=1}
   x.restore()
 }
 function drawFx(x,dt){
