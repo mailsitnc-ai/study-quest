@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="sq-version" content="1.7.0">
+<meta name="sq-version" content="1.8.0">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Study Quest — Exam Prep RPG</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -696,6 +696,7 @@ body.fx-calm #adv .adv-wizard{animation:none}
 .bx-btn{position:absolute;right:18px;width:74px;height:74px;border-radius:50%;padding:0;font-weight:900;font-size:13px;line-height:1.1;touch-action:none}.bx-btn small{display:block;font-size:10px;opacity:.7}
 .bx-use{bottom:110px}.bx-dash{bottom:24px;right:88px}.bx-use.ready{box-shadow:0 0 22px #ffd75e;animation:advPulse .7s infinite alternate}
 .adv-inv.bx-inv{left:170px;bottom:24px}
+#adv .bx-flip{right:auto;left:170px;bottom:22px}
 #adv .adv-qpanel.on~.bx-say,#adv .adv-qpanel.on~.bx-btn,#adv .adv-qpanel.on~.adv-stick,#adv .adv-qpanel.on~.bx-inv{display:none}
 .bx-hint{margin-bottom:8px}
 @media(max-width:620px){.bx-bar{flex-wrap:wrap}.bx-bar .adv-hp{flex:1;min-width:0}.bx-bar .bx-boss{flex-basis:100%}.bx-bar #bx-pips i{width:20px}#adv .bx-say{top:128px;width:max-content;max-width:92vw}}
@@ -5510,7 +5511,7 @@ function advRealm(d){
   <details class="glass"><summary><b>Game settings</b></summary><div class="row" style="justify-content:flex-start;margin-top:8px;flex-wrap:wrap">
     <label class="mu">Crystals to open the gate <select onchange="advPut('${d.id}',a=>a.need=+this.value)">${[3,5,8].map(n=>`<option ${v.need===n?"selected":""}>${n}</option>`).join("")}</select></label>
     <label class="mu">Monster waves <select onchange="advPut('${d.id}',a=>a.waves=+this.value)">${[2,3,4].map(n=>`<option ${v.waves===n?"selected":""}>${n}</option>`).join("")}</select></label></div>
-    <div class="row" style="justify-content:flex-start;margin-top:8px;flex-wrap:wrap"><label class="mu">Chapter bosses <select onchange="S.chapterBoss=this.value;save()"><option value="classic" ${S.chapterBoss!=="move"?"selected":""}>Classic</option><option value="move" ${S.chapterBoss==="move"?"selected":""}>Movement (new)</option></select></label>
+    <div class="row" style="justify-content:flex-start;margin-top:8px;flex-wrap:wrap"><label class="mu">Chapter bosses <select onchange="S.chapterBoss=this.value;save()"><option value="classic" ${S.chapterBoss==="classic"?"selected":""}>Classic</option><option value="move" ${S.chapterBoss!=="classic"?"selected":""}>Movement (new)</option></select></label>
     <label class="mu">Bellkeeper <select onchange="S.bossMode=this.value;save();vRegion()"><option value="move" ${S.bossMode!=="classic"?"selected":""}>Movement</option><option value="classic" ${S.bossMode==="classic"?"selected":""}>Classic</option></select></label>
     <label class="mu"><input type="checkbox" ${S.calm?"checked":""} onchange="S.calm=this.checked;save()"> Calm mode (slower attacks, longer warnings)</label>
     <button class="alt sm" onclick="advReimagine('${d.id}')">✨ Reimagine this world (1 AI call)</button></div>
@@ -5594,6 +5595,7 @@ function advKeyDown(e){
   }
   if(ADV.mode==="explore"){ADV.keys.add(k);if(k==="e"||k===" "||k==="enter"){e.preventDefault();worldUse()}}
   else if(ADV.mode==="arena"){
+    if(ADV.A&&ADV.A.def){if(k===" "||k==="shift"){if(!e.repeat)dfDodge()}else if(k==="f")dfFlip();else if(["w","a","s","d","arrowup","arrowdown","arrowleft","arrowright"].includes(k))ADV.keys.add(k)}
     if(/^[1-4]$/.test(k)){const b=ADV.ui.querySelector(`[data-opt="${+k-1}"]`);if(b&&!b.disabled)b.click()}
     if(k==="tab"){e.preventDefault();arenaCycle()}
     if(k==="enter"){const b=ADV.ui.querySelector("[data-next]");if(b){e.preventDefault();b.click()}}
@@ -6038,7 +6040,7 @@ async function advArena(intro,resume){
     energy:resume.energy||0,pot:resume.pot||0,best:resume.best||0,right:resume.right||0,wrong:resume.wrong||0,free:resume.free??A.free});
   const bank=c.practice.concat(c.boss);A.retry=(resume.retry||[]).map(k=>bank.find(q=>qKey(q)===k)).filter(Boolean);
   A.mons=resume.mons.map((m,i)=>arenaMon(m.kind,i,m.max,m.name,m.hp));if(resume.boss&&A.mons[0])A.mons[0].big=true;
-  if(resume.boss&&!solo&&S.chapterBoss==="move"){const c=advGet(ADV.nbId).ch[ADV.ci]||{},mv=c.move;if(mv&&c.arena&&mv.sig===bxSig(c.arena)&&bxChapter(mv))return}
+  if(resume.boss&&!solo&&S.chapterBoss!=="classic"){const c=advGet(ADV.nbId).ch[ADV.ci]||{},mv=c.move;if(mv&&c.arena&&mv.sig===bxSig(c.arena)&&bxChapter(mv))return}
   if(!A.mons.some(m=>m.hp>0))return A.boss?advVictory():arenaWave();
   A.wait=1.8;arenaBanner(A.boss?"The boss awaits":"Back to wave "+A.wave);arenaHud();arenaPanel()
 }
@@ -6053,7 +6055,7 @@ function arenaWave(){
 function arenaChapterBoss(){
   advPut(ADV.nbId,a=>{const c=a.ch[ADV.ci];if(c)delete c.move});          // a fresh boss: no old movement state
   arenaBoss();
-  if(S.chapterBoss==="move"&&!ADV.realm&&!ADV.classicName&&typeof bxChapter==="function")bxChapter(null)
+  if(S.chapterBoss!=="classic"&&!ADV.realm&&!ADV.classicName&&typeof bxChapter==="function")bxChapter(null)
 }
 function arenaBoss(){
   const A=ADV.A;A.boss=true;const hp=Math.max(5,Math.min(7,(ADV.content.boss||[]).length))*60;
@@ -6192,6 +6194,8 @@ function arenaStep(dt){
   const tb=$("#adv-qp .adv-timer i");if(tb&&A.orb){const left=1-Math.max(0,A.orb.t)/A.orb.dur;tb.style.width=left*100+"%";tb.parentNode.classList.toggle("late",left<.25)}
   if(A.boss&&A.mons[0]){const u=$("#adv-boss u");if(u)u.style.width=A.mons[0].ghost/A.mons[0].max*100+"%"}
   if(A.over)return;
+  if(A.def)return dfStep(dt);
+  if(A.hero){const[hx,hy]=arenaLayout().p,k=Math.min(1,dt*9);A.hero.x+=(hx-A.hero.x)*k;A.hero.y+=(hy-A.hero.y)*k;if(Math.hypot(hx-A.hero.x,hy-A.hero.y)<1)A.hero=null}
   if(A.orb){if(!ADV.judging){A.orb.t+=dt;if(A.orb.t>=A.orb.dur&&!A.orb.done){const q=A.orb.q;$("#adv-qp").querySelectorAll(".adv-qw button,input,textarea").forEach(x=>x.disabled=true);arenaMiss(q,null)}}return}
   if(A.wait===Infinity)return;
   A.wait-=dt;if(A.wait>0)return;
@@ -6201,7 +6205,8 @@ function arenaStep(dt){
     A.wait=Infinity;arenaPanel();
     return arenaBoon(()=>A.wave<A.waves?arenaWave():ADV.quick?advVictory():arenaChapterBoss())
   }
-  arenaAttack()
+  if(!A.dodged&&!dfTouch()){A.dodged=true;return dfStart()}
+  A.dodged=false;arenaAttack()
 }
 
 /* ================= victory ================= */
@@ -6291,8 +6296,54 @@ function advWeakCard(){
     const L=ADV.content.lesson;return L.concepts.length?advFit({...q,level:Math.min(3,A.wave)},L):q}
   return null
 }
+/* ---------- DEFEND: before each question the monsters strike and you move.
+   Red circle: walk or Dodge out of it. Orange wave: Flip over it. Answering still wins the fight. ---------- */
+const DF={len:6,warn:1.1,speed:260,air:.6};
+const dfTouch=()=>matchMedia("(pointer:coarse)").matches;          // needs a keyboard, so touch screens skip it
+function dfStart(){
+  const A=ADV.A,L=arenaLayout(),H=ADV.H;
+  A.hero={x:L.p[0],y:L.p[1]};
+  A.def={t:0,next:.5,n:0,haz:[],air:0,dash:0,cd:0,safe:0,ux:1,uy:0,x0:30,x1:L.fw-30,y0:L.floor-H*.16,y1:Math.min(H-30,L.floor+H*.14)};
+  arenaBanner("🛡️ DEFEND!",1.2)
+}
+function dfDodge(){const d=ADV.A&&ADV.A.def;if(!d||d.cd>0||d.air>0||ADV.frozen)return;d.dash=.18;d.safe=Math.max(d.safe,.32);d.cd=.8;tone(600,.12,"sine",.05,500)}
+function dfFlip(){const d=ADV.A&&ADV.A.def;if(!d||d.air>0||ADV.frozen)return;d.air=DF.air;tone(420,.18,"triangle",.06,500)}
+function dfHurt(){
+  const A=ADV.A,d=A.def;d.safe=.8;
+  if(A.shield>0){A.shield--;floatTxt(A.hero.x,A.hero.y-70,"BLOCKED","#7fe8ff")}
+  else{A.hp=Math.max(0,A.hp-8);A.hurt=1;ADV.shake=.8;SFX.hurt();floatTxt(A.hero.x,A.hero.y-70,"-8","#ff5470")}
+  arenaHud();
+  if(A.hp<=0){A.def=null;arenaDown()}
+}
+function dfStep(dt){
+  const A=ADV.A,d=A.def,h=A.hero,K=ADV.keys,calm=S.calm?1.6:1;
+  d.t+=dt;d.next-=dt;d.cd-=dt;d.safe-=dt;if(d.air>0)d.air-=dt;
+  let x=(K.has("d")||K.has("arrowright")?1:0)-(K.has("a")||K.has("arrowleft")?1:0),y=(K.has("s")||K.has("arrowdown")?1:0)-(K.has("w")||K.has("arrowup")?1:0);
+  const len=Math.hypot(x,y);if(len){x/=len;y/=len;d.ux=x;d.uy=y}
+  if(d.dash>0){d.dash-=dt;h.x+=d.ux*720*dt;h.y+=d.uy*720*dt}else{h.x+=x*DF.speed*dt;h.y+=y*DF.speed*dt}
+  h.x=Math.max(d.x0,Math.min(d.x1,h.x));h.y=Math.max(d.y0,Math.min(d.y1,h.y));
+  if(d.next<=0&&d.t<DF.len-DF.warn*calm){d.next=(A.boss?.85:1.1)*calm;d.n++;
+    if(d.n%3===0)d.haz.push({wave:true,x:d.x1,t:0,warn:DF.warn*calm*.6});
+    else d.haz.push({x:h.x,y:h.y,r:52,t:0,warn:DF.warn*calm})}
+  for(const z of d.haz){z.t+=dt;if(z.t<z.warn)continue;
+    if(z.wave){const was=z.x;z.x-=520/calm*dt;
+      if(!z.done&&h.x<=was+14&&h.x>=z.x-14&&d.air<=0&&d.safe<=0){z.done=true;dfHurt()}}
+    else if(!z.done){z.done=true;if(d.safe<=0&&d.air<=0&&Math.hypot(h.x-z.x,(h.y-z.y)*2)<z.r){dfHurt()}}
+    if(A.def!==d)return}
+  d.haz=d.haz.filter(z=>z.wave?z.x>d.x0-30:z.t<z.warn+.25);
+  if((d.t>=DF.len&&!d.haz.length)||!alive().length){A.def=null;A.wait=.35;ADV.keys.clear()}
+}
+function dfDraw(x){
+  const d=ADV.A.def;if(!d)return;
+  for(const z of d.haz){
+    if(z.wave){const go=z.t>=z.warn;x.fillStyle=go?"#ff9a2acc":"#ff9a2a44";x.fillRect(z.x-9,d.y0-6,18,d.y1-d.y0+12);
+      if(!go){x.fillStyle="#ffb35c";x.font="900 18px sans-serif";x.textAlign="right";x.fillText("FLIP! (F) ◀",z.x-14,d.y0-10)}}
+    else{const k=Math.min(1,z.t/z.warn);oval(x,z.x,z.y,z.r,z.r*.5,z.t>=z.warn?"#ff5470cc":"#ff547033");oval(x,z.x,z.y,z.r*k,z.r*.5*k,"#ff547066")}}
+  x.font="900 17px sans-serif";x.textAlign="center";x.lineWidth=4;x.strokeStyle="#000c";
+  const s=`🛡️ DEFEND ${Math.max(0,Math.ceil(DF.len-d.t))}s · WASD move · Space dodge · F flip`,cx=ADV.W/2,cy=Math.max(150,d.y0-70);x.strokeText(s,cx,cy);x.fillStyle="#fff";x.fillText(s,cx,cy)
+}
 /* ================= drawing ================= */
-const playerPos=()=>ADV.mode==="boss"&&BX.F?bxScreen(BX.F,BX.F.p.x,BX.F.p.y):ADV.mode==="arena"?arenaLayout().p:[ADV.world.px,ADV.world.py];
+const playerPos=()=>ADV.mode==="boss"&&BX.F?bxScreen(BX.F,BX.F.p.x,BX.F.p.y):ADV.mode==="arena"?(ADV.A&&ADV.A.hero?[ADV.A.hero.x,ADV.A.hero.y]:arenaLayout().p):[ADV.world.px,ADV.world.py];
 function spark(x,y,color,n){if(!ADV)return;n=Math.round(n*(FXL()==="calm"?.35:FXL()==="hype"?1.5:1));for(let i=0;i<n;i++){const a=Math.random()*6.283,s=40+Math.random()*190;ADV.fx.push({type:"p",x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-60,l:1,c:color,r:2+Math.random()*4})}}
 function floatTxt(x,y,t,c){ADV&&ADV.floats.push({x,y,t,c,l:1.3})}
 const oval=(x,cx,cy,rx,ry,fill)=>{x.beginPath();x.ellipse(cx,cy,rx,ry,0,0,7);x.fillStyle=fill;x.fill()};
@@ -6518,8 +6569,10 @@ function drawArena(x,dt){
   const A=ADV.A,W=ADV.W,H=ADV.H,L=arenaLayout(),sh=ADV.shake>0?(Math.random()-.5)*ADV.shake*14:0;
   x.save();x.translate(sh,sh*.6);drawScene(x,L,A);
   if(!A){x.restore();return}
-  const[px,py]=L.p,scale=Math.max(1,Math.min(2.3,Math.min(L.fw/390,H/370)));
-  x.save();x.translate(px-(A.hurt>0?A.hurt*12:0),py);x.scale(scale,scale);drawChampion(x,ADV.t,A.cast,A.hurt,A.armed);
+  const[px,py]=A.hero?[A.hero.x,A.hero.y]:L.p,scale=Math.max(1,Math.min(2.3,Math.min(L.fw/390,H/370)));
+  const dd=A.def,flip=dd&&dd.air>0?1-dd.air/DF.air:0,lift=Math.sin(flip*Math.PI)*85;
+  if(dd&&dd.dash>0){x.strokeStyle="#7fe8ff99";x.lineWidth=8;x.beginPath();x.moveTo(px,py-24);x.lineTo(px-dd.ux*70,py-24-dd.uy*70);x.stroke()}
+  x.save();x.translate(px-(A.hurt>0?A.hurt*12:0),py-lift);if(flip){x.translate(0,-26*scale);x.rotate(flip*Math.PI*2);x.translate(0,26*scale)}x.scale(scale,scale);drawChampion(x,ADV.t,A.cast,A.hurt,A.armed);
   if(A.fever)for(let i=0;i<8;i++){const p=(ADV.t*1.3+i/8)%1;oval(x,Math.sin(i*2.4+ADV.t*3)*15,-p*55,2.4*(1-p)+.6,3.4*(1-p)+.8,i%2?"#ffc83d":"#ff7a2a")}
   const pet=curPet();if(pet){x.font="19px serif";x.textAlign="center";x.fillText(petEmoji(pet.d,pet.o),-27,-4+Math.sin(ADV.t*4)*3)}x.restore();
   if(A.shield){x.strokeStyle="#7fe8ffcc";x.lineWidth=3;x.beginPath();x.ellipse(px,py-27*scale,27*scale,36*scale,0,0,7);x.stroke();x.fillStyle="#7fe8ff1f";x.fill()}
@@ -6545,6 +6598,7 @@ function drawArena(x,dt){
       if(i===A.target){x.strokeStyle="#ffc83d";x.lineWidth=3;x.setLineDash([10,6]);x.lineDashOffset=-ADV.t*26;x.beginPath();x.ellipse(lx,cy+3,r*1.2,r*.36,0,0,7);x.stroke();x.setLineDash([]);const by=top-(!m.big&&L.fw>560?30:14)+Math.sin(ADV.t*5)*3;poly(x,[[lx-9,by-9],[lx+9,by-9],[lx,by+3]],"#ffc83d");ink(x,1.6)}
     }
   });
+  dfDraw(x);
   // the question flying at you: its position IS the timer
   const o=A.orb,m=A.mons[A.attacker];
   if(o&&m&&m.pos&&o.t>=0){
@@ -6835,7 +6889,7 @@ function bxUpdate(F,dt){
   /* the player */
   const[dx,dy]=bxSteer(),len=Math.hypot(dx,dy);
   if(len>.15){p.ux=dx/len;p.uy=dy/len;p.walk+=dt*12;if(Math.abs(dx)>Math.abs(dy)){p.dir="side";p.face=dx<0?-1:1}else p.dir=dy<0?"up":"down"}else p.walk=0;
-  p.safe=Math.max(0,p.safe-dt);p.cd=Math.max(0,p.cd-dt);
+  p.safe=Math.max(0,p.safe-dt);p.cd=Math.max(0,p.cd-dt);if(p.air>0)p.air-=dt;
   if(p.dash>0){p.dash-=dt;bxStep(F,p,p.ux,p.uy,BXT.dash*dt)}else if(len>.15)bxStep(F,p,dx,dy,BXT.speed*dt);
   for(const r of F.runes)if(r.cool>0)r.cool-=dt;
   /* the boss */
@@ -6856,6 +6910,7 @@ function bxUpdate(F,dt){
   for(const h of F.hazards){
     if(h.warn>0){h.warn-=bdt;continue}
     if(h.shape==="ring")h.r+=h.grow*bdt;else{h.life-=bdt;if(h.vx!==undefined){h.x+=h.vx*bdt;h.y+=h.vy*bdt}}
+    if(p.air>0&&(h.shape==="ring"||h.pool))continue;          // a flip clears anything along the floor
     if(!h.done&&bxHits(h,p)&&bxHurt(F,h.dmg)&&!h.pool)h.done=true
   }
   F.hazards=F.hazards.filter(h=>h.shape==="ring"?h.r<h.max:h.life>0);
@@ -7021,13 +7076,14 @@ function bxHud(F){
   const inv=$("#bx-inv");if(inv){inv.innerHTML=["potion","shield","power","time"].map(k=>`<button data-bx="${k}" ${ADV.inv[k]?"":"disabled"} title="${POW[k].n}: ${BXPOW[k]} (${POW[k].k})" aria-label="${POW[k].n}"><span>${POW[k].e}</span><small>${POW[k].k}·${ADV.inv[k]}</small></button>`).join("");inv.querySelectorAll("button").forEach(b=>b.onclick=()=>bxSafe(()=>bxItem(b.dataset.bx)))}
 }
 function bxControls(){
-  ADV.ui.innerHTML=`<div class="adv-qpanel" id="adv-qp"></div><div class="bx-say" id="bx-say"></div><div class="adv-inv bx-inv" id="bx-inv"></div><div class="adv-stick" aria-label="Movement stick"><i></i></div><button class="bx-btn bx-use" id="bx-use">USE<small>E</small></button><button class="bx-btn bx-dash" id="bx-dash">DASH<small>Space</small></button><button class="bx-btn bx-skill" id="bx-skill"></button>`;
+  ADV.ui.innerHTML=`<div class="adv-qpanel" id="adv-qp"></div><div class="bx-say" id="bx-say"></div><div class="adv-inv bx-inv" id="bx-inv"></div><div class="adv-stick" aria-label="Movement stick"><i></i></div><button class="bx-btn bx-use" id="bx-use">USE<small>E</small></button><button class="bx-btn bx-dash" id="bx-dash">DODGE<small>Space</small></button><button class="bx-btn bx-skill" id="bx-skill"></button><button class="bx-btn bx-flip" id="bx-flip">FLIP<small>F</small></button>`;
   const stick=ADV.ui.querySelector(".adv-stick"),knob=stick.firstChild;
   const move=e=>{const r=stick.getBoundingClientRect(),x=(e.clientX-r.left-r.width/2)/(r.width/2),y=(e.clientY-r.top-r.height/2)/(r.height/2),l=Math.max(1,Math.hypot(x,y));ADV.stick={x:x/l,y:y/l};knob.style.transform=`translate(${x/l*38}px,${y/l*38}px)`};
   const end=()=>{if(!ADV)return;ADV.stick=null;knob.style.transform="";stick.onpointermove=null};
   stick.onpointerdown=e=>{e.preventDefault();try{stick.setPointerCapture(e.pointerId)}catch(x){}move(e);stick.onpointermove=move};stick.onpointerup=end;stick.onpointercancel=end;
-  for(const[id,fn]of[["#bx-use",bxUse],["#bx-dash",bxDash],["#bx-skill",bxSkill]])$(id).onpointerdown=e=>{e.preventDefault();bxSafe(fn)}
+  for(const[id,fn]of[["#bx-use",bxUse],["#bx-dash",bxDash],["#bx-skill",bxSkill],["#bx-flip",bxFlip]])$(id).onpointerdown=e=>{e.preventDefault();bxSafe(fn)}
 }
+function bxFlip(){if(!bxOn()||bxFrozen(BX.F))return;const p=BX.F.p;if(p.air>0||(p.flipAt&&performance.now()-p.flipAt<900))return;p.flipAt=performance.now();p.air=DF.air;tone(420,.18,"triangle",.06,500)}
 function bxKey(e,k){
   if(k==="escape")return advPause();                       // opens, and closes, the pause menu
   if(k==="h"&&!ADV.ui.querySelector("[data-pause]"))return advAskBox();
@@ -7038,6 +7094,7 @@ function bxKey(e,k){
     return}
   if(e.repeat&&(k===" "||k==="e"||k==="q"))return;
   if(k===" "||k==="shift")return bxSafe(bxDash);
+  if(k==="f")return bxSafe(bxFlip);
   if(k==="e"||k==="enter")return bxSafe(bxUse);
   if(k==="q")return bxSafe(bxSkill);
   const item={z:"potion",x:"shield",c:"power",b:"time",v:"hint",n:"skip"}[k];if(item)return bxSafe(()=>bxItem(item));
@@ -7084,7 +7141,7 @@ function bxEnter(F,resumed){
   if(resumed&&F.down)return bxDownScreen(F);
   const spec=F.spec,demo=spec.id!=="chapter",reopen=resumed&&resumed.open;
   const el=advModal(`<div class="adv-name">${resumed?"It remembers you":demo?"Demonstration boss":"Chapter boss"}</div><h2>${esc(spec.name)}</h2><p><i>${esc(spec.epithet)}.</i></p>${spec.intro.map(t=>`<p>${esc(t)}</p>`).join("")}
-    <p class="mu"><b>Move</b> WASD or arrows · <b>Dash</b> Space · <b>Use</b> E · <b>Skill</b> Q. Dodging keeps you alive; only answers earn a strike. Questions stop time completely.</p>
+    <p class="mu"><b>Move</b> WASD or arrows · <b>Dodge</b> Space · <b>Flip</b> F (jumps waves and pools) · <b>Use</b> E · <b>Skill</b> Q. Dodging keeps you alive; only answers earn a strike. Questions stop time completely.</p>
     <details ${resumed?"":"open"}><summary><b>Your abilities</b></summary>${bxAbilities()}</details>
     <div class="row" style="justify-content:flex-start;flex-wrap:wrap"><button class="gold" data-next="1">${resumed?`Carry on in “${esc(F.ph.name)}” ▶`:"Face it ▶"}</button>${resumed&&demo?`<button class="alt" data-a="new">Start over</button>`:""}<button class="alt" data-a="calm">${S.calm?"Calm mode: on":"Calm mode: off"}</button><button class="alt" data-a="back">Not yet</button></div>`);
   el.querySelector("[data-next]").onclick=()=>{advClose(el);tone(70,1.4,"sawtooth",.12,60);F.shake=1.4;if(reopen)bxSafe(()=>bxAsk(F,null,reopen.ctx,reopen));else F.next=Math.max(F.next,1.4)};
@@ -7211,7 +7268,7 @@ function bxDraw(x){
       x.strokeStyle="#120b26";for(let i=0;i<o.crack;i++){x.beginPath();x.moveTo(o.x-16+i*16,o.y-o.r-20);x.lineTo(o.x-6+i*12,o.y-12);x.lineTo(o.x-18+i*18,o.y+14);x.stroke()}}})),
     ...F.copies.map(c=>({y:c.y,d:()=>{x.save();x.translate(c.x,c.y);x.globalAlpha=.34+Math.sin(F.t*9+c.x)*.1;BX.art[F.spec.art](x,F,c.r);x.restore()}})),
     {y:F.b.y,d:()=>{const b=F.b;x.fillStyle="#0007";x.beginPath();x.ellipse(b.x,b.y+b.r*.9,b.r*1.15,b.r*.34,0,0,7);x.fill();x.save();x.translate(b.x,b.y);if(b.state==="dying"){x.globalAlpha=Math.max(0,b.t/1.6);x.rotate((1.6-b.t)*.25)}if(b.flash>0)x.translate((Math.random()-.5)*14*b.flash,0);BX.art[F.spec.art](x,F,b.r);if(b.state==="stunned"&&F.spec.art!=="bellColossus"){x.fillStyle="#ffd75e";x.font=`${b.r*.45}px serif`;x.textAlign="center";x.fillText("★ ★ ★",0,-b.r*1.6)}x.restore()}},
-    {y:F.p.y,d:()=>{const p=F.p;x.save();x.translate(p.x,p.y+14);x.scale(1.5,1.5);if(p.safe>0&&p.dash<=0&&Math.floor(F.t*14)%2)x.globalAlpha=.45;drawHero(x,p.walk,p.face,0,0,p.dir,F.t);x.restore();
+    {y:F.p.y,d:()=>{const p=F.p;const fl=p.air>0?1-p.air/DF.air:0;x.save();x.translate(p.x,p.y+14-Math.sin(fl*Math.PI)*60);if(fl){x.translate(0,-33);x.rotate(fl*Math.PI*2);x.translate(0,33)}x.scale(1.5,1.5);if(p.safe>0&&p.dash<=0&&Math.floor(F.t*14)%2)x.globalAlpha=.45;drawHero(x,p.walk,p.face,0,0,p.dir,F.t);x.restore();
       if(p.dash>0){x.strokeStyle="#7fe8ff";x.lineWidth=6;x.globalAlpha=.6;x.beginPath();x.moveTo(p.x,p.y);x.lineTo(p.x-p.ux*55,p.y-p.uy*55);x.stroke();x.globalAlpha=1}
       if(ADV.A.shield){x.strokeStyle="#7fe8ffcc";x.lineWidth=3;x.beginPath();x.arc(p.x,p.y-8,30,0,7);x.stroke()}}}];
   actors.sort((a,c)=>a.y-c.y).forEach(a=>a.d());
