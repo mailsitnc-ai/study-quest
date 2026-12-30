@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="sq-version" content="1.8.0">
+<meta name="sq-version" content="1.9.0">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Study Quest — Exam Prep RPG</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -829,9 +829,10 @@ const assisted=(why,...keys)=>why||(keys.some(k=>k&&seenWithin(k,FRESH_MS))?"ret
 function gradeCard(k,ok,why){
   const before=S.box[k]||0,assist=assisted(why,k);
   if(!ok)S.box[k]=0;else if(!assist)S.box[k]=Math.min(5,before+1);
-  srs(k);markSeen(k);return{before,assist}
+  srs(k);markSeen(k);if(typeof lnTrack==="function")lnTrack(k,ok,assist);return{before,assist}
 }
-function srs(k){S.due=S.due||{};S.due[k]=Date.now()+INT[Math.min(S.box[k]||0,5)]*864e5}
+function srs(k){S.due=S.due||{};S.due[k]=Date.now()+INT[Math.min(S.box[k]||0,5)]*864e5;
+  const ex=Date.parse(S.exam+"T00:00"),now=Date.now();if(ex>now+2*864e5&&S.due[k]>ex-864e5)S.due[k]=Math.max(now+864e5,ex-864e5)}      // nothing is left until after the exam
 (function(){S.due=S.due||{};const now=Date.now();for(const k in S.box)if(S.box[k]>0&&!S.due[k])S.due[k]=now+Math.random()*INT[Math.min(S.box[k],5)]*864e5})();
 const mastery=d=>d.cards.length?Math.round(d.cards.reduce((n,c)=>n+Math.min(box(d,c),4),0)/(d.cards.length*4)*100):0;
 const daysLeft=()=>Math.ceil((new Date(S.exam+"T23:59:59")-new Date())/864e5);
@@ -849,7 +850,7 @@ function checkAch(){for(const[id,n,e,d,t]of ACH){if(!S.ach[id]&&t(S)){S.ach[id]=
 let view="map",arg=null,B=null;
 function go(v,a){if(v!=="fc"&&typeof fcLeave==="function")fcLeave();if(B){stopBattle()}if(typeof advStop==="function")advStop();document.onkeydown=null;clearInterval(PT);if((v==="forge"||v==="books")&&view!==v)resetNF();view=v;arg=a;render()}
 const NAV=[["map","🗺️","Realms"],["forge","📓","Notebooks"],["books","📕","Spellbooks"],["hq","🎯","Exam HQ"],["arena","🏟️","Arena"],["tutor","🧙","Sage"],["hero","🦸","Hero"]];
-const navOn=v=>v===view||(v==="arena"&&view==="fc")||(v==="map"&&["adventure","region","train","psetup","paper","presult","shop"].includes(view))||(v==="forge"&&(view==="nb"||view==="handout"||(view==="review"&&RV&&RV.f.kind==="nb")))||(v==="books"&&(view==="spell"||(view==="review"&&RV&&RV.f.kind==="spell")));
+const navOn=v=>v===view||(v==="map"&&view==="learn")||(v==="arena"&&view==="fc")||(v==="map"&&["adventure","region","train","psetup","paper","presult","shop"].includes(view))||(v==="forge"&&(view==="nb"||view==="handout"||(view==="review"&&RV&&RV.f.kind==="nb")))||(v==="books"&&(view==="spell"||(view==="review"&&RV&&RV.f.kind==="spell")));
 function render(){
   applyFx();
   document.body.classList.remove("inbattle");document.body.classList.toggle("inpaper",view==="paper");document.body.classList.toggle("onboarding",!S.name);
@@ -858,7 +859,7 @@ function render(){
   updateTop();
   if(!S.name)return onboard();
   if(view==="adventure"){ensureDaily();return vAdventure()}
-  ensureDaily();touchStreakView();({map:vMap,region:vRegion,train:vTrain,arena:vArena,shop:vShop,hero:vHero,forge:vForge,nb:vNb,handout:vHandout,tutor:vTutor,books:vBooks,hq:vHQ,spell:vSpell,review:vReview,psetup:vPSetup,paper:vPaper,presult:vPResult,result:vResult,cal:vCal,fc:typeof vFriend==="function"?vFriend:vMap}[view]||vMap)();window.scrollTo(0,0);calcFab();try{dupNote()}catch(e){};app.classList.remove("enter");void app.offsetWidth;app.classList.add("enter")
+  ensureDaily();touchStreakView();({map:vMap,region:vRegion,train:vTrain,arena:vArena,shop:vShop,hero:vHero,forge:vForge,nb:vNb,handout:vHandout,tutor:vTutor,books:vBooks,hq:vHQ,spell:vSpell,review:vReview,psetup:vPSetup,paper:vPaper,presult:vPResult,result:vResult,cal:vCal,fc:typeof vFriend==="function"?vFriend:vMap,learn:typeof vLearn==="function"?vLearn:vMap}[view]||vMap)();window.scrollTo(0,0);calcFab();try{dupNote()}catch(e){};app.classList.remove("enter");void app.offsetWidth;app.classList.add("enter")
 }
 const touchStreakView=()=>{};
 const hueOf=id=>{const i=decks().findIndex(d=>d.id===id);return i<0?255:(i*67+250)%360};
@@ -889,6 +890,7 @@ function vMap(){
   const last=ds.find(d=>d.id===S.last)||ds.find(d=>d.type!=="spellbook"&&mastery(d)<100)||ds[0],lp=prog(last);
   const mine=id=>NBS().some(x=>x.id===id),trophies=ACH.filter(a=>S.ach[a[0]]).slice(-8),rk=rank(),nr=nextRank(),claimable=Object.keys(Array.from({length:lvl()+1})).filter(n=>n>=2&&!S.claimed[n]).length;
   app.innerHTML=`
+  <div class="glass row" style="cursor:pointer;border-color:var(--gold)" onclick="lnGo('')"><div><div class="eyebrow">NEW</div><h3>🏛️ Training Hall</h3><div class="mu">Daily Raid, Mistake Monsters, Teach Sage and more: make it stick.</div></div><button class="gold" style="flex:0 0 auto">Train</button></div>
   ${(()=>{const n=dueCards().length;return n?`<div class="glass row" style="border-color:var(--gold)"><span>🔁 <b>${n}</b> card${n>1?"s":""} due for review — keep your memory fresh</span><button class="gold" onclick="startDue()">Review</button></div>`:""})()}
   ${S.run?`<div class="glass" style="border-color:var(--bad)"><div class="row"><b>⏳ A paper is in progress!</b><button class="gold" onclick="go('paper')">Resume</button></div></div>`:""}
   ${(()=>{const n=NBS().filter(x=>(x.sources||[]).some(y=>!y.cards)).length;if(!n||aiReady())return"";return`<div class="glass row" style="border-color:#b9a3ff"><span>🔒 <b>${n}</b> notebook${n>1?"s":""} use basic cards. Enter your keys in the Sage tab and Sage rewrites them automatically.</span><button class="alt" onclick="go('tutor')">Open Sage</button></div>`})()}
@@ -4283,7 +4285,8 @@ function podOpen(id,key){
   };
   const playFrom=async(i,from=0,seek=0)=>{
     if(i>=ep.turns.length)return finish();
-    quiet();const g=gen;idx=i;playing=true;paused=false;POD_PLAY={id,key,onend:finish};
+    quiet();if(!from&&!seek&&typeof lnPodAsk==="function"&&lnPodAsk(m,id,i,()=>playFrom(i))){idx=i;part=at=0;playing=false;paused=true;mark();show();el("#podnow").scrollIntoView({block:"nearest"});return}
+    const g=gen;idx=i;playing=true;paused=false;POD_PLAY={id,key,onend:finish};
     const t=ep.turns[i],who=side(t),list=podChunks(t.txt);mark();show();
     for(let k=Math.min(from,list.length-1);k<list.length;k++){
       part=k;at=0;el("#podnow").textContent=list[k];
@@ -5603,7 +5606,7 @@ function advKeyDown(e){
     if(k==="q")arenaSkill();if(k==="h")advAskBox()
   }
 }
-function advLeave(){const id=ADV&&ADV.nbId;if(ADV&&ADV.mode==="boss"&&BX.F)bxSave(BX.F);if(ADV&&ADV.mode==="arena"&&ADV.A&&!ADV.A.over&&!ADV.A.orb)arenaSave();advStop();go("region",id)}
+function advLeave(){const id=ADV&&ADV.nbId;if(ADV&&ADV.mode==="boss"&&BX.F)bxSave(BX.F);if(ADV&&ADV.mode==="arena"&&ADV.A&&!ADV.A.over&&!ADV.A.orb)arenaSave();const back=ADV&&ADV.raid?"learn":"region";advStop();go(back,id)}
 function advPause(){
   if(!ADV)return;const open_=ADV.ui.querySelector("[data-pause]");if(open_)return open_.querySelector("[data-next]").click();
   if(ADV.mode==="lesson")return advLeave();
@@ -5643,6 +5646,7 @@ function advLessonUI(){
     return
   }
   const prefetch=L.concepts.findIndex((x,k)=>k>i&&!x.ready);if(prefetch>=0)advEnsure(ADV.nbId,ADV.ci,prefetch).catch(()=>{});
+  if(typeof lnGuess==="function"&&lnGuess(c,i))return;
   advPut(ADV.nbId,a=>{advConcept(a,ADV.ci,c.name).intro=Date.now()});
   ADV.ui.innerHTML=`<div class="adv-lesson">${top}<div class="adv-scene"><canvas width="220" height="240" data-sage="1" class="adv-wizard"></canvas>
    <div class="adv-speech">${i===0&&L.welcome?`<p class="adv-welcome">${md(L.welcome)}</p>`:""}<div class="adv-name">Sage · ${esc(L.title)}</div><h2>${mf(c.name)}</h2>
@@ -5799,7 +5803,7 @@ const advChecked=q=>!!q.card||q.v===1;               // your own cards are the s
 /* every answer is logged against its concept; only the FIRST try at a question counts towards XP.
    why = help the caller knows about (hint). Sage, self-marking, unchecked questions and retries are found here. */
 function advRecord(q,ok,phase,why){
-  const k=qKey(q),run=ADV.run,card=q.card?ADV.nbId+"::"+q.card:null,sk="q:"+ADV.nbId+"::"+k;
+  const k=qKey(q),run=ADV.run,card=q.card?(q.nb||ADV.nbId)+"::"+q.card:null,sk="q:"+ADV.nbId+"::"+k;
   const self=ADV.self.delete(k);
   const assist=assisted(why||(self?"self":ADV.asked.has(k)?"ask":!advChecked(q)?"unchecked":""),sk,card);
   const unseen=!seenWithin(sk,DAY_MS)&&!(card&&seenWithin(card,DAY_MS));       // needed before a concept can be sealed
@@ -6106,6 +6110,7 @@ function arenaCycle(){const l=alive(),A=ADV.A;if(l.length)A.target=l[(l.indexOf(
 /* what you got wrong comes back first; otherwise a fresh question at the level this wave calls for */
 function arenaNextQ(){
   const A=ADV.A,c=ADV.content,bank=A.boss?c.boss:c.practice,want=A.boss?3:Math.min(3,A.wave);
+  if(ADV.raid){if(A.retry.length&&(A.retry[0].after||0)<=0)return A.retry.shift();A.retry.forEach(q=>q.after=(q.after||0)-1);return ADV.raid.q.shift()||A.retry.shift()}
   if(A.retry.length&&(A.retry[0].after||0)<=0){const q=A.retry.shift();return q}
   A.retry.forEach(q=>q.after=(q.after||0)-1);
   // every third spell comes from your own cards, weakest first, so old stages of memory keep levelling up
@@ -6116,7 +6121,8 @@ function arenaNextQ(){
 }
 function arenaAttack(){
   const A=ADV.A,l=alive();if(!l.length||A.over)return;
-  const q=arenaNextQ();if(!q){toast("No usable questions left — the arena gives way");A.mons.forEach(m=>m.hp=0);return}
+  const q=arenaNextQ();if(!q&&ADV.raid){A.wave=A.waves;A.mons.forEach(m=>m.hp=0);A.wait=.5;return}
+  if(!q){toast("No usable questions left — the arena gives way");A.mons.forEach(m=>m.hp=0);return}
   A.attacker=l[Math.random()*l.length|0];if(!A.mons[A.target]||A.mons[A.target].hp<=0)A.target=A.attacker;
   const m=A.mons[A.attacker];m.wind=1;tone(A.boss?110:220,.45,"sawtooth",.07,200);
   // generous reading time, a little less each wave; written answers get the most
@@ -6125,7 +6131,7 @@ function arenaAttack(){
   const scale={1:1.25,2:1,3:.75,4:.6}[S.pressure||2]||1;          // the same Steady / Tense / Brutal dial as before
   const orb=A.orb={q,t:-.8,dur:Math.max(12,dur*scale),done:false,snap:{hp:A.hp,shield:A.shield,lives:A.lives,streak:A.streak}};
   arenaPanel(`<div class="adv-qhead"><canvas width="112" height="112" class="adv-mon"></canvas><div><b>${esc(m.name)}</b><span class="adv-kind">${["","understand","apply","reason"][q.level||1]}</span></div><button class="adv-flag" title="Report: skips this question, nothing lost">⚠ Report</button></div><div class="adv-timer"><i></i></div><div class="adv-host"></div>`);
-  advPortrait($("#adv-qp .adv-mon"),m.kind);
+  advPortrait($("#adv-qp .adv-mon"),m.kind);if(typeof lnBetUI==="function")lnBetUI();
   $("#adv-qp .adv-flag").onclick=()=>{if(orb.done)return;advReport(q);A.retry=A.retry.filter(x=>x!==q);A.orb=null;A.wait=.7;arenaPanel();toast("Question removed — no damage, no penalty")};
   advAskQ($("#adv-qp .adv-host"),q,{onAnswer:(ok,given,w,fb)=>{if(orb!==A.orb||orb.done)return;ok?arenaHit(q,fb):arenaMiss(q,given,fb)}})
 }
@@ -6144,7 +6150,7 @@ async function arenaHit(q,fb){
   const big=mult>1,dmg=Math.round((A.boss?60:50)*mult);
   A.cast=1;const[px,py]=playerPos();
   ADV.fx.push({type:"bolt",x:px,y:py-20,to:m,t:0,big,hit:()=>{arenaDamage(m,dmg,big,tag)}});
-  A.orb=null;A.wait=note&&note.length>90?3.4:2.2;arenaHud()
+  A.orb=null;A.wait=note&&note.length>90?3.4:2.2;arenaHud();if(typeof lnWhy==="function")lnWhy(q)
 }
 function arenaMiss(q,given,fb){
   const A=ADV.A,orb=A.orb;orb.done=true;A.used.push(qKey(q));advRecord(q,false,A.boss?"boss":"arena");arenaSlip(q);
@@ -6168,6 +6174,7 @@ function arenaMiss(q,given,fb){
 }
 function arenaDown(){
   const A=ADV.A;A.lives--;A.lost++;SFX.lose();
+  if(ADV.raid&&A.lives<=0)return lnRaidEnd(false);
   if(A.lives>0){A.hp=A.max;A.shield=1;A.wait=2;arenaBanner(`You rise again — ${A.lives} ${A.lives===1?"life":"lives"} left`);arenaHud();return arenaSave()}
   A.over=true;A.fever=false;const lostPot=A.pot;A.pot=0;if(!ADV.quick&&!ADV.realm)advClearSave();arenaHud();save();
   const solo=ADV.quick||ADV.realm;
@@ -6211,6 +6218,7 @@ function arenaStep(dt){
 
 /* ================= victory ================= */
 function advVictory(){
+  if(ADV.raid)return lnRaidEnd(true);
   const A=ADV.A;A.over=true;ADV.frozen=true;A.fever=false;arenaPanel();SFX.win();confetti();
   const quick=ADV.quick,realm=ADV.realm,id=ADV.nbId,ci=ADV.ci;if(!quick&&!realm)advClearSave();
   if(ADV.classicName&&ADV.trial)advPut(id,a=>{if(a.trials)delete a.trials[ADV.trial]});
@@ -7683,6 +7691,189 @@ function vFriend(){
 .fc-hp{position:relative;height:18px;border-radius:99px;background:#0008;overflow:hidden;margin-bottom:6px}.fc-hp i{position:absolute;inset:0 auto 0 0;background:var(--good);transition:width .5s}.fc-side.red .fc-hp i{background:var(--bad)}.fc-hp span{position:relative;font-size:11px;font-weight:700;line-height:18px}
 .fc-boss{font-size:74px;transition:transform .4s,opacity .4s}.fc-boss.down{transform:rotate(90deg);opacity:.4}
 .opt.fc-picked{outline:3px solid var(--gold)}.opt.fc-right{background:#1f7a4d!important;opacity:1}.opt.fc-wrong{background:#8a2c3c!important;opacity:1}
+</style>
+<script id="sq-learn">
+/* =====================================================================
+   TRAINING HALL: twelve ways of making knowledge stick. All of them feed the same card boxes,
+   and only an unaided right answer can raise a card (gradeCard decides, as everywhere else).
+   ===================================================================== */
+const lnS=()=>{const l=S.ln||(S.ln={});l.mm=l.mm||{};l.day=l.day&&l.day.d===today()?l.day:{d:today(),seen:{}};l.beat=l.beat||0;return l};
+/* every graded answer passes through here */
+function lnTrack(k,ok,assist){
+  const l=lnS(),m=l.mm[k],bet=typeof ADV!=="undefined"&&ADV?ADV.bet:null;l.day.seen[k]=1;
+  if(!ok){const x=m||(l.mm[k]={n:0,days:[]});x.n++;x.days=[];
+    if(bet==="sure"){S.due=S.due||{};S.due[k]=Date.now();x.n=Math.max(2,x.n);toast("🎯 Sure but wrong: that one is coming back soon")}}
+  else{if(m&&!assist&&!m.days.includes(today())){m.days.push(today());if(m.days.length>=3){delete l.mm[k];if(m.n>=2){l.beat++;gainGold(25);toast("💀 Mistake monster defeated for good! +25 gold")}}}
+    if(bet==="sure"&&!assist)gainGold(2)}
+  if(ADV)ADV.bet=null
+}
+const lnBooks=()=>decks().filter(d=>d.type!=="spellbook"&&d.cards&&d.cards.length);
+const lnAll=()=>lnBooks().flatMap(d=>ucards(d).map(c=>({d,c})));
+const lnKey=x=>cid(x.d,x.c);
+const lnTopics=d=>{const g={};for(const c of ucards(d))(g[c.topic||"Key ideas"]=g[c.topic||"Key ideas"]||[]).push(c);return g};
+const lnMonsters=()=>{const l=lnS(),by=new Map(lnAll().map(x=>[lnKey(x),x]));return Object.entries(l.mm).filter(([k,m])=>m.n>=2&&by.has(k)).map(([k,m])=>({...by.get(k),m,k})).sort((a,b)=>b.m.n-a.m.n)};
+function lnName(k){let h=0;for(const ch of k)h=(h*31+ch.charCodeAt(0))>>>0;const a=["Grumble","Murk","Snarl","Fog","Blunder","Muddle","Hex","Gloom"],b=["fang","maw","claw","wisp","horn","tooth","shade","gut"],c=["the Forgetful","the Sneaky","of Mix-ups","the Stubborn","the Slippery"];return a[h%8]+b[(h>>3)%8]+" "+c[(h>>6)%5]}
+/* take one card from each notebook in turn, so topics are shuffled together */
+function lnMix(items,n){const g={};for(const x of shuffle(items.slice()))(g[x.d.id+"|"+(x.c.topic||"")]=g[x.d.id+"|"+(x.c.topic||"")]||[]).push(x);const q=shuffle(Object.values(g)),out=[];while(out.length<n&&q.some(a=>a.length))for(const a of q)if(a.length&&out.length<n)out.push(a.shift());return out}
+
+/* ---------- 2. exam countdown ---------- */
+function lnPlan(){
+  const all=lnAll(),days=daysLeft(),due=dueCards().length,fresh=all.filter(x=>!S.box[lnKey(x)]).length;
+  const need=all.reduce((n,x)=>n+Math.max(0,3-(S.box[lnKey(x)]||0)),0),quota=days>0?Math.max(due,Math.ceil(need/days)):due;
+  return{days,due,fresh,need,quota,done:Object.keys(lnS().day.seen).length,total:all.length}
+}
+/* ---------- the arena run used by the raid, mixed battles, monsters and apply-it ---------- */
+function lnFight(qs,title){
+  const host=NBS().find(d=>d.type!=="spellbook")||NBS()[0];
+  if(!host)return toast("Make a notebook first — the arena needs one");
+  if(!qs.length)return toast("Nothing to fight yet 🎉");
+  advStart(host.id,0,{lesson:{concepts:[],ai:false},practice:qs,boss:[]});
+  ADV.quick=true;ADV.raid={q:qs.slice(),title,n:qs.length};ADV.run={first:{},start:{}};advArena()
+}
+const lnQs=items=>items.map(({d,c})=>({...advCardQ(d,c,(S.box[cid(d,c)]||0)>=3),nb:c._src||d.id,ci:"realm"}));
+function lnDaily(){
+  const p=lnPlan(),n=Math.max(8,Math.min(10,p.quota)),got=new Set(),pick=[];
+  for(const x of[...dueCards(n),...lnMonsters(),...weakest(60).filter(x=>x.d.type!=="spellbook")]){const k=lnKey(x);if(pick.length<n&&!got.has(k)){got.add(k);pick.push(x)}}
+  lnFight(lnQs(shuffle(pick)),"Daily Raid")
+}
+function lnRaidEnd(won){
+  const A=ADV.A,r=ADV.raid,t=Object.values(ADV.run.first),right=t.filter(Boolean).length;A.over=true;ADV.frozen=true;arenaPanel();
+  if(won){SFX.win();confetti();gainGold(15+right*3)}save();
+  const el=advModal(`<div class="adv-name">${esc(r.title)}</div><h2>${won?"Raid complete!":"Fallen, but every answer counted"}</h2><p>${right} of ${t.length} right first time.</p><p class="mu">Missed cards come back sooner.</p><button class="gold" data-next="1">Back to the Training Hall</button>`);
+  el.querySelector("[data-next]").onclick=()=>{advStop();go("learn")}
+}
+/* ---------- 8. confidence bets ---------- */
+function lnBetUI(){
+  ADV.bet=null;const host=$("#adv-qp .adv-host");if(!host)return;
+  const r=document.createElement("div");r.className="ln-bet";r.innerHTML=`<span class="mu">How sure?</span><button class="alt sm" data-b="sure">🎯 Sure</button><button class="alt sm" data-b="guess">🤔 Guessing</button>`;host.before(r);
+  r.querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>{ADV.bet=b.dataset.b;r.querySelectorAll("[data-b]").forEach(x=>x.classList.toggle("on",x===b))})
+}
+/* ---------- 5. "why?" strikes ---------- */
+function lnWhy(q){
+  const at=ADV,A=at&&at.A;if(!A||A.over||at.mode!=="arena"||!alive().length||!q.explain||Math.random()>.25)return;
+  A.wait=Infinity;const done=()=>{if(ADV!==at)return;arenaPanel();A.wait=.6;arenaHud()};
+  arenaPanel(`<div class="adv-ok">✨ Why strike! Explain it for a bigger hit.</div><div class="adv-qt">${mf(q.q)}</div><div class="mu">Answer: ${mf(String(q.answer))}. Why is that right?</div><textarea id="ln-why" rows="3" style="width:100%"></textarea><div class="row" style="justify-content:flex-start"><button class="gold" data-w="go">Strike</button><button class="alt" data-w="skip">Skip</button></div><div id="ln-wfb"></div>`);
+  const p=$("#adv-qp");p.querySelector('[data-w="skip"]').onclick=done;
+  p.querySelector('[data-w="go"]').onclick=async e=>{
+    const text=$("#ln-why").value.trim();if(text.length<8)return toast("Say a little more");e.target.disabled=true;
+    let r=null;if(aiReady())try{$("#ln-wfb").textContent="Sage is reading…";r=await advGradeOpen({q:`Why is "${q.answer}" the answer to: ${q.q}`,answer:q.explain},text)}catch(x){}
+    if(ADV!==at)return;
+    if(r&&r.correct){const m=A.mons[A.target]&&A.mons[A.target].hp>0?A.mons[A.target]:A.mons[alive()[0]];if(m){m.hp=Math.max(0,m.hp-50);m.flash=1;if(!m.hp)m.die=.01}SFX.ok()}
+    $("#ln-wfb").innerHTML=`<div class="${r&&!r.correct?"adv-bad":"adv-ok"}">${r?(r.correct?"⚔️ Great reason! Bonus hit.":"Not quite."):"Compare yours with this:"} ${mf(q.explain)}</div><button class="gold" data-w="on">Carry on</button>`;
+    p.querySelector('[data-w="on"]').onclick=done}
+}
+/* ---------- 6. guess first ---------- */
+function lnGuess(c,i){
+  if(S.guessOff)return false;const q=(c.checks||[])[0],st=advGet(ADV.nbId).ch[ADV.ci]||{},key=ADV.ci+":"+i;
+  ADV.guessed=ADV.guessed||new Set();if(!q||(st.passed||{})[i]||ADV.guessed.has(key))return false;ADV.guessed.add(key);
+  const opts=q.type==="mcq"||q.type==="tf"?q.options:null;
+  ADV.ui.innerHTML=`<div class="adv-lesson"><div class="adv-scene"><div class="adv-speech" data-modal="1"><div class="adv-name">Guess first</div><h2>${mf(q.q)}</h2><p class="mu">You haven't learned this yet. A wrong guess still helps it stick, and nothing is scored.</p>
+    ${opts?opts.map((o,k)=>`<button class="adv-opt" data-opt="${k}">${mf(o)}</button>`).join(""):`<textarea rows="2" style="width:100%" placeholder="Your best guess"></textarea><button class="gold" data-opt="0">Lock in my guess</button>`}
+    <button class="alt sm" data-skip>Skip</button></div></div></div>`;
+  ADV.ui.querySelectorAll("[data-opt],[data-skip]").forEach(b=>b.onclick=()=>{toast(b.hasAttribute("data-skip")?"Skipped":"Guess locked in — now find out");advLessonUI()});
+  return true
+}
+/* ---------- 12. quiz podcast ---------- */
+let LNPOD={};
+function lnPodAsk(m,id,i,resume){
+  if(S.podQuiz===false||i<3||i%3||LNPOD[id+i]>Date.now()-6e5)return false;
+  const d=deck(id);const cards=d?d.cards:[];if(!cards.length)return false;LNPOD[id+i]=Date.now();
+  const c=cards[Math.random()*cards.length|0],box=m.querySelector("#podnow");
+  box.innerHTML=`<b>🎤 Your turn:</b> ${mf(c.q)}<div class="row" style="justify-content:center"><button class="gold sm" data-r>Show answer</button></div>`;
+  box.querySelector("[data-r]").onclick=()=>{box.innerHTML=`<b>${mf(c.q)}</b><div>➜ ${mf(c.a)}</div><button class="gold sm" data-g>Carry on ▶</button>`;box.querySelector("[data-g]").onclick=resume};
+  return true
+}
+
+/* ---------- the hall ---------- */
+let LN={sub:""};
+const lnHead=(t,back=true)=>`<div class="row"><div><div class="eyebrow">TRAINING HALL</div><h1>${t}</h1></div><button class="alt" style="flex:0 0 auto" onclick="${back?"lnGo('')":"go('map')"}">←</button></div>`;
+function lnGo(sub){LN={sub};if(view!=="learn")go("learn");else vLearn()}
+const lnPick=(id,label)=>{const b=lnBooks();return`<label class="mu">${label}</label><select id="${id}">${b.map(d=>Object.entries(lnTopics(d)).map(([t,cs])=>`<option value="${esc(d.id+"¦"+t)}">${esc(d.name)} · ${esc(t)} (${cs.length})</option>`).join("")).join("")}</select>`};
+const lnChosen=id=>{const[nb,t]=$("#"+id).value.split("¦"),d=deck(nb);return{d,t,cards:lnTopics(d)[t]||[]}};
+function vLearn(){
+  if(!lnBooks().length){app.innerHTML=lnHead("Training Hall",false)+`<div class="glass">Make a notebook first.</div>`;return}
+  if(LN.sub==="teach")return lnTeach();if(LN.sub==="blank")return lnBlank();if(LN.sub==="visual")return lnVisual();if(LN.sub==="apply")return lnApply();if(LN.sub==="monsters")return lnLair();
+  const p=lnPlan(),mm=lnMonsters().length,card=(ico,t,d,fn)=>`<div class="glass row" style="cursor:pointer" onclick="${fn}"><div><h3>${ico} ${t}</h3><div class="mu">${d}</div></div><button class="gold" style="flex:0 0 auto">Go</button></div>`;
+  app.innerHTML=lnHead("Training Hall",false)+`
+  <div class="glass"><div class="eyebrow">EXAM COUNTDOWN</div>${p.days>0?`<h3>${p.days} day${p.days>1?"s":""} left · aim for ${p.quota} cards today</h3><div class="mu">${p.done} practised today · ${p.fresh} of ${p.total} not yet learned. Reviews are squeezed in before your exam.</div>`:`<h3>Set your exam date</h3><div class="mu">Then every day gets a target.</div>`}
+    <label class="mu">Exam date <input type="date" value="${esc(S.exam||"")}" onchange="if(this.value){S.exam=this.value;save();vLearn()}"></label></div>
+  ${card("⚔️","Daily Raid",`${p.due} due, plus your weakest cards. Fight with WASD.`,"lnDaily()")}
+  ${card("🌀","Mixed battle","Topics from every notebook shuffled together.","lnFight(lnQs(lnMix(lnAll(),10)),'Mixed battle')")}
+  ${card("👹","Mistake Monsters",`${mm} on the loose · ${lnS().beat} defeated`,"lnGo('monsters')")}
+  ${card("🧙","Teach Sage","Explain a topic; Sage finds the gaps and asks more.","lnGo('teach')")}
+  ${card("🌍","Apply it","New real-life situations, not your card wording.","lnGo('apply')")}
+  ${card("📝","Blank map","Write all you remember, then see what you left out.","lnGo('blank')")}
+  ${card("🗺️","Visual memory","Rebuild a diagram of a topic from memory.","lnGo('visual')")}
+  <div class="glass"><b>While you learn</b><div class="mu">🎯 Confidence bets and ✨ Why strikes appear in arena fights.</div>
+    <label class="mu"><input type="checkbox" ${S.guessOff?"":"checked"} onchange="S.guessOff=!this.checked;save()"> Guess first, before each lesson idea</label><br>
+    <label class="mu"><input type="checkbox" ${S.podQuiz===false?"":"checked"} onchange="S.podQuiz=this.checked;save()"> Podcasts stop to quiz me</label></div>`
+}
+function lnLair(){
+  const m=lnMonsters();
+  app.innerHTML=lnHead("Mistake Monsters")+(m.length?`<div class="mu">Beat one by answering it right, unaided, on 3 different days.</div><button class="gold" onclick="lnFight(lnQs(lnMonsters().slice(0,8)),'Monster hunt')">Hunt them ⚔️</button>`+m.slice(0,30).map(x=>`<div class="glass"><b>👹 ${lnName(x.k)}</b><div>${mf(x.c.q)}</div><div class="mu">missed ${x.m.n}× · health ${"❤️".repeat(3-x.m.days.length)}</div></div>`).join(""):`<div class="glass">No monsters. They appear when you miss the same card twice.</div>`)
+}
+function lnTeach(){
+  if(!LN.topic){app.innerHTML=lnHead("Teach Sage")+`<div class="glass">${lnPick("ln-t","What will you teach?")}<button class="gold" id="ln-start">Start</button></div>`;
+    $("#ln-start").onclick=()=>{LN.topic=lnChosen("ln-t");LN.log=[];lnTeach()};return}
+  const{t,cards}=LN.topic,me=LN;
+  app.innerHTML=lnHead("Teach Sage")+`<div class="glass"><h3>${esc(t)}</h3>${LN.log.map(x=>x.html).join("")}
+    <div class="mu">${LN.ask?mf(LN.ask):"Explain it as if I know nothing. Type or speak."}</div><textarea id="ln-tx" rows="6" style="width:100%"></textarea>
+    <button class="alt" id="ln-v" onclick="toggleVoice('ln-tx','ln-v')">🎤 Speak</button> <button class="gold" id="ln-send">Teach</button></div>`;
+  $("#ln-send").onclick=async e=>{
+    const text=$("#ln-tx").value.trim();if(text.length<20)return toast("Teach me a bit more than that");
+    const key=cards.slice(0,25).map(c=>c.q+" -> "+c.a).join("\n");
+    if(!aiReady()){me.log.push({html:`<p><b>You:</b> ${esc(text)}</p><p class="mu">Sage needs AI keys to mark this. Check yourself against the key ideas:</p><ul>${cards.slice(0,10).map(c=>`<li>${mf(c.a)}</li>`).join("")}</ul>`});return lnTeach()}
+    e.target.disabled=true;e.target.textContent="Sage is listening…";
+    try{const o=parseObj(await llm([{role:"user",content:JSON.stringify({topic:t,facts:key,question_asked:me.ask||"explain the topic",student:text})}],{system:'A school student is teaching you this topic. Judge only against the facts given. Reply with JSON only: {"score":0-100,"good":["what was right"],"missing":["important idea left out"],"wrong":["mistake and the correction"],"followup":"one question that probes the biggest gap"}',max:900}));
+      if(!o||typeof o.score!=="number")throw new Error("Sage's reply was unreadable, try again");
+      const list=(h,a)=>Array.isArray(a)&&a.length?`<b>${h}</b><ul>${a.slice(0,4).map(x=>`<li>${mf(String(x))}</li>`).join("")}</ul>`:"";
+      me.log.push({html:`<p><b>You:</b> ${esc(text)}</p><div class="glass"><b>Understanding: ${Math.max(0,Math.min(100,Math.round(o.score)))}%</b>${list("✅ Right",o.good)}${list("🕳️ Missing",o.missing)}${list("✏️ Fix",o.wrong)}</div>`});
+      me.ask=String(o.followup||"");gainGold(5);save()}catch(x){toast("⚠️ "+String(x.message).slice(0,120))}
+    if(view==="learn"&&LN===me)lnTeach()}
+}
+function lnApply(){
+  app.innerHTML=lnHead("Apply it")+`<div class="glass">${lnPick("ln-a","Topic")}<button class="gold" id="ln-mk">Write new situations ⚔️</button><div class="mu">Sage writes them, so this needs your AI keys. They are unchecked, so they practise but don't raise mastery.</div></div>`;
+  const me=LN;$("#ln-mk").onclick=async e=>{
+    if(!aiReady())return toast("Add AI keys in the Sage tab first");const{t,cards}=lnChosen("ln-a");e.target.disabled=true;e.target.textContent="Sage is writing…";
+    try{const o=parseObj(await llm([{role:"user",content:cards.slice(0,20).map(c=>c.q+" -> "+c.a).join("\n")}],{system:'Write 6 multiple-choice questions that make a 13-year-old APPLY these facts to new real-life situations. Never reuse the wording of the facts. Reply with JSON only: {"questions":[{"q":"","options":["","","",""],"answer":"exact text of the right option","explain":""}]}',max:2000}));
+      const qs=((o&&o.questions)||[]).filter(q=>q&&q.q&&Array.isArray(q.options)&&q.options.length>1&&q.options.includes(q.answer)).map(q=>({type:"mcq",q:String(q.q),options:q.options.map(String),answer:String(q.answer),explain:String(q.explain||""),hint:"Which idea from the topic fits this situation?",concept:t,kind:"apply",level:3,ci:"realm"}));
+      if(!qs.length)throw new Error("No usable questions came back, try again");
+      if(view==="learn"&&LN===me)lnFight(qs,"Apply it")}catch(x){toast("⚠️ "+String(x.message).slice(0,120));if(LN===me&&view==="learn")lnApply()}}
+}
+function lnBlank(){
+  if(!LN.topic){app.innerHTML=lnHead("Blank map")+`<div class="glass">${lnPick("ln-b","Topic")}<button class="gold" id="ln-start">Start</button></div>`;$("#ln-start").onclick=()=>{LN.topic=lnChosen("ln-b");lnBlank()};return}
+  const{d,t,cards}=LN.topic;
+  app.innerHTML=lnHead("Blank map")+`<div class="glass"><h3>${esc(t)}</h3><div class="mu">Write everything you remember. No peeking.</div><textarea id="ln-tx" rows="10" style="width:100%"></textarea><button class="alt" id="ln-v" onclick="toggleVoice('ln-tx','ln-v')">🎤 Speak</button> <button class="gold" id="ln-check">Check</button><div id="ln-out"></div></div>`;
+  $("#ln-check").onclick=e=>{
+    const said=new Set(cw($("#ln-tx").value)),text=norm($("#ln-tx").value);if(text.length<10)return toast("Write what you can first");e.target.disabled=true;
+    const hit=c=>{const w=cw(c.a);return w.length?w.filter(x=>said.has(x)).length/w.length>=.5:text.includes(norm(c.a))};
+    const got=cards.filter(hit),miss=cards.filter(c=>!hit(c));
+    S.due=S.due||{};for(const c of miss){const k=cid(d,c);if(S.box[k])S.due[k]=Date.now()}gainGold(got.length);save();
+    $("#ln-out").innerHTML=`<h3>${got.length} of ${cards.length} ideas found</h3><div class="mu">A rough word match: check the list yourself.</div>${miss.length?`<b>🕳️ Left out</b><ul>${miss.map(c=>`<li>${mf(c.q)} <b>${mf(c.a)}</b></li>`).join("")}</ul>`:""}${got.length?`<b>✅ Remembered</b><ul>${got.map(c=>`<li>${mf(c.a)}</li>`).join("")}</ul>`:""}`}
+}
+function lnVisual(){
+  if(!LN.topic){app.innerHTML=lnHead("Visual memory")+`<div class="glass">${lnPick("ln-m","Topic")}<button class="gold" id="ln-start">Start</button></div>`;
+    $("#ln-start").onclick=()=>{const x=lnChosen("ln-m"),short=x.cards.filter(c=>String(c.a).length<=60);if(short.length<3)return toast("That topic needs 3 short answers for a diagram");
+      x.nodes=shuffle(short.slice()).slice(0,6);x.bank=shuffle(x.nodes.map(c=>String(c.a)));LN.topic=x;LN.put={};LN.sel=null;LN.study=true;lnVisual()};return}
+  const{t,nodes,bank}=LN.topic,used=Object.values(LN.put);
+  app.innerHTML=lnHead("Visual memory")+`<div class="mu">${LN.study?"Study the map, then hide the labels.":LN.done?"Green is right.":"Tap a label, then the branch it belongs to."}</div>
+   <div class="ln-hub">${esc(t)}</div><div class="ln-map">${nodes.map((c,i)=>{const a=LN.study?String(c.a):LN.put[i];return`<div class="ln-node ${LN.done?(LN.put[i]===String(c.a)?"ok":"no"):""}" data-n="${i}"><div class="mu">${mf(c.q)}</div><b>${a?mf(a):"?"}</b>${LN.done&&LN.put[i]!==String(c.a)?`<div>➜ ${mf(c.a)}</div>`:""}</div>`}).join("")}</div>
+   ${LN.study?`<button class="gold" id="ln-hide">Hide the labels</button>`:LN.done?`<button class="gold" id="ln-again">Once more</button>`:`<div class="row" style="justify-content:center;flex-wrap:wrap">${bank.map((a,i)=>used.includes(a)?"":`<button class="alt ${LN.sel===i?"ln-on":""}" data-w="${i}">${mf(a)}</button>`).join("")}</div>`}`;
+  const h=$("#ln-hide");if(h)h.onclick=()=>{LN.study=false;lnVisual()};
+  const g=$("#ln-again");if(g)g.onclick=()=>{LN.put={};LN.done=false;LN.study=false;LN.topic.bank=shuffle(bank);lnVisual()};
+  document.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>{LN.sel=+b.dataset.w;lnVisual()});
+  document.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>{if(LN.study||LN.done)return;const i=+b.dataset.n;
+    if(LN.put[i]){delete LN.put[i]}else if(LN.sel!=null){LN.put[i]=bank[LN.sel];LN.sel=null}
+    if(Object.keys(LN.put).length===nodes.length){LN.done=true;const n=nodes.filter((c,k)=>LN.put[k]===String(c.a)).length;gainGold(n*2);save();toast(`${n} of ${nodes.length} placed right`)}
+    lnVisual()})
+}
+</script>
+<style>
+.ln-bet{display:flex;gap:6px;align-items:center;margin:6px 0}.ln-bet .on,.ln-on{outline:3px solid var(--gold)}
+.ln-hub{margin:10px auto;width:fit-content;padding:10px 22px;border-radius:99px;border:2px solid var(--gold);font-weight:800}
+.ln-map{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:10px 0;border-top:2px solid #ffffff33;padding-top:14px}
+.ln-node{position:relative;border:2px solid #ffffff33;border-radius:14px;padding:10px;text-align:center;cursor:pointer;background:#ffffff0a}.ln-node::before{content:"";position:absolute;left:50%;top:-14px;height:12px;border-left:2px solid #ffffff33}
+.ln-node.ok{border-color:var(--good)}.ln-node.no{border-color:var(--bad)}
 </style>
 </body>
 </html>
