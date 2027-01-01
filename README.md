@@ -34,16 +34,16 @@ Download the file for your laptop from **[Releases](https://github.com/mailsitnc
 
 | Laptop | Download |
 |---|---|
-| Windows | `Study-Quest-Windows-x64.zip` |
-| Mac (M1/M2/M3/M4) | `Study-Quest-Mac-AppleSilicon.zip` |
-| Mac (Intel) | `Study-Quest-Mac-Intel.zip` |
+| Windows | `Study-Quest-Windows-Setup.exe` |
+| Mac (M1/M2/M3/M4) | `Study-Quest-Mac-AppleSilicon.dmg` |
+| Mac (Intel) | `Study-Quest-Mac-Intel.dmg` |
 | Linux | `Study-Quest-Linux-x64.tar.gz` |
 
 **Opening it the first time.** The app isn't signed, so your computer will warn you once:
 
-- **Windows:** unzip, open the folder, double-click `Study Quest.exe`. If "Windows protected your PC"
+- **Windows:** double-click the Setup file; it installs Study Quest and adds a desktop shortcut. If "Windows protected your PC"
   appears, click **More info → Run anyway**.
-- **Mac:** unzip and drag `Study Quest.app` into Applications. If macOS says it can't be opened, run this
+- **Mac:** open the `.dmg` and drag `Study Quest` onto the Applications folder. If macOS says it can't be opened, run this
   in Terminal once, then open it normally:
   ```bash
   xattr -cr "/Applications/Study Quest.app"

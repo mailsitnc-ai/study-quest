@@ -13,9 +13,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: windows-latest, platform: win32,  arch: x64,   file: Study-Quest-Windows-x64.zip }
-          - { os: macos-latest,   platform: darwin, arch: arm64, file: Study-Quest-Mac-AppleSilicon.zip }
-          - { os: macos-latest,   platform: darwin, arch: x64,   file: Study-Quest-Mac-Intel.zip }
+          - { os: windows-latest, platform: win32,  arch: x64,   file: Study-Quest-Windows-Setup.exe }
+          - { os: macos-latest,   platform: darwin, arch: arm64, file: Study-Quest-Mac-AppleSilicon.dmg }
+          - { os: macos-latest,   platform: darwin, arch: x64,   file: Study-Quest-Mac-Intel.dmg }
           - { os: ubuntu-latest,  platform: linux,  arch: x64,   file: Study-Quest-Linux-x64.tar.gz }
     runs-on: ${{ matrix.os }}
     defaults:
@@ -29,15 +29,28 @@ jobs:
       - run: npm ci
       - run: npm run sync
       - run: node scripts/package.js ${{ matrix.platform }} ${{ matrix.arch }}
-      - name: Zip (Windows)
+      - name: Installer (Windows)
         if: matrix.platform == 'win32'
         shell: pwsh
-        run: Compress-Archive -Path "dist/Study Quest-win32-x64" -DestinationPath "${{ matrix.file }}"
-      - name: Sign ad-hoc and zip (macOS)
+        run: |
+          $nsis = "${env:ProgramFiles(x86)}\NSIS\makensis.exe"
+          if (-not (Test-Path $nsis)) { choco install nsis -y --no-progress }
+          $version = [regex]::Match((Get-Content app/index.html -Raw), 'name="sq-version" content="([\d.]+)"').Groups[1].Value
+          & $nsis "/DVERSION=$version" scripts/installer.nsi
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+      - name: Sign ad-hoc and make disk image (macOS)
         if: matrix.platform == 'darwin'
         run: |
-          codesign --force --deep -s - "dist/Study Quest-darwin-${{ matrix.arch }}/Study Quest.app"
-          ditto -c -k --keepParent "dist/Study Quest-darwin-${{ matrix.arch }}/Study Quest.app" "${{ matrix.file }}"
+          APP="dist/Study Quest-darwin-${{ matrix.arch }}/Study Quest.app"
+          codesign --force --deep -s - "$APP"
+          mkdir dmg
+          ditto "$APP" "dmg/Study Quest.app"
+          ln -s /Applications dmg/Applications
+          for try in 1 2 3; do
+            hdiutil create -volname "Study Quest" -srcfolder dmg -ov -format UDZO "${{ matrix.file }}" && break
+            sleep 10
+          done
+          hdiutil verify "${{ matrix.file }}"
       - name: Pack (Linux)
         if: matrix.platform == 'linux'
         run: tar -czf "${{ matrix.file }}" -C dist "Study Quest-linux-x64"
@@ -59,4 +72,4 @@ jobs:
           files: out/*
           body: |
             **Easiest:** use the web version — no download: see the README.
-            Downloads: Windows (.zip), Mac Apple Silicon / Intel (.zip), Linux (.tar.gz). First launch: see "Opening it the first time" in the README.
+            Downloads: Windows (Setup.exe), Mac Apple Silicon / Intel (.dmg), Linux (.tar.gz). First launch: see "Opening it the first time" in the README.
