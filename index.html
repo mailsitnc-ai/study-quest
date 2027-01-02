@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="sq-version" content="1.10.1">
+<meta name="sq-version" content="1.11.0">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Study Quest — Exam Prep RPG</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1457,7 +1457,9 @@ function vArena(){
 function vShop(){
   app.innerHTML=`<div class="row"><div><div class="eyebrow">MARKET</div><h1>Shop</h1></div><span class="chip" style="font-size:18px">${ICO.coin}${S.gold}</span></div>
   <h2>Power-ups</h2><div class="shopgrid">${Object.entries(ITEMS).map(([k,i])=>`<div class="item"><div class="it-art">${i.e}</div><b>${i.n}</b><div class="mu">${i.d}</div><span class="owned">Owned: ${S.items[k]}</span><button class="gold" ${S.gold<i.p?"disabled":""} onclick="buy('${k}')">${ICO.coin} ${i.p}</button></div>`).join("")}</div>
-  <h2>Skins</h2><div class="shopgrid skins">${SKINS.map(([e,p])=>{const own=S.owned.includes(e),eq=avatar()===e;return`<div class="item ${eq?"eq":""}"><div class="it-art">${e}</div>${eq?'<span class="owned" style="color:var(--good)">Equipped</span>':own?'<span class="owned">Owned</span>':""}<button class="${eq?"alt":own?"":"gold"}" onclick="skin('${e}',${p})" ${eq?"disabled":""}>${eq?"Equipped":own?"Equip":ICO.coin+" "+p}</button></div>`}).join("")}</div>`;
+  <h2>Hero outfits</h2><p class="mu">What your character wears in notebook worlds and boss fights.</p><div class="shopgrid skins">${Object.entries(LOOKS).map(([k,L])=>{const own=lookOwned(k),eq=lookId()===k;return`<div class="item ${eq?"eq":""}"><canvas data-look="${k}" width="110" height="110"></canvas><b>${L.n}</b><button class="${eq?"alt":own?"":"gold"}" onclick="wearLook('${k}')" ${eq?"disabled":""}>${eq?"Wearing":own?"Wear":ICO.coin+" "+L.p}</button></div>`}).join("")}</div>
+  <h2>Avatar icons</h2><div class="shopgrid skins">${SKINS.map(([e,p])=>{const own=S.owned.includes(e),eq=avatar()===e;return`<div class="item ${eq?"eq":""}"><div class="it-art">${e}</div>${eq?'<span class="owned" style="color:var(--good)">Equipped</span>':own?'<span class="owned">Owned</span>':""}<button class="${eq?"alt":own?"":"gold"}" onclick="skin('${e}',${p})" ${eq?"disabled":""}>${eq?"Equipped":own?"Equip":ICO.coin+" "+p}</button></div>`}).join("")}</div>`;
+  app.querySelectorAll("canvas[data-look]").forEach(cv=>{const x=cv.getContext("2d");x.translate(55,100);x.scale(2,2);drawHero(x,0,1,0,0,"side",0,cv.dataset.look)});
 }
 function buy(k){const p=ITEMS[k].p;if(S.gold<p)return;S.gold-=p;S.items[k]++;SFX.coin();save();updateTop();vShop()}
 function skin(e,p){if(!S.owned.includes(e)){if(S.gold<p)return toast("Not enough gold");S.gold-=p;S.owned.push(e);SFX.coin()}S.skin=e;save();vShop()}
@@ -5653,7 +5655,7 @@ function advRealm(d){
   <details class="glass"><summary><b>Game settings</b></summary><div class="row" style="justify-content:flex-start;margin-top:8px;flex-wrap:wrap">
     <label class="mu">Crystals to open the gate <select onchange="advPut('${d.id}',a=>a.need=+this.value)">${[3,5,8].map(n=>`<option ${v.need===n?"selected":""}>${n}</option>`).join("")}</select></label>
     <label class="mu">Monster waves <select onchange="advPut('${d.id}',a=>a.waves=+this.value)">${[2,3,4].map(n=>`<option ${v.waves===n?"selected":""}>${n}</option>`).join("")}</select></label></div>
-    <div class="row" style="justify-content:flex-start;margin-top:8px;flex-wrap:wrap"><label class="mu">Chapter bosses <select onchange="S.chapterBoss=this.value;save()"><option value="classic" ${S.chapterBoss==="classic"?"selected":""}>Classic</option><option value="move" ${S.chapterBoss!=="classic"?"selected":""}>Movement (new)</option></select></label>
+    <div class="row" style="justify-content:flex-start;margin-top:8px;flex-wrap:wrap"><label class="mu">Outfit <select onchange="wearLook(this.value)">${Object.entries(LOOKS).filter(([k])=>lookOwned(k)).map(([k,L])=>`<option value="${k}" ${lookId()===k?"selected":""}>${L.n}</option>`).join("")}</select></label><button class="alt sm" onclick="go('shop')">More outfits</button><label class="mu">Chapter bosses <select onchange="S.chapterBoss=this.value;save()"><option value="classic" ${S.chapterBoss==="classic"?"selected":""}>Classic</option><option value="move" ${S.chapterBoss!=="classic"?"selected":""}>Movement (new)</option></select></label>
     <label class="mu">Bellkeeper <select onchange="S.bossMode=this.value;save();vRegion()"><option value="move" ${S.bossMode!=="classic"?"selected":""}>Movement</option><option value="classic" ${S.bossMode==="classic"?"selected":""}>Classic</option></select></label>
     <label class="mu"><input type="checkbox" ${S.calm?"checked":""} onchange="S.calm=this.checked;save()"> Calm mode (slower attacks, longer warnings)</label>
     <button class="alt sm" onclick="advReimagine('${d.id}')">✨ Reimagine this world (1 AI call)</button></div>
@@ -5751,7 +5753,7 @@ function advPause(){
   if(ADV.mode==="lesson")return advLeave();
   if(ADV.ui.querySelector(".qte"))return;
   const was=ADV.frozen,pot=(ADV.mode==="arena"||ADV.mode==="boss"&&!ADV.trial)&&ADV.A&&!ADV.A.over?Math.floor(ADV.A.pot/2):0;ADV.frozen=true;const el=document.createElement("div");el.className="adv-dim";el.dataset.pause="1";el.dataset.modal="1";
-  el.innerHTML=`<div class="adv-box center"><h2>⏸ Paused</h2><p class="mu">${ADV.mode==="boss"?"The fight is saved exactly as it stands.":ADV.quick||ADV.realm?"A quick or realm fight is not saved if you leave.":ADV.mode==="arena"?"Your fight is saved — you can resume it later.":"Your progress is saved."}</p>${ADV.mode==="boss"?`<details><summary>Your abilities</summary>${bxAbilities()}</details>`:""}<div class="row" style="justify-content:center"><button data-next="1" class="gold">Keep playing</button><button class="alt">${ADV.quick||ADV.realm?"Leave the fight":"Leave adventure"}</button>${pot?`<button class="alt" data-a="flee">🏃 Flee with ${pot} 🪙</button>`:""}</div></div>`;
+  el.innerHTML=`<div class="adv-box center"><h2>⏸ Paused</h2><p class="mu">${ADV.mode==="boss"&&!ADV.realm?"The fight is saved exactly as it stands.":ADV.quick||ADV.realm?"A quick or realm fight is not saved if you leave.":ADV.mode==="arena"?"Your fight is saved — you can resume it later.":"Your progress is saved."}</p>${ADV.mode==="boss"?`<details><summary>Your abilities</summary>${bxAbilities()}</details>`:""}<div class="row" style="justify-content:center"><button data-next="1" class="gold">Keep playing</button><button class="alt">${ADV.quick||ADV.realm?"Leave the fight":"Leave adventure"}</button>${pot?`<button class="alt" data-a="flee">🏃 Flee with ${pot} 🪙</button>`:""}</div></div>`;
   ADV.ui.appendChild(el);const a=el.querySelector("[data-next]"),b=el.querySelector("[data-next]+button");if(ADV.mode==="boss"&&BX.F)bxSave(BX.F);a.onclick=()=>{el.remove();ADV.frozen=was};b.onclick=advLeave;
   const f=el.querySelector('[data-a="flee"]');if(f)f.onclick=()=>{const g=gainGold(pot);ADV.A.over=true;if(BX.F)BX.F.over=true;advClearSave();save();toast(`🏃 You slipped away with ${g} gold`);advLeave()}
 }
@@ -6178,7 +6180,7 @@ async function advArena(intro,resume){
   ADV.mode="arena";ADV.frozen=false;ADV.fx=[];ADV.floats=[];ADV.ui.innerHTML=`<div class="adv-qpanel" id="adv-qp"></div>`;ADV.hud.innerHTML="";ADV.cv.onpointerdown=arenaTap;
   const v=advGet(ADV.nbId),hp=S.cls==="knight"?120:100;
   const A=ADV.A=arenaState(hp,ADV.realm?0:ADV.quick?2:v.waves);
-  if(!resume)return ADV.realm?arenaBoss():arenaWave();
+  if(!resume)return ADV.realm?arenaChapterBoss():arenaWave();
   Object.assign(A,{hp:resume.hp,lives:resume.lives,lost:resume.lost,shield:resume.shield,power:resume.power,streak:resume.streak||0,wave:resume.wave,boss:resume.boss,used:resume.used||[],target:resume.target||0,
     energy:resume.energy||0,pot:resume.pot||0,best:resume.best||0,right:resume.right||0,wrong:resume.wrong||0,free:resume.free??A.free});
   const bank=c.practice.concat(c.boss);A.retry=(resume.retry||[]).map(k=>bank.find(q=>qKey(q)===k)).filter(Boolean);
@@ -6198,7 +6200,7 @@ function arenaWave(){
 function arenaChapterBoss(){
   advPut(ADV.nbId,a=>{const c=a.ch[ADV.ci];if(c)delete c.move});          // a fresh boss: no old movement state
   arenaBoss();
-  if(S.chapterBoss!=="classic"&&!ADV.realm&&!ADV.classicName&&typeof bxChapter==="function")bxChapter(null)
+  if(S.chapterBoss!=="classic"&&!ADV.classicName&&typeof bxChapter==="function")bxChapter(null)
 }
 function arenaBoss(){
   const A=ADV.A;A.boss=true;const hp=Math.max(5,Math.min(7,(ADV.content.boss||[]).length))*60;
@@ -6512,22 +6514,55 @@ function drawSage(x,t){
   x.font="7px serif";x.textAlign="center";x.fillText("★",0,-43);
   x.restore()
 }
-function drawHero(x,walk,face,cast,hurt,dir="side",t=0){
-  const step=walk?Math.sin(walk)*5:0,bob=walk?Math.abs(Math.cos(walk))*2:Math.sin(t*2.2)*.8;
+/* ---------- hero outfits: worn in the world and in every boss fight ---------- */
+const LOOKS={
+  wanderer:{n:"Wanderer",p:0,head:"hair",body:"#2f7fd8",belt:"#ffc83d",legs:"#3a2c55",cape:"#c3385a",skin:"#f3cda8",hair:"#5b3a1e",blade:"#dfe6ff"},
+  mage:{n:"Star Mage",p:0,head:"hat",body:"#6b3fc4",belt:"#ffd75e",legs:"#2c1f52",cape:"#3d2496",skin:"#f3cda8",hair:"#2b1c10",blade:"#b9a3ff"},
+  knight:{n:"Iron Knight",p:0,head:"helm",body:"#9aa6c4",belt:"#5d6588",legs:"#555d7d",cape:"#b3263a",skin:"#e8bd94",hair:"#3a2a1a",blade:"#f4f7ff"},
+  ninja:{n:"Night Ninja",p:150,head:"hood",body:"#262a40",belt:"#e0384f",legs:"#171a2b",cape:"#e0384f",skin:"#d9a67c",hair:"#171a2b",blade:"#cfd6e8"},
+  fox:{n:"Fox Scout",p:250,head:"fox",body:"#f0842c",belt:"#fff1dc",legs:"#6b4527",cape:"#2f8f62",skin:"#f3cda8",hair:"#c9641a",blade:"#a8f0c0"},
+  astro:{n:"Astronaut",p:300,head:"astro",body:"#eef1fa",belt:"#ff8a3a",legs:"#b9c0d8",cape:"#3a6fd8",skin:"#b98058",hair:"#241710",blade:"#7fe8ff"},
+  robot:{n:"Study Bot",p:350,head:"robot",body:"#7d8aa8",belt:"#4fe39a",legs:"#4b546e",cape:"#39415c",skin:"#aab4cc",hair:"#7d8aa8",blade:"#4fe39a"},
+  royal:{n:"Scholar Royal",p:800,head:"crown",body:"#8c2f6b",belt:"#ffd75e",legs:"#3d1a33",cape:"#d9a520",skin:"#c68d62",hair:"#1d120c",blade:"#ffe38a"}};
+const lookId=()=>LOOKS[S.look]?S.look:"wanderer";
+const lookOwned=id=>!LOOKS[id].p||(S.looks||[]).includes(id);
+function wearLook(id){
+  const L=LOOKS[id];if(!L)return;
+  if(!lookOwned(id)){if(S.gold<L.p)return toast("Not enough gold");S.gold-=L.p;S.looks=(S.looks||[]).concat(id);SFX.coin()}
+  S.look=id;save();updateTop();if(view==="shop")vShop()
+}
+/* headwear, drawn around the centre of a head of radius 7.5 */
+function heroGear(x,L,dir){
+  const up=dir==="up",eyes=c=>{if(up)return;for(const e of dir==="down"?[-2.6,2.6]:[2,5.6])oval(x,e,0,1.1,1.4,c)};
+  if(L.head==="hat"){oval(x,0,-5,12,3,L.cape);poly(x,[[-7,-6],[-1,-22],[10,-25],[5,-17],[7,-6]],L.body);x.fillStyle=L.belt;x.fillRect(-7,-9,14,2.4)}
+  else if(L.head==="helm"){poly(x,[[-9,2],[-8,-8],[0,-11],[8,-8],[9,2],[6,-3],[-6,-3]],"#c3cbe0");x.fillStyle="#5d6588";x.fillRect(-8,-4,16,1.8);poly(x,[[0,-11],[-4,-19],[-12,-14],[-4,-13]],L.cape)}
+  else if(L.head==="hood"){if(up)oval(x,0,-.5,8.6,8.4,L.hair);else{poly(x,[[-9,3],[-8,-7],[0,-10],[8,-7],[9,-1],[4,-3],[-4,-3],[-7,3]],L.hair);poly(x,[[-7,2],[7.6,2],[5,7],[0,8.4],[-5,7]],L.hair)}
+    x.fillStyle=L.belt;x.fillRect(-8,-6,16,2.4);poly(x,[[-8,-5],[-16,-7],[-14,-3],[-17,1],[-8,-3]],L.belt)}
+  else if(L.head==="astro"){x.beginPath();x.arc(0,-1,11.5,0,7);x.fillStyle="#9fd8ff3a";x.fill();x.strokeStyle="#eef1fa";x.lineWidth=2;x.stroke();x.beginPath();x.arc(0,-1,8.5,3.5,4.4);x.strokeStyle="#ffffffcc";x.stroke();oval(x,0,-13,2,2,L.belt)}
+  else if(L.head==="robot"){x.fillStyle=L.skin;x.fillRect(-9,-8,18,16);x.fillStyle="#4b546e";x.fillRect(-11,-2,2,5);x.fillRect(9,-2,2,5);x.fillRect(-1,-13,2,5);oval(x,0,-14,2.4,2.4,L.belt);
+    if(!up){x.fillStyle="#151a2e";x.fillRect(dir==="down"?-7:-4,-4,dir==="down"?14:13,7);eyes(L.belt)}}
+  else if(L.head==="fox"){for(const d of[-1,1]){poly(x,[[d*8,-2],[d*8,-16],[d*1,-7]],L.body);poly(x,[[d*6.6,-5],[d*6.8,-12],[d*3,-7]],"#fff1dc")}}
+  else if(L.head==="crown")poly(x,[[-7,-6],[-8,-16],[-3,-11],[0,-18],[3,-11],[8,-16],[7,-6]],"#ffd75e")
+}
+const heroHair=h=>h==="hair"||h==="crown"||h==="fox";
+function drawHero(x,walk,face,cast,hurt,dir="side",t=0,look=lookId()){
+  const L=LOOKS[look]||LOOKS.wanderer,step=walk?Math.sin(walk)*5:0,bob=walk?Math.abs(Math.cos(walk))*2:Math.sin(t*2.2)*.8;
   oval(x,0,1,12,4,"#0006");
   x.save();if(dir==="side")x.scale(face<0?-1:1,1);
-  x.fillStyle="#3a2c55";x.fillRect(-7,-8,5,8+step*.45);x.fillRect(2,-8,5,8-step*.45);
+  x.fillStyle=L.legs;x.fillRect(-7,-8,5,8+step*.45);x.fillRect(2,-8,5,8-step*.45);
   x.translate(0,-bob);
-  const cape=()=>poly(x,dir==="up"?[[-10,-21],[10,-21],[12+step*.3,-3],[-12+step*.3,-3]]:[[-8,-21],[-15,-5+step*.5],[-6,-9]],"#c3385a");
-  if(dir!=="up")cape();
-  poly(x,[[-10,-6],[-7,-22],[7,-22],[10,-6]],hurt>.4?"#ff5470":"#2f7fd8");
-  x.fillStyle="#ffc83d";x.fillRect(-8,-12,16,2.5);
-  if(dir==="up")cape();
-  oval(x,0,-29,7.5,7.5,hurt>.4?"#ffb0b0":"#f3cda8");
-  if(dir==="up")oval(x,0,-30,8.2,8,"#5b3a1e");
-  else{poly(x,[[-8,-30],[-5,-39],[6,-38],[9,-31],[3,-34],[-3,-33]],"#5b3a1e");
+  const cape=()=>poly(x,dir==="up"?[[-10,-21],[10,-21],[12+step*.3,-3],[-12+step*.3,-3]]:[[-8,-21],[-15,-5+step*.5],[-6,-9]],L.cape);
+  const tail=()=>{if(L.head!=="fox")return;poly(x,[[-6,-9],[-18,-8],[-22,-20+step*.3],[-13,-16]],L.body);poly(x,[[-22,-20+step*.3],[-18,-15],[-17,-19]],"#fff1dc")};
+  if(dir!=="up"){cape();tail()}
+  poly(x,[[-10,-6],[-7,-22],[7,-22],[10,-6]],hurt>.4?"#ff5470":L.body);
+  x.fillStyle=L.belt;x.fillRect(-8,-12,16,2.5);
+  if(dir==="up"){cape();tail()}
+  oval(x,0,-29,7.5,7.5,hurt>.4?"#ffb0b0":L.skin);
+  if(dir==="up")oval(x,0,-30,8.2,8,L.hair);
+  else{if(heroHair(L.head))poly(x,[[-8,-30],[-5,-39],[6,-38],[9,-31],[3,-34],[-3,-33]],L.hair);
     if(dir==="down"){oval(x,-2.6,-29,1.1,1.4,"#22243a");oval(x,2.6,-29,1.1,1.4,"#22243a")}else{oval(x,2,-29,1.1,1.4,"#22243a");oval(x,5.6,-29,1.1,1.4,"#22243a")}}
-  x.save();x.translate(9,-16);x.rotate((walk?Math.sin(walk)*.18:0)+.5-cast*1.7);x.fillStyle="#dfe6ff";x.fillRect(-1.5,-20,3,20);x.fillStyle="#ffc83d";x.fillRect(-5,-2,10,3);x.restore();
+  x.save();x.translate(0,-29);heroGear(x,L,dir);x.restore();
+  x.save();x.translate(9,-16);x.rotate((walk?Math.sin(walk)*.18:0)+.5-cast*1.7);x.fillStyle=L.blade;x.fillRect(-1.5,-20,3,20);x.fillStyle="#ffc83d";x.fillRect(-5,-2,10,3);x.restore();
   x.restore()
 }
 function drawTile(x,c,px,py,tx,ty,t,W){
@@ -6665,19 +6700,20 @@ function drawBoss(x,r,t){
 }
 /* the arena hero: a proper little adventurer, standing side on */
 function drawChampion(x,t,cast,hurt,armed){
-  const b=Math.sin(t*2.2)*.9;oval(x,0,1,15,4.5,"#0007");
-  for(const[l,c]of[[-9,"#3a2c55"],[2,"#4a3a6b"]])box3(x,l,-12,7,12,c,2);for(const l of[-10,1])box3(x,l,-4,10,4,"#6b4527",2);
+  const b=Math.sin(t*2.2)*.9,L=LOOKS[lookId()];oval(x,0,1,15,4.5,"#0007");
+  for(const[l,c]of[[-9,L.legs],[2,L.legs]])box3(x,l,-12,7,12,c,2);for(const l of[-10,1])box3(x,l,-4,10,4,"#6b4527",2);
   x.save();x.translate(0,-b);
-  solid(x,[[-7,-30],[-19-Math.sin(t*3)*2,-6],[-12,-9],[-9,-4],[-3,-12]],"#d13f66",1.6);
-  solid(x,[[-11,-10],[-9,-30],[8,-30],[11,-10]],hurt>.4?"#ff5470":"#3a8ee8",1.6);box3(x,-11,-16,22,4,"#ffc83d",1);solid(x,[[-4,-29],[4,-29],[0,-20]],"#ffd75e",1);ball(x,-8,-28,4.5,4,"#b9c3e8",1.4);
-  ball(x,.5,-39,9.5,9.5,hurt>.4?"#ffb0b0":"#f3cda8",1.6);
-  solid(x,[[-10,-40],[-8,-49],[0,-52],[9,-49],[11,-42],[5,-45],[-1,-43],[-5,-45]],"#6b4020",1.6);
+  solid(x,[[-7,-30],[-19-Math.sin(t*3)*2,-6],[-12,-9],[-9,-4],[-3,-12]],L.cape,1.6);
+  solid(x,[[-11,-10],[-9,-30],[8,-30],[11,-10]],hurt>.4?"#ff5470":L.body,1.6);box3(x,-11,-16,22,4,L.belt,1);solid(x,[[-4,-29],[4,-29],[0,-20]],"#ffd75e",1);ball(x,-8,-28,4.5,4,"#b9c3e8",1.4);
+  ball(x,.5,-39,9.5,9.5,hurt>.4?"#ffb0b0":L.skin,1.6);
+  if(heroHair(L.head))solid(x,[[-10,-40],[-8,-49],[0,-52],[9,-49],[11,-42],[5,-45],[-1,-43],[-5,-45]],L.hair,1.6);
   for(const e of[2.5,7]){oval(x,e,-39,1.5,2,"#1c1b33");oval(x,e-.4,-39.7,.5,.6,"#fff")}x.beginPath();x.arc(5,-35,2.6,.3,2.4);ink(x,1.1);
+  x.save();x.translate(.5,-39);x.scale(1.27,1.27);heroGear(x,L,"side");x.restore();
   x.save();x.translate(11,-20);x.rotate(.55-cast*1.9);
-  const gl=x.createLinearGradient(0,-30,0,0);gl.addColorStop(0,"#fff");gl.addColorStop(1,armed?"#ffc83d":"#a9c4ff");
+  const gl=x.createLinearGradient(0,-30,0,0);gl.addColorStop(0,"#fff");gl.addColorStop(1,armed?"#ffc83d":L.blade);
   if(cast>.1||armed){x.shadowColor=armed?"#ffc83d":"#7fe8ff";x.shadowBlur=16}
   poly(x,[[-2.6,-3],[-2.6,-27],[0,-32],[2.6,-27],[2.6,-3]],gl);ink(x,1.4);x.shadowBlur=0;box3(x,-7,-3,14,3.5,"#ffc83d",1.5);box3(x,-2,0,4,7,"#6b4527",1.5);ball(x,0,8,2.6,2.6,"#ffc83d",1);x.restore();
-  ball(x,9,-19,3.6,3.6,"#f3cda8",1.2);
+  ball(x,9,-19,3.6,3.6,L.skin,1.2);
   x.restore()
 }
 /* ---------- the arena itself: each notebook gets its own land ---------- */
@@ -6899,7 +6935,7 @@ BX.bosses.bellkeeper={id:"bellkeeper",name:"The Bellkeeper",epithet:"It tolls fo
   victory:"The great bell cracks, rings one clear note, and falls silent.",
   arena:{pillars:[[.27,.3],[.73,.3],[.27,.72],[.73,.72]]},
   phases:[
-    {name:"The Toll",hits:3,opening:"stun",every:1.5,attacks:["ringWave","charge","charge","ringWave","charge"],ask:{levels:[1,2]}},
+    {name:"The Toll",hits:3,opening:"runes",runes:1,written:false,every:1.5,attacks:["ringWave","charge","charge","ringWave","charge"],ask:{levels:[1,2]}},
     {name:"Shattered",hits:2,opening:"runes",runes:2,written:true,every:1.3,attacks:["echoes","ringWave","charge","fallingStones","ringWave"],ask:{levels:[2,3]},
      transition:"The bell splits. Its echoes step out of the crack."}]};
 /* exists to prove a second boss needs no engine changes */
@@ -6910,18 +6946,18 @@ BX.bosses.testGolem={id:"testGolem",name:"Practice Golem",epithet:"A test dummy 
 
 /* ---------- chapter bosses: a recipe per creature, then the notebook stop's own name, story and twist ---------- */
 const BXRECIPE={
-  golem:{move:"stalker",speed:78,size:52,open:"stun",a:["fallingStones","charge","ringWave"],b:["charge","fallingStones","ringWave","charge"]},
-  knight:{move:"stalker",speed:100,size:46,open:"stun",a:["charge","beams","charge"],b:["charge","beams","volley","charge"]},
+  golem:{move:"stalker",speed:78,size:52,open:"runes",a:["fallingStones","charge","ringWave"],b:["charge","fallingStones","ringWave","charge"]},
+  knight:{move:"stalker",speed:100,size:46,open:"runes",a:["charge","beams","charge"],b:["charge","beams","volley","charge"]},
   eye:{move:"skirmisher",speed:90,size:46,open:"runes",a:["beams","volley"],b:["beams","pools","volley"]},
   wraith:{move:"drifter",speed:80,size:44,open:"runes",a:["echoes","volley","ringWave"],b:["echoes","pools","ringWave","volley"]},
   spider:{move:"hopper",speed:150,size:46,open:"runes",a:["pools","volley"],b:["pools","beams","pools","volley"]},
   bat:{move:"skirmisher",speed:130,size:42,open:"runes",a:["volley","ringWave"],b:["volley","echoes","beams"]},
   slime:{move:"hopper",speed:130,size:50,open:"runes",a:["pools","ringWave"],b:["pools","ringWave","fallingStones"]},
-  imp:{move:"drifter",speed:120,size:40,open:"stun",a:["volley","charge","fallingStones"],b:["charge","pools","volley","charge"]},
-  boss:{move:"stalker",speed:92,size:54,open:"stun",a:["ringWave","charge","volley"],b:["fallingStones","charge","beams","charge"]}};
+  imp:{move:"drifter",speed:120,size:40,open:"runes",a:["volley","charge","fallingStones"],b:["charge","pools","volley","charge"]},
+  boss:{move:"stalker",speed:92,size:54,open:"runes",a:["ringWave","charge","volley"],b:["fallingStones","charge","beams","charge"]}};
 const BXLAYOUT=[[[.27,.3],[.73,.3],[.27,.72],[.73,.72]],[[.5,.34],[.25,.66],[.75,.66]],[[.3,.3],[.7,.7],[.7,.3],[.3,.7]],[[.22,.5],[.5,.5],[.78,.5]],[[.34,.24],[.66,.5],[.34,.76]]];
 function bxChapterSpec(nbId,ci,total){
-  const d=advDesign(nbId,+ci),r=BXRECIPE[d.creature]||BXRECIPE.boss,seed=advHash(nbId+"#"+ci),turn=l=>l.slice(seed%l.length).concat(l.slice(0,seed%l.length)),first=Math.ceil(total/2);
+  const realm=ci==="realm",w=realm?advDesign(nbId,null):null,d=realm?{name:w.villain,creature:"boss",title:"Keeper of the whole notebook",lore:`It guards the last stop of the ${w.setting}.`}:advDesign(nbId,+ci),r=BXRECIPE[d.creature]||BXRECIPE.boss,seed=advHash(nbId+"#"+ci),turn=l=>l.slice(seed%l.length).concat(l.slice(0,seed%l.length)),first=Math.ceil(total/2);
   const ph=(name,hits,list,every,ask,extra)=>({name,hits,opening:r.open,runes:1,written:false,every,attacks:turn(list),ask,...extra});
   return{id:"chapter",name:d.name,epithet:d.title,art:d.creature,tint:((seed>>>8)%7-3)*24,size:r.size,move:r.move,speed:r.speed,intro:[d.lore],victory:d.name+" is defeated!",
     arena:{pillars:BXLAYOUT[(seed>>>4)%BXLAYOUT.length]},
@@ -6953,8 +6989,9 @@ function bxBank(nbId){
 /* one stop, for its chapter boss: its own boss questions first, then its practice ones */
 function bxStopBank(){
   const c=ADV.content,bad=new Set(advGet(ADV.nbId).bad||[]),out=[],seen=new Set();
-  const add=(q,extra)=>{if(!bxOk(q))return;const k=qKey(q);if(!bad.has(k)&&!seen.has(k)){seen.add(k);out.push({...q,ci:+ADV.ci,...extra})}};
+  const add=(q,extra)=>{if(!bxOk(q))return;const k=qKey(q);if(!bad.has(k)&&!seen.has(k)){seen.add(k);out.push({...q,...(ADV.realm?{}:{ci:+ADV.ci}),...extra})}};
   (c.boss||[]).forEach(q=>add(q));(c.practice||[]).forEach(q=>add(q,{spare:true}));
+  if(ADV.realm)bxBank(ADV.nbId).forEach(q=>add(q,{spare:true}));      // the final boss may ask about any stop
   return out
 }
 function bxPick(F,want){
@@ -7021,7 +7058,8 @@ function bxRestore(F,s){
   if(s.run)ADV.run=s.run;(s.asked||[]).forEach(k=>ADV.asked.add(k));
   F.phase=s.phase;F.ph=F.spec.phases[s.phase];
   for(const k of["t","used","hazards","copies","runes","attack","next","seq","earned","weak","angry","misses","slow","crit","runeTurn","carry","down","stats"])F[k]=s[k];
-  Object.assign(F.p,s.p,{safe:Math.max(1.5,s.p.safe||0),dash:0});Object.assign(F.b,s.b);F.pillars.forEach((x,i)=>x.crack=(s.cracks||[])[i]||0)
+  Object.assign(F.p,s.p,{safe:Math.max(1.5,s.p.safe||0),dash:0});Object.assign(F.b,s.b);F.pillars.forEach((x,i)=>x.crack=(s.cracks||[])[i]||0);
+  if(F.ph.opening==="runes"&&!F.runes.length)BX.openings.runes.setup(F)
 }
 const bxUsable=(s,spec)=>!!s&&s.v===3&&!!s.A&&!!s.b&&s.phase<spec.phases.length&&s.A.hp!==undefined;
 
@@ -7287,7 +7325,7 @@ function bxChapter(saved){
 function bxEnter(F,resumed){
   if(resumed&&F.down)return bxDownScreen(F);
   const spec=F.spec,demo=spec.id!=="chapter",reopen=resumed&&resumed.open;
-  const el=advModal(`<div class="adv-name">${resumed?"It remembers you":demo?"Demonstration boss":"Chapter boss"}</div><h2>${esc(spec.name)}</h2><p><i>${esc(spec.epithet)}.</i></p>${spec.intro.map(t=>`<p>${esc(t)}</p>`).join("")}
+  const el=advModal(`<div class="adv-name">${resumed?"It remembers you":demo?"Demonstration boss":ADV.realm?"Final boss":"Chapter boss"}</div><h2>${esc(spec.name)}</h2><p><i>${esc(spec.epithet)}.</i></p>${spec.intro.map(t=>`<p>${esc(t)}</p>`).join("")}
     <p class="mu"><b>Move</b> WASD or arrows · <b>Dodge</b> Space · <b>Flip</b> F (jumps waves and pools) · <b>Use</b> E · <b>Skill</b> Q. Dodging keeps you alive; only answers earn a strike. Questions stop time completely.</p>
     <details ${resumed?"":"open"}><summary><b>Your abilities</b></summary>${bxAbilities()}</details>
     <div class="row" style="justify-content:flex-start;flex-wrap:wrap"><button class="gold" data-next="1">${resumed?`Carry on in “${esc(F.ph.name)}” ▶`:"Face it ▶"}</button>${resumed&&demo?`<button class="alt" data-a="new">Start over</button>`:""}<button class="alt" data-a="calm">${S.calm?"Calm mode: on":"Calm mode: off"}</button><button class="alt" data-a="back">Not yet</button></div>`);
@@ -7758,7 +7796,7 @@ function faDraw(A,t){
   if(st.mode==="boss"){x.save();x.translate(FA.W/2,190);drawBoss(x,54,t);x.restore()}
   for(const p of st.players.slice().sort((a,b)=>((place(a.id)||{}).y||0)-((place(b.id)||{}).y||0))){
     const at=place(p.id);if(!at||p.gone)continue;const col=st.mode==="teams"?(p.team?"#ff5a6e":"#4cc9ff"):p.id===A.f.me?"#ffd75e":st.mode==="boss"?"#4cc9ff":"#ff9a5c";
-    x.save();x.globalAlpha=p.out?.3:1;disc(at.x,at.y+13,20,null,col,4);x.translate(at.x,at.y+14);x.scale(1.5,1.5);drawHero(x,at.walk,at.face,0,0,at.dir,t);x.restore();
+    x.save();x.globalAlpha=p.out?.3:1;disc(at.x,at.y+13,20,null,col,4);x.translate(at.x,at.y+14);x.scale(1.5,1.5);drawHero(x,at.walk,at.face,0,0,at.dir,t,"wanderer");x.restore();
     if(p.id===A.f.me&&(A.q||A.me.safe>0))disc(at.x,at.y-10,34,null,A.hurt>0?"#ff5470":"#7fe8ffaa");
     x.fillStyle=col;x.font="700 14px sans-serif";x.textAlign="center";x.fillText(String(p.av)+" "+p.name,at.x,at.y-56);
     if(st.mode==="ffa"){x.fillStyle="#000a";x.fillRect(at.x-30,at.y-50,60,7);x.fillStyle="#4fe39a";x.fillRect(at.x-30,at.y-50,60*Math.max(0,p.hp||0)/100,7)}}
