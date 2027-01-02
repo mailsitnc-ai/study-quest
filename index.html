@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="sq-version" content="1.9.1">
+<meta name="sq-version" content="1.10.0">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Study Quest — Exam Prep RPG</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1756,7 +1756,132 @@ const PROVIDERS={
   ollama:{n:"Ollama (local, free, no key)",kind:"openai",base:"http://localhost:11434/v1",models:["llama3.1","qwen2.5","mistral"],hint:"(no key needed)",nokey:true,ctx:10000,chunk:3000,conc:1},
   custom:{n:"Custom (OpenAI-compatible URL)",kind:"openai",base:"",models:[],hint:"API key (if any)",custom:true,ctx:30000,chunk:4500,conc:1}
 };
-const prov=()=>PROVIDERS[S.prov]||PROVIDERS.anthropic;
+/* ================= several providers at once =================
+   Order: Groq, then Gemini, then Mistral. Each request goes to the first one that is free AND big enough for it,
+   so long study material skips Groq's small per-minute budget. Switched on by adding any "extra provider" key;
+   without one, the single-provider pool above works exactly as before. A key is only ever sent to its own provider. */
+var MP_ORDER=["groq","gemini","mistral"],MP_COOL={},MP_USE={},MP_LIST={},MP_BAD={};
+function mpKeys(t){return[...new Set(String(t||"").split(/[\s,;]+/).map(x=>x.trim()).filter(x=>x.length>=15))]}
+function mpWrong(p,k){const g=guessProvider(k);return!!g&&g!==p}
+function mpOn(){const x=S.extra||{};return MP_ORDER.some(p=>mpKeys(x[p]).some(k=>!mpWrong(p,k)))}
+function mpEntries(){
+  const x=S.extra||{},out=[],seen=new Set();
+  const add=(p,k)=>{k=(k||"").trim();if(!k||!PROVIDERS[p]||PROVIDERS[p].nokey||PROVIDERS[p].custom||seen.has(k)||mpWrong(p,k))return;seen.add(k);out.push({p,k})};
+  const main=p=>{if(S.prov===p)(S.keys||[]).forEach(k=>add(p,k))};
+  for(const p of MP_ORDER){main(p);mpKeys(x[p]).forEach(k=>add(p,k))}
+  if(!MP_ORDER.includes(S.prov))main(S.prov);
+  return out
+}
+const mpBig=()=>mpOn()&&mpEntries().some(e=>e.p!=="groq");
+const mpId=k=>{let h=0;for(const c of k)h=(h*31+c.charCodeAt(0))>>>0;return h.toString(36)};
+async function mpModels(p,key){
+  if(MP_LIST[p])return MP_LIST[p];
+  const P=PROVIDERS[p],base=P.base;let ids=[];
+  try{
+    const h=P.kind==="gemini"?{"x-goog-api-key":key}:P.kind==="anthropic"?{"x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"}:{authorization:"Bearer "+key};
+    const r=await fetch(base+(P.kind==="gemini"?"/models?pageSize=100":P.kind==="anthropic"?"/v1/models?limit=100":"/models"),{headers:h,signal:AbortSignal.timeout(8000)});
+    if(r.ok){const j=await r.json();ids=P.kind==="gemini"?(j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes("generateContent")).map(m=>m.name.replace("models/","")):(j.data||[]).map(m=>m.id)}
+  }catch(e){}
+  let want=P.models.filter(m=>!ids.length||ids.includes(m));
+  if(p==="gemini"&&ids.length){   // newest stable flash first, then the next generation down
+    const v=i=>parseFloat((i.match(/^gemini-(\d+(?:\.\d+)?)/)||[0,0])[1]);
+    want=ids.filter(i=>/^gemini-\d+(\.\d+)?-flash(-lite)?$/.test(i)).sort((a,b)=>(/lite/.test(a)-/lite/.test(b))||v(b)-v(a))}
+  if(p==="groq")want=["openai/gpt-oss-120b","llama-3.3-70b-versatile","openai/gpt-oss-20b","llama-3.1-8b-instant"].filter(m=>!ids.length||ids.includes(m));
+  if(S.prov===p&&S.model&&(!ids.length||ids.includes(S.model)))want=[S.model,...want.filter(m=>m!==S.model)];
+  want=(want.length?want:P.models).slice(0,3);
+  if(ids.length)MP_LIST[p]=want;
+  return want
+}
+async function mpSend(p,key,model,messages,system,max){
+  const P=PROVIDERS[p];
+  if(P.kind==="gemini"){
+    const j=await post(`${P.base}/models/${encodeURIComponent(model)}:generateContent`,{"x-goog-api-key":key},
+      {systemInstruction:{parts:[{text:system}]},contents:messages.map(m=>({role:m.role==="assistant"?"model":"user",parts:[{text:m.content}]})),generationConfig:{maxOutputTokens:max+4000}});   // room for its "thinking"
+    return((j.candidates||[])[0]?.content?.parts||[]).map(x=>x.text||"").join("")}
+  if(P.kind==="anthropic"){
+    const j=await post(P.base+"/v1/messages",{"x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},{model,max_tokens:max,system,messages});
+    return(j.content||[]).filter(b=>b.type==="text").map(b=>b.text).join("")}
+  const body={model,messages:[{role:"system",content:system},...messages]};
+  body[p==="openai"?"max_completion_tokens":"max_tokens"]=max;
+  if(p==="groq"&&/gpt-oss/i.test(model))body.reasoning_effort="low";
+  const j=await post(P.base+"/chat/completions",{authorization:"Bearer "+key},body);
+  return j.choices?.[0]?.message?.content||""
+}
+/* the first provider, key and model that can take this request right now */
+async function mpPick(need,skip){
+  let soon=Infinity,tooBig=false,usable=false;const now=Date.now();
+  for(const e of mpEntries()){
+    const id=mpId(e.k);if((MP_COOL[id]||0)>=DEAD)continue;
+    for(const model of await mpModels(e.p,e.k)){
+      const slot=id+"|"+model;if(skip.has(slot)||MP_BAD[e.p+"|"+model])continue;
+      let limit=0;
+      if(e.p==="groq"){limit=TPMMAP["groq|"+model]||TPM_KNOWN["groq|"+model]||6000;if(need>limit*.95){tooBig=true;continue}}
+      usable=true;
+      let free=Math.max(MP_COOL[id]||0,MP_COOL[slot]||0);
+      if(limit){const u=(MP_USE[slot]=(MP_USE[slot]||[]).filter(x=>now-x.t<61000));if(u.length&&u.reduce((n,x)=>n+x.n,0)+need>limit*.95)free=Math.max(free,u[0].t+61000)}
+      if(free>now){soon=Math.min(soon,free);continue}
+      return{...e,id,slot,model,limit}
+    }
+  }
+  return{none:true,soon,tooBig,usable}
+}
+async function mpLlm(messages,opt={}){
+  const system=opt.system||"",max=opt.max||2000,need=tokEst(messages,system,max),skip=new Set();let waits=0,last="";
+  for(let n=0;n<60;n++){
+    if(stopped(opt))throw new Error(CANCEL_MSG);
+    const c=await mpPick(need,skip);
+    if(c.none){
+      const wait=c.soon-Date.now();
+      if(wait>0&&wait<=(opt.patient?140000:25000)&&waits<(opt.patient?12:2)){waits++;opt.onWait&&opt.onWait(`rate limit — resuming in ${Math.ceil(wait/1000)}s`);await nap(wait+600,opt);continue}
+      if(!opt.nolocal){const lr=await tryLocal(messages,opt);if(lr!==null)return lr}
+      const why=isFinite(c.soon)?`Every provider is limited right now — the first is back around ${new Date(c.soon).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}.`
+        :c.tooBig&&!c.usable?"This is too much material for Groq in one go — add a Gemini or Mistral key in the Sage tab."
+        :"None of your providers could answer — open the Sage tab and press “Test extra keys”.";
+      throw new Error(why+(last?` (${last.slice(0,110)})`:""))}
+    const use={t:Date.now(),n:need};if(c.limit)(MP_USE[c.slot]=MP_USE[c.slot]||[]).push(use);
+    const name=PROVIDERS[c.p].n;
+    try{
+      const r=await mpSend(c.p,c.k,c.model,messages,system,max);
+      if(!String(r||"").trim()){skip.add(c.slot);last=name+" sent back nothing";continue}
+      return r
+    }catch(e){
+      const u=MP_USE[c.slot];if(u&&u.includes(use))u.splice(u.indexOf(use),1);
+      const m=String(e.message);last=name+": "+m;
+      const lim=String(m).match(/tokens per minute \(TPM\):\s*Limit\s*(\d+)/i);if(c.p==="groq"&&lim)TPMMAP["groq|"+c.model]=+lim[1];
+      if(e.status===413||/request too large|context.{0,12}length|too many tokens/i.test(m))skip.add(c.slot);
+      else if(isLimit(e)){const until=cooldown(e,1);if(/credit|billing|balance|insufficient/i.test(m)&&!/tokens per|requests per|TPM|TPD|RPM|RPD/i.test(m))MP_COOL[c.id]=until;else MP_COOL[c.slot]=until}
+      else if(modelErr(e)&&!isOverload(e)){MP_BAD[c.p+"|"+c.model]=1}
+      else if(isOverload(e)){MP_COOL[c.slot]=Date.now()+30000}
+      else if(isDead(e)){MP_COOL[c.id]=DEAD;toast(`🔑 A ${name} key was rejected`)}
+      else skip.add(c.slot);
+      aiLog(`${name} (${c.model}) failed → trying the next one: ${m.slice(0,140)}`)
+    }
+  }
+  throw new Error("Every provider kept failing"+(last?` (${last.slice(0,140)})`:""))
+}
+/* ---- the Sage tab controls ---- */
+function mpPanel(){
+  const x=S.extra||{},lbl={groq:"Groq (used first)",gemini:"Gemini (second)",mistral:"Mistral (third)"};
+  const bad=MP_ORDER.flatMap(p=>mpKeys(x[p]).filter(k=>mpWrong(p,k)).map(()=>`A key in the ${PROVIDERS[p].n} box belongs to another service, so it isn't used.`));
+  return`<details style="margin-top:10px" ${mpOn()?"open":""}><summary style="cursor:pointer"><b>🔀 Use several providers</b> <span class="mu">${mpOn()?"on":"optional"}</span></summary>
+  <div class="mu" style="margin:6px 0">Add keys below, one per line. Sage uses whichever is free: Groq first, then Gemini, then Mistral. Long notes go straight to Gemini or Mistral. Keys in the six slots above still count.</div>
+  ${MP_ORDER.map(p=>`<label class="mu">${lbl[p]}</label><textarea class="mpk" data-p="${p}" rows="2" autocomplete="off" spellcheck="false" style="width:100%;-webkit-text-security:disc">${esc(x[p]||"")}</textarea>`).join("")}
+  ${bad.map(b=>`<div class="mu" style="color:var(--bad)">⚠️ ${esc(b)}</div>`).join("")}
+  <div class="row" style="justify-content:flex-start;margin-top:6px"><button onclick="mpSave()">Save extra keys</button><button class="alt" onclick="mpTest()">Test extra keys</button></div>
+  ${(window.MP_RESULT||[]).map(l=>`<div class="mu">${esc(l)}</div>`).join("")}</details>`
+}
+function mpRead(){const x={};document.querySelectorAll(".mpk").forEach(e=>x[e.dataset.p]=e.value.trim());S.extra=x;MP_COOL={};MP_LIST={};MP_BAD={};window.MP_RESULT=null;save()}
+function mpSave(){mpRead();toast(mpOn()?"🔀 Saved — Sage will use every provider you added":"Saved");render()}
+async function mpTest(){
+  mpRead();const es=mpEntries(),out=[];if(!es.length)return toast("Add a key first");
+  for(let i=0;i<es.length;i++){const e=es[i],label=`${PROVIDERS[e.p].n} key ${es.slice(0,i+1).filter(y=>y.p===e.p).length}`;busy(`Testing ${label}…`);
+    try{const model=(await mpModels(e.p,e.k))[0];await mpSend(e.p,e.k,model,[{role:"user",content:"Reply with just: OK"}],"Reply briefly.",200);out.push(`${label}: ✅ works (${model})`)}
+    catch(er){out.push(`${label}: ${isLimit(er)?"⏸ limited right now":isDead(er)?"❌ rejected":"⚠️ "+String(er.message).slice(0,90)}`)}}
+  busy();window.MP_RESULT=out;kpRefresh()
+}
+
+/* with a large-capacity provider in the mix, notes are sent in full-size pieces instead of Groq-sized ones */
+const prov=()=>{const p=PROVIDERS[S.prov]||PROVIDERS.anthropic;return mpBig()?{...p,ctx:60000,chunk:7000,conc:2,outMax:4000,maxCards:14,gap:1500,tpm:0}:p};
 const baseUrl=()=>((S.prov==="custom"||S.prov==="ollama")&&S.base?S.base:prov().base).replace(/\/+$/,"");
 /* if every key is clearly from one service but the provider says another, switch it (this was silently breaking everything) */
 function autoFixProvider(){
@@ -1783,7 +1908,7 @@ const keyList=()=>(S.keys||[]).map(k=>(k||"").trim());
 const keyMismatch=(g,p)=>g&&g!==p&&(g!=="openai"||["anthropic","gemini","groq","xai","openrouter"].includes(p));
 function validateKeys(){const ks=keyList(),seen={};for(let i=0;i<KEYN;i++){const k=ks[i];if(!k)continue;if(seen[k]!==undefined)return`Key ${i+1} is the same as key ${seen[k]+1} — every key must be different`;seen[k]=i;const g=guessProvider(k);if(keyMismatch(g,S.prov))return`Key ${i+1} looks like a ${PROVIDERS[g].n} key, but this pool is set to ${PROVIDERS[S.prov].n}. All 6 must be from the same AI`}return""}
 function poolReady(){const p=prov();if(p.nokey)return true;if(p.custom&&!S.base)return false;const k=keyList();return k.filter(Boolean).length===KEYN&&new Set(k).size===KEYN&&!validateKeys()}
-const aiReady=()=>poolReady();
+const aiReady=()=>poolReady()||mpOn();
 function guessProvider(k){k=k.trim();return /^AQ\.[A-Za-z0-9_\-]{20,}$/.test(k)?"gemini":k.startsWith("sk-ant-")?"anthropic":k.startsWith("sk-or-")?"openrouter":k.startsWith("AIza")?"gemini":k.startsWith("gsk_")?"groq":k.startsWith("xai-")?"xai":/^sk-/.test(k)?"openai":""}
 const sleepMs=ms=>new Promise(r=>setTimeout(r,ms));
 async function post(url,headers,body){
@@ -1859,7 +1984,7 @@ function aiLog(m){S.aiLog=S.aiLog||[];S.aiLog.push({t:Date.now(),m:String(m).sli
 PROVIDERS.groq.tpm=6000;PROVIDERS.groq.chunk=3000;PROVIDERS.groq.outMax=1500;PROVIDERS.groq.maxCards=7;
 const TPMMAP={},TOKLOG=[];
 const TPM_KNOWN={"groq|openai/gpt-oss-120b":8000,"groq|openai/gpt-oss-20b":8000,"groq|llama-3.3-70b-versatile":12000,"groq|llama-3.1-8b-instant":6000};
-const tpmLimit=()=>{const k=S.prov+"|"+(S.model||"");return TPMMAP[k]||TPM_KNOWN[k]||(S.prov==="groq"?8000:prov().tpm)||0};   // the learned limit wins; otherwise the model's known free-tier limit
+const tpmLimit=()=>{if(mpBig())return 0;const k=S.prov+"|"+(S.model||"");return TPMMAP[k]||TPM_KNOWN[k]||(S.prov==="groq"?8000:prov().tpm)||0};   // the learned limit wins; otherwise the model's known free-tier limit
 const tokEst=(messages,system,max)=>Math.ceil((String(system||"").length+messages.reduce((n,m)=>n+String(m.content||"").length,0))/3.2)+(max||0);
 /* a client-side token bucket: wait here instead of being rejected by the provider */
 async function tpmGate(est){const L=tpmLimit();if(!L)return null;const cap=L*.82;
@@ -2170,6 +2295,7 @@ const stopped=opt=>opt&&opt.alive&&!opt.alive();
 /* sleep that wakes up early (and throws) when the job it belongs to is cancelled */
 async function nap(ms,opt){const end=Date.now()+ms;while(Date.now()<end){if(stopped(opt))throw new Error(CANCEL_MSG);await sleepMs(Math.min(1000,end-Date.now()))}}
 async function llm(messages,opt={}){
+  if(mpOn())return mpLlm(messages,opt);
   if(prov().nokey){KEYV="";return llmModelFix(messages,opt)}
   let waited=false,chain=null,mi=0,rounds=0,told=false,waits=0,empties=0;
   for(let n=0;n<80;n++){
@@ -2549,7 +2675,7 @@ const md=t=>{const L=fixPipes(t).split("\n"),out=[];let buf=[];const flush=()=>{
 const SEL='style="width:100%;margin-top:8px;background:#0008;color:var(--tx);border:1px solid #ffffff30;border-radius:12px;padding:10px;font:inherit"';
 const keyState=i=>{const k=keyList()[i];if(!k)return["·","empty"];const b=S.kbad[i]||0;if(b>=DEAD)return["❌","rejected"];if(b>Date.now())return["⏸","back "+new Date(b).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})];return S.kidx===i?["▶","in use"]:["✅","ready"]};
 function keyPanel(){
-  const p=prov(),ks=keyList(),n=ks.filter(Boolean).length,ok=poolReady(),err=validateKeys();
+  const p=prov(),ks=keyList(),n=ks.filter(Boolean).length,ok=aiReady(),err=validateKeys();
   return`<div class="glass kp"><div class="row"><b>🔑 AI keys</b><span class="pill" style="color:${ok?"var(--good)":"var(--gold)"}">${ok?"🔓 Sage unlocked":"🔒 Sage locked"}</span></div>
   <div class="mu" style="margin:4px 0 8px">Sage unlocks when you enter <b>6 keys from the same AI service</b>. It uses key 1 until that key's credits or rate limit run out, then moves on to key 2, 3… and loops back to key 1 once it recovers. Keys stay in this browser only.</div>
   <select id="ap" ${SEL} onchange="pickProv(this.value)">${Object.entries(PROVIDERS).map(([k,v])=>`<option value="${k}" ${S.prov===k||(!S.prov&&k==="anthropic")?"selected":""}>${v.n}</option>`).join("")}</select>
@@ -2562,9 +2688,10 @@ function keyPanel(){
   ${p.nokey?"":`<div class="mu" style="margin-top:6px">${n}/6 keys entered</div>`}
   <div class="row" style="margin-top:8px;justify-content:flex-start"><button onclick="saveKey()">Save</button>${p.nokey?`<button class="alt" onclick="testAll()">Test</button>`:`<button class="alt" onclick="testAll()">Test all 6</button>`}<button class="alt" onclick="fetchModels()">List my models</button>${Object.values(S.kbad||{}).some(v=>v>Date.now())?`<button class="gold" onclick="S.mbad={};S.kbad={};S.kfail={};save();kpRefresh();toast('🔄 Cooldowns cleared')">Reset cooldowns</button>`:""}${p.nokey?"":`<button class="alt" onclick="clearKeys()">Clear keys</button>`}</div>
   ${KT?`<div class="mu" style="margin-top:8px">${KT.map(esc).join("<br>")}</div>`:""}
+  ${mpPanel()}
   ${S.prov==="ollama"?'<div class="mu" style="margin-top:6px">Start Ollama with <code>OLLAMA_ORIGINS=* ollama serve</code> so the browser is allowed to talk to it.</div>':""}</div>`}
 const kpRefresh=()=>{const e=document.querySelector(".kp");if(e)e.outerHTML=keyPanel()};
-function readPanel(){GOODM={};document.querySelectorAll(".ak").forEach(el=>{const i=+el.dataset.i,v=el.value.trim();if(v!==(S.keys[i]||"").trim()){delete S.kbad[i];if(S.korg)delete S.korg[i]}S.keys[i]=v});const m=$("#am");if(m)S.model=m.value.trim();const b=$("#ab");if(b)S.base=b.value.trim()}
+function readPanel(){GOODM={};document.querySelectorAll(".ak").forEach(el=>{const i=+el.dataset.i,v=el.value.trim();if(v!==(S.keys[i]||"").trim()){delete S.kbad[i];if(S.korg)delete S.korg[i]}S.keys[i]=v});const m=$("#am");if(m)S.model=m.value.trim();const b=$("#ab");if(b)S.base=b.value.trim();if(document.querySelector(".mpk")){const x={};document.querySelectorAll(".mpk").forEach(e=>x[e.dataset.p]=e.value.trim());S.extra=x}}
 function pickProv(k){readPanel();S.prov=k;S.model="";S.kbad={};S.kidx=0;KT=null;S.base=k==="ollama"?PROVIDERS[k].base:"";save();kpRefresh()}
 function autoDetect(v,i){if(i!==0)return;const g=guessProvider(v);if(!g||!keyMismatch(g,S.prov)||keyList().slice(1).some(Boolean))return;readPanel();S.prov=g;S.model="";save();kpRefresh();const e=document.querySelector('.ak[data-i="0"]');if(e){e.focus();e.setSelectionRange(v.length,v.length)}toast("Detected: "+PROVIDERS[g].n)}
 function saveKey(){readPanel();KT=null;setTimeout(autoUpgradeAll,1500);if(autoFixProvider())toast("🔧 Your keys are "+PROVIDERS[S.prov].n+" keys — I switched the provider for you");S.kidx=Math.min(S.kidx,KEYN-1);save();const e=validateKeys();toast(e?"⚠️ "+e:aiReady()?"🔓 Saved — Sage is unlocked":prov().nokey?"Saved":`🔒 Saved — ${keyList().filter(Boolean).length}/6 keys`);render()}
@@ -2606,7 +2733,7 @@ ${S.name} is a university student; their notes follow (the unit planner/referenc
 ${notesContext(T.nb)}`
 }
 function vTutor(){
-  if(!aiReady()){app.innerHTML=`<div class="glass center"><div class="big">🧙</div><h1>Meet Sage</h1><p class="mu">Your study assistant. It reads your notebooks, quizzes you, explains things, and writes better cards. Enter 6 API keys from the same AI service (Claude, ChatGPT, Gemini, Groq…) to wake it up — it rotates to the next key whenever one runs out of credits.</p></div>${keyPanel()}`;return}
+  if(!aiReady()){app.innerHTML=`<div class="glass center"><div class="big">🧙</div><h1>Meet Sage</h1><p class="mu">Your study assistant. It reads your notebooks, quizzes you, explains things, and writes better cards. Enter 6 API keys from the same AI service (Claude, ChatGPT, Gemini, Groq…) to wake it up — it rotates to the next key whenever one runs out of credits. Or open “Use several providers” below and add Groq, Gemini or Mistral keys, one is enough.</p></div>${keyPanel()}`;return}
   const nbs=NBS(),m=msgsOf(),dl=daysLeft();
   const chips=["Quiz me, one question at a time","Explain the hardest topic simply","Summarise this in 10 bullets",`Plan my next ${Math.max(1,Math.min(dl,7))} day(s) of study`,"Give me mnemonics for the key terms"];
   app.innerHTML=`<div class="row"><h2 style="margin:0">🧙 Sage</h2><select id="tn" onchange="T.nb=this.value;vTutor()" style="background:#0008;color:var(--tx);border:1px solid #ffffff30;border-radius:12px;padding:8px;font:inherit;max-width:60%"><option value="all" ${T.nb==="all"?"selected":""}>All my notebooks</option>${nbs.map(d=>`<option value="${d.id}" ${T.nb===d.id?"selected":""}>${esc(d.name)}</option>`).join("")}<option value="none" ${T.nb==="none"?"selected":""}>No notes (general chat)</option></select></div>
