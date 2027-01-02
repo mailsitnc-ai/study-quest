@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="sq-version" content="1.10.0">
+<meta name="sq-version" content="1.10.1">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Study Quest — Exam Prep RPG</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1836,7 +1836,7 @@ async function mpLlm(messages,opt={}){
       if(!opt.nolocal){const lr=await tryLocal(messages,opt);if(lr!==null)return lr}
       const why=isFinite(c.soon)?`Every provider is limited right now — the first is back around ${new Date(c.soon).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}.`
         :c.tooBig&&!c.usable?"This is too much material for Groq in one go — add a Gemini or Mistral key in the Sage tab."
-        :"None of your providers could answer — open the Sage tab and press “Test extra keys”.";
+        :"None of your providers could answer — open the Sage tab and press “Test backup keys”.";
       throw new Error(why+(last?` (${last.slice(0,110)})`:""))}
     const use={t:Date.now(),n:need};if(c.limit)(MP_USE[c.slot]=MP_USE[c.slot]||[]).push(use);
     const name=PROVIDERS[c.p].n;
@@ -1859,24 +1859,32 @@ async function mpLlm(messages,opt={}){
   }
   throw new Error("Every provider kept failing"+(last?` (${last.slice(0,140)})`:""))
 }
-/* ---- the Sage tab controls ---- */
+/* ---- the Sage tab controls: six slots per extra provider; the main provider already has its six above ---- */
+const mpShown=()=>MP_ORDER.filter(p=>p!==S.prov);
+function mpState(p,k){
+  if(!k)return["·","empty"];if(mpWrong(p,k))return["⚠️","wrong box"];if(k.length<15)return["⚠️","too short"];
+  const id=mpId(k),t=Math.max(MP_COOL[id]||0,...Object.entries(MP_COOL).filter(([n])=>n.startsWith(id+"|")).map(([,v])=>v));
+  return t>=DEAD?["❌","rejected"]:t>Date.now()?["⏸","back "+new Date(t).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})]:["✅","ready"]
+}
 function mpPanel(){
-  const x=S.extra||{},lbl={groq:"Groq (used first)",gemini:"Gemini (second)",mistral:"Mistral (third)"};
-  const bad=MP_ORDER.flatMap(p=>mpKeys(x[p]).filter(k=>mpWrong(p,k)).map(()=>`A key in the ${PROVIDERS[p].n} box belongs to another service, so it isn't used.`));
-  return`<details style="margin-top:10px" ${mpOn()?"open":""}><summary style="cursor:pointer"><b>🔀 Use several providers</b> <span class="mu">${mpOn()?"on":"optional"}</span></summary>
-  <div class="mu" style="margin:6px 0">Add keys below, one per line. Sage uses whichever is free: Groq first, then Gemini, then Mistral. Long notes go straight to Gemini or Mistral. Keys in the six slots above still count.</div>
-  ${MP_ORDER.map(p=>`<label class="mu">${lbl[p]}</label><textarea class="mpk" data-p="${p}" rows="2" autocomplete="off" spellcheck="false" style="width:100%;-webkit-text-security:disc">${esc(x[p]||"")}</textarea>`).join("")}
-  ${bad.map(b=>`<div class="mu" style="color:var(--bad)">⚠️ ${esc(b)}</div>`).join("")}
-  <div class="row" style="justify-content:flex-start;margin-top:6px"><button onclick="mpSave()">Save extra keys</button><button class="alt" onclick="mpTest()">Test extra keys</button></div>
+  const x=S.extra||{};
+  return`<details style="margin-top:10px" ${mpOn()?"open":""}><summary style="cursor:pointer"><b>🔀 Backup providers</b> <span class="mu">${mpOn()?"on":"optional"}</span></summary>
+  <div class="mu" style="margin:6px 0">Sage uses the six keys above first. Add keys here and it moves to them when those are busy, and sends long notes straight to them if they're too big for Groq. One key is enough.</div>
+  ${mpShown().map(p=>{const ks=String(x[p]||"").split(/[\s,;]+/).filter(Boolean),P=PROVIDERS[p];
+    return`<div class="row" style="margin-top:10px"><b>${P.n}</b><span class="mu">${ks.slice(0,KEYN).length}/${KEYN} keys</span></div>`+Array.from({length:KEYN},(_,i)=>{const[ic,st]=mpState(p,ks[i]||"");
+      return`<div class="row" style="flex-wrap:nowrap;margin-top:6px"><span style="width:26px;text-align:center">${ic}</span><input type="password" class="mpk" data-p="${p}" placeholder="${P.n.replace("Google ","")} key ${i+1} — ${P.hint}" value="${esc(ks[i]||"")}" autocomplete="off"><span class="mu" style="min-width:78px;font-size:11px">${st}</span></div>`}).join("")}).join("")}
+  <div class="row" style="justify-content:flex-start;margin-top:8px"><button onclick="mpSave()">Save backup keys</button><button class="alt" onclick="mpTest()">Test backup keys</button></div>
   ${(window.MP_RESULT||[]).map(l=>`<div class="mu">${esc(l)}</div>`).join("")}</details>`
 }
-function mpRead(){const x={};document.querySelectorAll(".mpk").forEach(e=>x[e.dataset.p]=e.value.trim());S.extra=x;MP_COOL={};MP_LIST={};MP_BAD={};window.MP_RESULT=null;save()}
-function mpSave(){mpRead();toast(mpOn()?"🔀 Saved — Sage will use every provider you added":"Saved");render()}
+/* read the slots on screen into S.extra; providers without slots on screen are left as they were */
+function mpCollect(){const shown={};document.querySelectorAll(".mpk").forEach(e=>{(shown[e.dataset.p]=shown[e.dataset.p]||[]).push(e.value.trim())});const x={...(S.extra||{})};for(const p in shown)x[p]=shown[p].filter(Boolean).join("\n");S.extra=x}
+function mpRead(){mpCollect();MP_COOL={};MP_LIST={};MP_BAD={};window.MP_RESULT=null;save()}
+function mpSave(){mpRead();toast(mpOn()?"🔀 Saved — Sage will use your backup providers too":"Saved");render()}
 async function mpTest(){
   mpRead();const es=mpEntries(),out=[];if(!es.length)return toast("Add a key first");
   for(let i=0;i<es.length;i++){const e=es[i],label=`${PROVIDERS[e.p].n} key ${es.slice(0,i+1).filter(y=>y.p===e.p).length}`;busy(`Testing ${label}…`);
     try{const model=(await mpModels(e.p,e.k))[0];await mpSend(e.p,e.k,model,[{role:"user",content:"Reply with just: OK"}],"Reply briefly.",200);out.push(`${label}: ✅ works (${model})`)}
-    catch(er){out.push(`${label}: ${isLimit(er)?"⏸ limited right now":isDead(er)?"❌ rejected":"⚠️ "+String(er.message).slice(0,90)}`)}}
+    catch(er){if(isDead(er))MP_COOL[mpId(e.k)]=DEAD;else if(isLimit(er))MP_COOL[mpId(e.k)]=cooldown(er);out.push(`${label}: ${isLimit(er)?"⏸ limited right now":isDead(er)?"❌ rejected":"⚠️ "+String(er.message).slice(0,90)}`)}}
   busy();window.MP_RESULT=out;kpRefresh()
 }
 
@@ -2691,7 +2699,7 @@ function keyPanel(){
   ${mpPanel()}
   ${S.prov==="ollama"?'<div class="mu" style="margin-top:6px">Start Ollama with <code>OLLAMA_ORIGINS=* ollama serve</code> so the browser is allowed to talk to it.</div>':""}</div>`}
 const kpRefresh=()=>{const e=document.querySelector(".kp");if(e)e.outerHTML=keyPanel()};
-function readPanel(){GOODM={};document.querySelectorAll(".ak").forEach(el=>{const i=+el.dataset.i,v=el.value.trim();if(v!==(S.keys[i]||"").trim()){delete S.kbad[i];if(S.korg)delete S.korg[i]}S.keys[i]=v});const m=$("#am");if(m)S.model=m.value.trim();const b=$("#ab");if(b)S.base=b.value.trim();if(document.querySelector(".mpk")){const x={};document.querySelectorAll(".mpk").forEach(e=>x[e.dataset.p]=e.value.trim());S.extra=x}}
+function readPanel(){GOODM={};document.querySelectorAll(".ak").forEach(el=>{const i=+el.dataset.i,v=el.value.trim();if(v!==(S.keys[i]||"").trim()){delete S.kbad[i];if(S.korg)delete S.korg[i]}S.keys[i]=v});const m=$("#am");if(m)S.model=m.value.trim();const b=$("#ab");if(b)S.base=b.value.trim();mpCollect()}
 function pickProv(k){readPanel();S.prov=k;S.model="";S.kbad={};S.kidx=0;KT=null;S.base=k==="ollama"?PROVIDERS[k].base:"";save();kpRefresh()}
 function autoDetect(v,i){if(i!==0)return;const g=guessProvider(v);if(!g||!keyMismatch(g,S.prov)||keyList().slice(1).some(Boolean))return;readPanel();S.prov=g;S.model="";save();kpRefresh();const e=document.querySelector('.ak[data-i="0"]');if(e){e.focus();e.setSelectionRange(v.length,v.length)}toast("Detected: "+PROVIDERS[g].n)}
 function saveKey(){readPanel();KT=null;setTimeout(autoUpgradeAll,1500);if(autoFixProvider())toast("🔧 Your keys are "+PROVIDERS[S.prov].n+" keys — I switched the provider for you");S.kidx=Math.min(S.kidx,KEYN-1);save();const e=validateKeys();toast(e?"⚠️ "+e:aiReady()?"🔓 Saved — Sage is unlocked":prov().nokey?"Saved":`🔒 Saved — ${keyList().filter(Boolean).length}/6 keys`);render()}
@@ -2733,7 +2741,7 @@ ${S.name} is a university student; their notes follow (the unit planner/referenc
 ${notesContext(T.nb)}`
 }
 function vTutor(){
-  if(!aiReady()){app.innerHTML=`<div class="glass center"><div class="big">🧙</div><h1>Meet Sage</h1><p class="mu">Your study assistant. It reads your notebooks, quizzes you, explains things, and writes better cards. Enter 6 API keys from the same AI service (Claude, ChatGPT, Gemini, Groq…) to wake it up — it rotates to the next key whenever one runs out of credits. Or open “Use several providers” below and add Groq, Gemini or Mistral keys, one is enough.</p></div>${keyPanel()}`;return}
+  if(!aiReady()){app.innerHTML=`<div class="glass center"><div class="big">🧙</div><h1>Meet Sage</h1><p class="mu">Your study assistant. It reads your notebooks, quizzes you, explains things, and writes better cards. Enter 6 API keys from the same AI service (Claude, ChatGPT, Gemini, Groq…) to wake it up — it rotates to the next key whenever one runs out of credits. Or open “Backup providers” below; one key there is enough.</p></div>${keyPanel()}`;return}
   const nbs=NBS(),m=msgsOf(),dl=daysLeft();
   const chips=["Quiz me, one question at a time","Explain the hardest topic simply","Summarise this in 10 bullets",`Plan my next ${Math.max(1,Math.min(dl,7))} day(s) of study`,"Give me mnemonics for the key terms"];
   app.innerHTML=`<div class="row"><h2 style="margin:0">🧙 Sage</h2><select id="tn" onchange="T.nb=this.value;vTutor()" style="background:#0008;color:var(--tx);border:1px solid #ffffff30;border-radius:12px;padding:8px;font:inherit;max-width:60%"><option value="all" ${T.nb==="all"?"selected":""}>All my notebooks</option>${nbs.map(d=>`<option value="${d.id}" ${T.nb===d.id?"selected":""}>${esc(d.name)}</option>`).join("")}<option value="none" ${T.nb==="none"?"selected":""}>No notes (general chat)</option></select></div>
