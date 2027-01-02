@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="sq-version" content="1.11.0">
+<meta name="sq-version" content="1.12.0">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Study Quest — Exam Prep RPG</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -5647,7 +5647,7 @@ function advRealm(d){
       <div class="mu center adv-stop"><b>${esc((st.content&&st.content.lesson.title)||c.title)}</b><br><span class="sm-m">${state}</span><div class="adv-foe" title="${esc(advDesign(d.id,i).lore)}">⚔ ${esc(advDesign(d.id,i).name)}<span>${esc(advDesign(d.id,i).lore)}</span></div>${chips(i)}
       ${can?`<div class="adv-stopbtns"><button class="gold sm" onclick="advPlay('${d.id}',${i})">${st.arena||st.phase?"Resume":st.done?"Replay":"▶ Play"}</button><button class="alt sm" onclick="advQuick('${d.id}',${i})" title="Skip the lesson and fight straight away">⚡ Quick battle</button>${st.content?`<button class="alt sm" onclick="advRewrite('${d.id}',${i})" title="Have Sage write this stop again">↻</button>`:""}</div>`:""}</div><div class="link"></div>`});
   const bs=stars.boss||0,B_=BOSSES[hueOf(d.id)%BOSSES.length];
-  path+=`<div class="node boss ${all?"":"lock"} ${all&&!bs?"cur":""}" ${all&&!bs?`data-av="${avatar()}"`:""} ${all?`onclick="advRealmBoss('${d.id}')"`:""}>${all?B_[1]:"🔒"}<small>${star(bs)}</small></div><div class="mu center" style="margin-top:20px">${all?esc(advDesign(d.id,null).villain)+" — the whole notebook":"Clear every stop to face the realm boss"}</div>`;
+  path+=`<div class="node boss ${all?"":"lock"} ${all&&!bs?"cur":""}" ${all&&!bs?`data-av="${avatar()}"`:""} ${all?`onclick="advRealmBoss('${d.id}')"`:""}>${all?`<canvas data-fb="${d.id}" width="150" height="150" style="width:100%;height:100%;display:block"></canvas>`:"🔒"}<small>${star(bs)}</small></div><div class="mu center" style="margin-top:20px">${all?esc(advDesign(d.id,null).villain)+" — the whole notebook":"Clear every stop to face the realm boss"}</div>`;
   app.innerHTML=`<section class="realm-banner"><button class="alt" onclick="go('map')">←</button><div class="rb-art">${d.emoji||"📘"}</div><div style="flex:1;min-width:0"><div class="eyebrow">${esc(advDesign(d.id,null).setting)}</div><h1>${esc(d.name)}</h1><div class="mu">Ruled by ${esc(advDesign(d.id,null).villain)}</div><div class="mu">${won}/${chs.length} stops cleared · ${d.cards.length} cards · ${mastery(d)}% mastered</div><div class="bar" style="margin-top:8px"><i style="width:${mastery(d)}%"></i></div><div class="row" style="justify-content:flex-start;margin-top:8px"><button class="alt sm" onclick="staged=[];go('nb','${d.id}')">📄 Handouts</button><button class="alt sm" onclick="go('train','${d.id}')">🃏 Flashcards</button></div></div></section>
   ${advBanner(d)}<div class="path">${path}</div>
   <div class="mu center">👀 introduced · ✍️ practised · 💡 understood · 🔮 sealed (you still knew it a day later) · 🔮◌ mastered before, not yet sealed</div>
@@ -5662,6 +5662,7 @@ function advRealm(d){
     <div class="mu" style="margin-top:6px">${aiReady()?"Sage writes each stop from your notes the first time, then remembers it.":"🔒 Sage's full lessons need your AI keys (or a local model). Without them, lessons and questions come straight from your cards."}</div></details>
   ${joyPanel(d)}${papersHTML(d)}`;
   advFaces()
+  if(all){fbUpcoming(d.id);fbThumb(d.id);fbPrepare(d.id).catch(()=>{})}
 }
 function vAdventure(){if(ADV)return;go("region",arg)}
 function advRewrite(nbId,ci){if(!confirm("Throw away this stop's lesson and questions and have them written again? Your XP, stars and mastery stay."))return;advPut(nbId,a=>{const c=a.ch[ci];if(c){delete c.content;delete c.arena;delete c.run;c.phase="";c.solved=[];c.lessonAt=0;c.passed={}}a.bad=[]});vRegion()}
@@ -5697,7 +5698,7 @@ function advRealmBoss(nbId){
   if(!boss.length)return toast("No questions yet — clear a stop first");
   advPut(nbId,a=>a.ch.realm=a.ch.realm||{});
   advStart(nbId,"realm",{lesson:{concepts:[],ai:false},practice:boss,boss});
-  ADV.realm=true;ADV.run={first:{},start:{}};advArena()
+  ADV.realm=true;ADV.design=fbTake(nbId);ADV.run={first:{},start:{}};advArena()
 }
 function advStart(nbId,ci,content){
   advStop();
@@ -6204,7 +6205,7 @@ function arenaChapterBoss(){
 }
 function arenaBoss(){
   const A=ADV.A;A.boss=true;const hp=Math.max(5,Math.min(7,(ADV.content.boss||[]).length))*60;
-  A.mons=[arenaMon(ADV.realm||ADV.classicName?"boss":advDesign(ADV.nbId,+ADV.ci||0).creature,0,hp,(ADV.classicName||(ADV.realm?advDesign(ADV.nbId,null).villain:advDesign(ADV.nbId,+ADV.ci||0).name)))];A.mons[0].born=-1.6;A.mons[0].big=true;
+  A.mons=[arenaMon(ADV.realm||ADV.classicName?"boss":advDesign(ADV.nbId,+ADV.ci||0).creature,0,hp,(ADV.classicName||(ADV.realm?(ADV.design?ADV.design.name:advDesign(ADV.nbId,null).villain):advDesign(ADV.nbId,+ADV.ci||0).name)))];A.mons[0].born=-1.6;A.mons[0].big=true;
   A.target=0;A.attacker=-1;A.orb=null;A.wait=3.4;A.enraged=false;A.used=A.used.filter(k=>!(ADV.content.boss||[]).some(q=>qKey(q)===k));
   arenaBanner("☠ "+A.mons[0].name+" ☠",3.2);ADV.shake=1.4;
   tone(70,1.6,"sawtooth",.12,60);tone(52,1.8,"square",.08,30,.25);arenaHud();arenaPanel();arenaSave()
@@ -6643,8 +6644,140 @@ function solid(x,pts,col,line=2.4){
 function box3(x,l,t,w,h,col,rad=4){const g=x.createLinearGradient(l,t,l+w,t+h);g.addColorStop(0,tint(col,.3));g.addColorStop(1,tint(col,-.35));x.beginPath();x.roundRect(l,t,w,h,rad);x.fillStyle=g;x.fill();ink(x)}
 function eyes(x,d,y,r,col="#16182c"){for(const s of[-1,1]){oval(x,s*d,y,r,r*1.15,"#fff");ink(x,1.6);oval(x,s*d-r*.18,y+r*.15,r*.58,r*.68,col);oval(x,s*d-r*.36,y-r*.2,r*.2,r*.22,"#fff")}}
 
+/* ---------- final bosses: every one is designed fresh, by Sage when it can, from parts drawn here ---------- */
+const FB={
+  body:["titan","serpent","orb","cloak","crystal","brute","engine","treant","jelly","tome"],
+  head:["skull","mask","helm","beak","maw","cyclops","lantern","gem"],
+  wings:["none","bat","feather","blades","pages","energy"],
+  crown:["none","horns","antlers","halo","crown","flames"],
+  hands:["none","claws","orbs","scythes","fists","tentacles"],
+  aura:["embers","snow","sparks","glyphs","bubbles"]};
+const FBMOVE=["stalker","skirmisher","drifter","hopper"],FBATK=["ringWave","charge","volley","beams","pools","echoes","fallingStones"];
+const FBPAL=[["#b3263a","#ffb347","#ffe066"],["#1f7a8c","#9be4ff","#7fffd4"],["#3f7d3a","#c9e265","#f4ff8a"],["#c47f12","#fff1c2","#ff6f3c"],["#3d52c4","#a9c4ff","#ff7ad9"],["#5b5f73","#e8ecff","#ff4d4d"],["#7a2f9e","#5fffd0","#ffd75e"],["#0f6b63","#ff8fb0","#b8fff2"],["#8a3b12","#ffd9a0","#6fe3ff"],["#2b2f45","#ff3d8b","#8affc1"],["#d9dff2","#5b7cff","#ffc83d"],["#a8326e","#ffe3f1","#9dff6a"]];
+const FBNAMES=[["Vor","Cinder","Nyx","Quill","Obsid","Hex","Glim","Thorn","Astra","Murk","Zephyr","Brass","Rime","Umbra","Solstice","Cog"],["ax","maw","warden","ith","ora","vane","gloam","rax","mire","elle","drake","lith","spire","wyrm","oss","une"],["the Unwritten","the Page-Eater","of Forgotten Answers","the Last Question","the Tide of Doubt","the Clockwork Judge","the Hollow Scholar","the Ninth Echo","of the Red Margin","the Sleepless","the Knot-Weaver","the Glass Tyrant"]];
+const fbPick=l=>l[Math.random()*l.length|0];
+const fbKey=d=>[d.body,d.head,d.wings,d.crown].join("+");
+function fbRandom(){
+  const[c1,c2,c3]=fbPick(FBPAL),name=fbPick(FBNAMES[0])+fbPick(FBNAMES[1])+", "+fbPick(FBNAMES[2]),move=fbPick(FBMOVE),mix=()=>shuffle(FBATK.slice()).slice(0,4);
+  const d={name,title:"Keeper of the whole notebook",lore:"",c1,c2,c3,move,a:mix(),b:mix(),auto:true};
+  for(const k in FB)d[k]=fbPick(FB[k]);
+  return d
+}
+/* whatever Sage sends is checked part by part; anything odd is swapped for a random one */
+function fbClean(p){
+  if(!p||typeof p!=="object")return null;
+  const text=(v,n)=>String(v==null?"":v).replace(/[<>]/g,"").trim().slice(0,n),name=text(p.name,44);
+  if(name.length<3||/dragon|bellkeeper/i.test(name))return null;
+  const d=fbRandom();d.name=name;d.title=text(p.title,60)||d.title;d.lore=text(p.lore,180);delete d.auto;
+  for(const k in FB)if(FB[k].includes(p[k]))d[k]=p[k];
+  const col=Array.isArray(p.colors)?p.colors:[];if(col.length===3&&col.every(c=>/^#[0-9a-f]{6}$/i.test(c)))[d.c1,d.c2,d.c3]=col;
+  if(FBMOVE.includes(p.move))d.move=p.move;
+  for(const k of["a","b"]){const l=[...new Set((Array.isArray(p[k])?p[k]:[]).filter(a=>FBATK.includes(a)))];if(l.length>=2)d[k]=l}
+  return d
+}
+/* never the same silhouette as a recent one, in this notebook or any other */
+const fbSeen=()=>Object.values(advAll()).flatMap(v=>[...(v.fbSeen||[]),...(v.fbNext?[{n:v.fbNext.name,k:fbKey(v.fbNext)}]:[])]);
+function fbFresh(d){
+  const used=new Set(fbSeen().map(x=>x.k));
+  for(let i=0;i<40&&used.has(fbKey(d));i++){d.body=fbPick(FB.body);d.head=fbPick(FB.head)}
+  return d
+}
+const fbTried=new Set();
+/* one small request, made ahead of time so a fight never waits for it */
+async function fbPrepare(nbId){
+  const have=advGet(nbId).fbNext;
+  if(fbTried.has(nbId)||(have&&!have.auto))return;
+  fbTried.add(nbId);
+  if(!await advAI())return void fbTried.delete(nbId);
+  const nb=NBS().find(d=>d.id===nbId);if(!nb)return;
+  const topics=advChapters(nb).map(c=>c.title||c.name||"").filter(Boolean).slice(0,8).join("; "),old=fbSeen().slice(-12).map(x=>x.n+" ("+x.k+")").join("; ");
+  const ask=`Design the FINAL BOSS of a study game for the notebook "${nb.name}"${topics?` (topics: ${topics})`:""}. Make it exciting, surprising and clearly themed on the subject. It must be an original creature, NOT a dragon. Invent a new name.
+Choose one of each: body ${FB.body.join("|")}; head ${FB.head.join("|")}; wings ${FB.wings.join("|")}; crown ${FB.crown.join("|")}; hands ${FB.hands.join("|")}; aura ${FB.aura.join("|")}; move ${FBMOVE.join("|")}.
+"colors": three bright hex colours (main, trim, glow). "a" and "b": 3 to 4 attacks each for its two phases, from ${FBATK.join("|")}.
+${old?`Already used, so do something very different: ${old}.`:""}
+Reply with JSON only: {"name":"","title":"","lore":"one sentence","body":"","head":"","wings":"","crown":"","hands":"","aura":"","move":"","colors":["#rrggbb","#rrggbb","#rrggbb"],"a":[],"b":[]}`;
+  try{
+    const d=fbClean(parseObj(await llm([{role:"user",content:ask}],{max:600})));
+    if(!d)return;
+    advPut(nbId,a=>a.fbNext=fbFresh(d));fbThumb(nbId)
+  }catch(e){aiLog("Final boss design: "+e.message)}
+}
+/* the design waiting for this notebook (made on the spot if Sage has not sent one) */
+function fbUpcoming(nbId){
+  let d=advGet(nbId).fbNext;
+  if(!d){d=fbFresh(fbRandom());advPut(nbId,a=>a.fbNext=d)}
+  return d
+}
+/* a fight takes the waiting design, and the next one is ordered */
+function fbTake(nbId){
+  const d=fbUpcoming(nbId);
+  advPut(nbId,a=>{a.fbSeen=(a.fbSeen||[]).concat({n:d.name,k:fbKey(d)}).slice(-8);delete a.fbNext});
+  fbTried.delete(nbId);setTimeout(()=>fbPrepare(nbId).catch(()=>{}),1500);
+  return d
+}
+function fbThumb(nbId){
+  const cv=document.querySelector(`canvas[data-fb="${nbId}"]`),d=advGet(nbId).fbNext;if(!cv||!d)return;
+  const x=cv.getContext("2d");x.clearRect(0,0,cv.width,cv.height);x.save();x.translate(cv.width/2,cv.height*.86);drawBossDesign(x,d,cv.width*.22,.6);x.restore()
+}
+/* feet at the origin, about three r tall */
+function drawBossDesign(x,d,r,t){
+  const{c1,c2,c3}=d,b=Math.sin(t*2)*r*.06,f=Math.sin(t*3),S2=[-1,1];
+  const P=(pts,col,line=2.6)=>solid(x,pts.map(([a,c])=>[a*r,c*r+b]),col,line),B=(a,c,rx,ry,col,line=2.6)=>ball(x,a*r,c*r+b,rx*r,ry*r,col,line),O=(a,c,rx,ry,col)=>oval(x,a*r,c*r+b,rx*r,ry*r,col);
+  const line=(pts,col,w)=>{x.beginPath();pts.forEach(([a,c],i)=>i?x.lineTo(a*r,c*r+b):x.moveTo(a*r,c*r+b));x.lineCap="round";x.strokeStyle=col;x.lineWidth=w*r;x.stroke()};
+  const limb=(pts,col,w)=>{line(pts,"#120b26",w+.07);line(pts,col,w)};
+  const gl=x.createRadialGradient(0,-r*1.2,r*.2,0,-r*1.2,r*1.9);gl.addColorStop(0,c3+"55");gl.addColorStop(1,c3+"00");oval(x,0,-r*1.2,r*1.9,r*1.9,gl);
+  /* wings, behind everything */
+  for(const s of S2){const w=f*.14;
+    if(d.wings==="bat")P([[s*.4,-1.4],[s*1.15,-2.3-w],[s*2.15,-2.25-w*1.6],[s*1.75,-1.55],[s*2,-1],[s*1.45,-1.15],[s*1.25,-.6],[s*.4,-.85]],c2);
+    else if(d.wings==="feather")for(let i=0;i<4;i++)P([[s*.4,-1.5+i*.18],[s*(2.1-i*.2),-2.3+i*.42-w],[s*(1.6-i*.15),-1.7+i*.4-w*.5],[s*.5,-1.15+i*.18]],i%2?c1:c2,2);
+    else if(d.wings==="blades")for(let i=0;i<3;i++)P([[s*.5,-1.45+i*.25],[s*(2.15-i*.2),-2.35+i*.6-w],[s*.75,-1.2+i*.25]],"#cfd6e8",2.2);
+    else if(d.wings==="pages")for(let i=0;i<5;i++){const a=.9+i*.26,y=-2.25+i*.36+Math.sin(t*4+i*1.3+s)*.09;P([[s*a,y],[s*(a+.46),y-.12],[s*(a+.54),y+.28],[s*(a+.08),y+.4]],"#f4efe0",1.8)}
+    else if(d.wings==="energy")for(let i=0;i<3;i++){line([[s*.45,-1.4],[s*(1.3+i*.25),-2.3+i*.55-w],[s*(2.15-i*.2),-1.9+i*.6-w]],c3+"88",.13);line([[s*.45,-1.4],[s*(1.3+i*.25),-2.3+i*.55-w],[s*(2.15-i*.2),-1.9+i*.6-w]],"#ffffffcc",.035)}}
+  /* body */
+  let hy=-2;                                     // where the head sits
+  if(d.body==="titan"){for(const s of S2){P([[s*.14,-.7],[s*.56,-.7],[s*.66,0],[s*.12,0]],c1);P([[s*.1,-.12],[s*.72,-.12],[s*.72,.04],[s*.1,.04]],c2)}P([[-.9,-1.6],[.9,-1.6],[.55,-.62],[-.55,-.62]],c1);P([[-.5,-1.48],[.5,-1.48],[0,-.86]],c2);for(const s of S2)B(s*.86,-1.52,.3,.24,c2)}
+  else if(d.body==="serpent"){B(0,-.22,.95,.3,c1);B(0,-.58,.72,.27,c1);B(0,-.9,.52,.24,c1);limb([[.8,-.2],[1.35,-.35+f*.08],[1.45,-.85]],c1,.18);P([[-.34,-1],[-.24,-1.85],[.24,-1.85],[.34,-1]],c1);for(let i=0;i<5;i++)line([[-.22,-1.05-i*.17],[0,-.98-i*.17],[.22,-1.05-i*.17]],c2,.05)}
+  else if(d.body==="orb"){hy=-2.05;O(0,.02,.55,.1,"#0005");B(0,-1.05,.8,.8,c1);for(let i=0;i<2;i++){x.beginPath();x.ellipse(0,-r*1.05+b,r*1.18,r*.34,(i?-.5:.5)+Math.sin(t+i)*.12,0,7);x.strokeStyle=c2;x.lineWidth=r*.07;x.stroke()}B(0,-1.05,.3,.3,c3,2)}
+  else if(d.body==="cloak"){P([[-.5,-1.7],[.5,-1.7],[.95,-.12],[.62,-.38],[.36,.02],[.08,-.34],[-.24,0],[-.54,-.36],[-.95,-.1]],c1);P([[-.16,-1.55],[.16,-1.55],[.3,-.5],[-.3,-.5]],c2,2);for(const s of S2)P([[s*.35,-1.72],[s*.85,-1.5],[s*.45,-1.25]],c2)}
+  else if(d.body==="crystal"){for(const s of S2){P([[s*.35,0],[s*.95,-.9],[s*.55,-1.25],[s*.18,-.3]],c2);P([[s*.55,-1],[s*1.15,-1.75],[s*.72,-1.9],[s*.35,-1.35]],c1)}P([[0,.05],[-.55,-.9],[0,-1.85],[.55,-.9]],c1);P([[0,-.35],[-.24,-.95],[0,-1.55],[.24,-.95]],c3,2)}
+  else if(d.body==="brute"){for(const s of S2){B(s*.55,-.18,.34,.22,c1);B(s*.98,-1.05,.28,.55,c1);B(s*1.08,-.48,.33,.3,c2)}B(0,-.95,.86,.82,c1);B(0,-.7,.5,.48,c2,2)}
+  else if(d.body==="engine"){for(const s of S2)P([[s*.2,-.5],[s*.55,-.5],[s*.7,0],[s*.25,0]],"#6b7090");P([[-.72,-1.65],[.72,-1.65],[.82,-.45],[-.82,-.45]],c1);const gear=(gx,gy,gr,a)=>{for(let i=0;i<8;i++){const q=a+i*.785;B(gx+Math.cos(q)*gr,gy+Math.sin(q)*gr,.075,.075,c2,1.5)}B(gx,gy,gr*.8,gr*.8,c2,2);B(gx,gy,gr*.28,gr*.28,c3,1.5)};gear(0,-1.05,.36,t);gear(-.68,-.58,.2,-t*1.6);gear(.68,-.58,.2,-t*1.6)}
+  else if(d.body==="treant"){for(const s of S2){limb([[s*.2,-.4],[s*.55,-.1],[s*1,.02]],c1,.17);limb([[s*.3,-1.3],[s*.95,-1.45+f*s*.05],[s*1.35,-2]],c1,.14);B(s*1.38,-2.08,.3,.25,c2,2)}P([[-.45,0],[-.34,-1.75],[.34,-1.75],[.45,0]],c1);for(const[a,c]of[[-.18,-.5],[.14,-.9],[-.1,-1.3]])line([[a,c],[a+.06,c-.28]],"#120b2688",.05);B(.5,-.62,.13,.13,c3,1.5)}
+  else if(d.body==="jelly"){hy=-2.02;for(let i=-3;i<=3;i++)limb([[i*.22,-1],[i*.27+Math.sin(t*3+i)*.14,-.55],[i*.31-Math.sin(t*2+i)*.16,-.02]],i%2?c2:c1,.09);x.beginPath();x.ellipse(0,-r*1.08+b,r*.95,r*.88,0,Math.PI,0);x.closePath();const g=x.createLinearGradient(0,-r*2,0,-r);g.addColorStop(0,tint(c1,.35));g.addColorStop(1,c1);x.fillStyle=g;x.fill();ink(x,2.8);for(const[a,c]of[[-.55,-1.4],[.5,-1.6],[.62,-1.22]])O(a,c,.1,.1,c3)}
+  else{P([[-1.15,-1.55],[-.1,-1.3],[-.1,-.1],[-1.15,-.42]],c1,3);P([[1.15,-1.55],[.1,-1.3],[.1,-.1],[1.15,-.42]],c1,3);P([[-1.02,-1.43],[-.1,-1.2],[-.1,-.28],[-1.02,-.54]],"#f4efe0",1.5);P([[1.02,-1.43],[.1,-1.2],[.1,-.28],[1.02,-.54]],"#f4efe0",1.5);for(let i=0;i<4;i++)for(const s of S2)line([[s*.24,-1.02+i*.17],[s*.9,-1.2+i*.17]],c2,.035);P([[-.14,-1.75],[.14,-1.75],[.1,0],[-.1,0]],c2,2)}
+  /* head */
+  const Y=hy,eye=(a,c,rx,ry)=>{O(a,c,rx*2,ry*2,c3+"44");O(a,c,rx,ry,c3)};
+  if(d.crown==="halo"){x.beginPath();x.ellipse(0,(Y-.62)*r+b,r*.58,r*.15,0,0,7);x.strokeStyle=c3;x.lineWidth=r*.1;x.stroke()}
+  else if(d.crown==="flames")for(let i=-2;i<=2;i++){const h=.5+Math.sin(t*9+i*2)*.14+(i?0:.2);P([[i*.2-.14,Y-.24],[i*.24,Y-.34-h],[i*.2+.14,Y-.24]],i%2?c3:"#ff8a3a",1.6)}
+  if(d.head==="skull"){B(0,Y-.06,.46,.44,"#eee7d6");P([[-.26,Y+.24],[.26,Y+.24],[.2,Y+.52],[-.2,Y+.52]],"#ddd4bd",2);for(const s of S2){O(s*.18,Y-.04,.13,.14,"#1a0f24");eye(s*.18,Y-.03,.06,.07)}P([[-.06,Y+.18],[0,Y+.05],[.06,Y+.18]],"#1a0f24",1);for(let i=-1;i<=1;i++)line([[i*.1,Y+.34],[i*.1,Y+.5]],"#1a0f24",.03)}
+  else if(d.head==="mask"){P([[-.46,Y-.4],[0,Y-.54],[.46,Y-.4],[.34,Y+.22],[0,Y+.5],[-.34,Y+.22]],c2);line([[0,Y-.5],[0,Y+.42]],c1,.07);for(const s of S2){P([[s*.08,Y-.1],[s*.36,Y-.22],[s*.28,Y+.02]],"#160c22",1.5);eye(s*.22,Y-.09,.06,.045)}}
+  else if(d.head==="helm"){B(0,Y-.04,.48,.46,c2);P([[-.5,Y-.06],[.5,Y-.06],[.36,Y+.4],[-.36,Y+.4]],c2,2);P([[-.36,Y-.08],[.36,Y-.08],[.3,Y+.08],[-.3,Y+.08]],"#120b26",1);for(const s of S2)eye(s*.16,Y,.07,.045);line([[0,Y+.08],[0,Y+.38]],"#120b26",.05);P([[-.07,Y-.46],[.07,Y-.46],[.04,Y-.82],[-.16,Y-.62]],c1,2)}
+  else if(d.head==="beak"){B(0,Y-.06,.45,.43,c1);for(const s of S2){B(s*.2,Y-.14,.15,.15,"#fff",2);eye(s*.2,Y-.13,.06,.07)}P([[-.2,Y+.04],[.2,Y+.04],[0,Y+.62+Math.max(0,f)*.05]],"#ffb347",2.2);line([[-.14,Y+.22],[.14,Y+.22]],"#120b26",.04)}
+  else if(d.head==="maw"){B(0,Y,.55,.46,c1);const o=.16+Math.max(0,f)*.07;x.beginPath();x.ellipse(0,(Y+.13)*r+b,r*.38,r*o,0,0,7);x.fillStyle="#2a0524";x.fill();ink(x,2.4);for(let i=-2;i<=2;i++){P([[i*.14-.06,Y+.13-o*.9],[i*.14+.06,Y+.13-o*.9],[i*.14,Y+.16]],"#fff",1);P([[i*.14-.05,Y+.13+o*.9],[i*.14+.05,Y+.13+o*.9],[i*.14,Y+.14]],"#fff",1)}for(const s of S2)eye(s*.24,Y-.22,.09,.07)}
+  else if(d.head==="cyclops"){B(0,Y-.02,.5,.48,c1);B(0,Y-.04,.3,.28,"#fff",2);O(Math.sin(t*1.3)*.08,Y-.04,.15,.16,c3);O(Math.sin(t*1.3)*.08,Y-.04,.06,.13,"#120b26");line([[-.34,Y-.38],[0,Y-.28],[.34,Y-.38]],"#120b26",.09)}
+  else if(d.head==="lantern"){P([[-.34,Y-.34],[.34,Y-.34],[.42,Y+.34],[-.42,Y+.34]],c2);O(0,Y,.27,.28,"#160c22");const h=.22+Math.sin(t*8)*.04;P([[-.13,Y+.18],[0,Y-h],[.13,Y+.18]],c3,1);O(0,Y+.05,.06,.07,"#fff");P([[-.44,Y-.34],[0,Y-.58],[.44,Y-.34]],c1,2)}
+  else{P([[0,Y-.6],[.46,Y-.12],[.26,Y+.44],[-.26,Y+.44],[-.46,Y-.12]],c1);P([[0,Y-.4],[.22,Y-.08],[0,Y+.24],[-.22,Y-.08]],c3,2);O(0,Y-.08,.07,.1,"#fff")}
+  if(d.crown==="horns")for(const s of S2)P([[s*.24,Y-.34],[s*.66,Y-.62],[s*.86,Y-1.02],[s*.52,Y-.82],[s*.14,Y-.46]],"#ffd9a0",2.2);
+  else if(d.crown==="antlers")for(const s of S2){limb([[s*.2,Y-.38],[s*.48,Y-.74],[s*.82,Y-.98]],c2,.07);limb([[s*.48,Y-.74],[s*.4,Y-1.08]],c2,.06);limb([[s*.66,Y-.86],[s*.96,Y-.74]],c2,.06)}
+  else if(d.crown==="crown"){P([[-.4,Y-.36],[-.46,Y-.86],[-.2,Y-.6],[0,Y-.96],[.2,Y-.6],[.46,Y-.86],[.4,Y-.36]],"#ffd75e",2.2);O(0,Y-.52,.07,.07,c3)}
+  /* hands, in front */
+  for(const s of S2){const a=s*1.25,c=-.95+Math.sin(t*2.6+s)*.09;
+    if(d.hands==="claws"){limb([[s*.5,-1.3],[a,c]],c1,.16);for(let i=-1;i<=1;i++)P([[a+i*.12-.06,c],[a+i*.2+s*.05,c+.42],[a+i*.12+.06,c]],"#fff1d0",1.5)}
+    else if(d.hands==="orbs"){O(a*1.1,c,.34,.34,c3+"44");B(a*1.1,c,.2,.2,c3,2);O(a*1.1,c,.07,.07,"#fff")}
+    else if(d.hands==="scythes"){limb([[s*1.05,-.35],[a*1.15,c-.75]],"#8a5a2b",.08);P([[a*1.15,c-.82],[s*.7,c-1.02],[s*1.05,c-.72],[a*1.08,c-.62]],"#dfe6ff",2)}
+    else if(d.hands==="fists"){B(a*1.12,c,.34,.32,c2);for(let i=-1;i<=1;i++)line([[a*1.12+i*.14,c-.14],[a*1.12+i*.14,c+.06]],"#120b2688",.04)}
+    else if(d.hands==="tentacles")limb([[s*.55,-1.15],[s*1.25,-1.4+Math.sin(t*3+s)*.18],[s*1.4,-.75],[s*1.75,-.6+Math.sin(t*2+s)*.2]],c2,.13)}
+  /* aura */
+  for(let i=0;i<10;i++){const p=(t*.28+i*.1)%1,a=Math.sin(i*2.3)*1.7+Math.sin(t+i)*.1,c=d.aura==="snow"?-2.9+p*2.9:-p*2.8;x.globalAlpha=Math.sin(p*3.14);
+    if(d.aura==="sparks")line([[a,c],[a+.05,c-.13],[a+.11,c-.09],[a+.15,c-.23]],c3,.035);
+    else if(d.aura==="glyphs"){x.fillStyle=c3;x.font=`bold ${r*.2}px serif`;x.textAlign="center";x.fillText("?∑π∆§¶λ∞Ω√"[i],a*r,c*r+b)}
+    else if(d.aura==="bubbles"){x.beginPath();x.arc(a*r,c*r+b,r*.07,0,7);x.strokeStyle=c3;x.lineWidth=2;x.stroke()}
+    else O(a,c,.045,d.aura==="snow"?.045:.08,d.aura==="snow"?"#fff":c3);
+    x.globalAlpha=1}
+}
 function drawMonster(x,m,r,t){
   const s=m.seed;
+  if(m.kind==="boss"&&typeof ADV!=="undefined"&&ADV&&ADV.design)return drawBossDesign(x,ADV.design,r,t);
   if(m.kind==="slime"){const sq=Math.sin(t*3+s)*.07,w=r*(1.05-sq),h=r*1.35*(1+sq);
     x.beginPath();x.moveTo(-w,0);x.bezierCurveTo(-w*1.12,-h*.62,-w*.55,-h,0,-h);x.bezierCurveTo(w*.55,-h,w*1.12,-h*.62,w,0);x.quadraticCurveTo(0,r*.18,-w,0);
     const g=x.createRadialGradient(-r*.35,-h*.72,r*.1,0,-h*.45,r*1.3);g.addColorStop(0,"#e4ffe8");g.addColorStop(.35,"#62e07c");g.addColorStop(1,"#14663a");x.fillStyle=g;x.fill();ink(x,2.6);
@@ -6957,9 +7090,9 @@ const BXRECIPE={
   boss:{move:"stalker",speed:92,size:54,open:"runes",a:["ringWave","charge","volley"],b:["fallingStones","charge","beams","charge"]}};
 const BXLAYOUT=[[[.27,.3],[.73,.3],[.27,.72],[.73,.72]],[[.5,.34],[.25,.66],[.75,.66]],[[.3,.3],[.7,.7],[.7,.3],[.3,.7]],[[.22,.5],[.5,.5],[.78,.5]],[[.34,.24],[.66,.5],[.34,.76]]];
 function bxChapterSpec(nbId,ci,total){
-  const realm=ci==="realm",w=realm?advDesign(nbId,null):null,d=realm?{name:w.villain,creature:"boss",title:"Keeper of the whole notebook",lore:`It guards the last stop of the ${w.setting}.`}:advDesign(nbId,+ci),r=BXRECIPE[d.creature]||BXRECIPE.boss,seed=advHash(nbId+"#"+ci),turn=l=>l.slice(seed%l.length).concat(l.slice(0,seed%l.length)),first=Math.ceil(total/2);
+  const realm=ci==="realm",w=realm?advDesign(nbId,null):null,F=realm&&ADV&&ADV.design,d=realm?{name:F?F.name:w.villain,creature:"boss",title:F?F.title:"Keeper of the whole notebook",lore:F&&F.lore||`It guards the last stop of the ${w.setting}.`}:advDesign(nbId,+ci),r=F?{...BXRECIPE.boss,move:F.move,a:F.a,b:F.b}:BXRECIPE[d.creature]||BXRECIPE.boss,seed=advHash(nbId+"#"+ci),turn=l=>l.slice(seed%l.length).concat(l.slice(0,seed%l.length)),first=Math.ceil(total/2);
   const ph=(name,hits,list,every,ask,extra)=>({name,hits,opening:r.open,runes:1,written:false,every,attacks:turn(list),ask,...extra});
-  return{id:"chapter",name:d.name,epithet:d.title,art:d.creature,tint:((seed>>>8)%7-3)*24,size:r.size,move:r.move,speed:r.speed,intro:[d.lore],victory:d.name+" is defeated!",
+  return{id:"chapter",name:d.name,epithet:d.title,art:d.creature,tint:F?0:((seed>>>8)%7-3)*24,size:r.size,move:r.move,speed:r.speed,intro:[d.lore],victory:d.name+" is defeated!",
     arena:{pillars:BXLAYOUT[(seed>>>4)%BXLAYOUT.length]},
     phases:[ph("First clash",first,r.a,1.6,{levels:[1,2]}),ph("Last stand",total-first,r.b,1.3,{levels:[2,3],any:true},{transition:d.name+" changes its pattern."})]}
 }
